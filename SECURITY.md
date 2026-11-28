@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Security fixes are made for the **latest release** of CamAlert (Enigma2 plugin, Kodi add-on, Home Assistant
-integration). Please update before you report a problem.
+Security fixes are made for the **latest release** of CamAlert (Enigma2 plugin, Kodi add-on, Android TV / Fire TV
+app, Home Assistant integration with the web player, browser extension). Please update before you report a problem.
 
 | Version | Supported |
 |---|---|
@@ -26,10 +26,12 @@ to be named.
 ## Scope
 
 In scope: the HTTP API and its access rules (local network only by default, optional access token), MQTT and Home
-Assistant discovery, the Home Assistant integration and blueprints, the handling of camera passwords (devices
+Assistant discovery, the Home Assistant integration and blueprints, the web player and browser extension (their Home Assistant and MQTT
+connections and the go2rtc forwarding of the integration), the problem report and its redaction, the update
+installation from Home Assistant, the handling of camera passwords (devices
 file, logs, diagnostics) and the packages and update feeds built by this repository.
 
-Out of scope: go2rtc, Home Assistant, Kodi, Enigma2 images and the cameras themselves (report those to their own
+Out of scope: go2rtc, Home Assistant, Kodi, Enigma2 images, Android, the browsers and the cameras themselves (report those to their own
 projects), and setups where the CamAlert API is deliberately opened to the internet without an access token.
 
 How CamAlert protects the API is described under [Security](docs/integrations/api.md#security) in the HTTP API page.

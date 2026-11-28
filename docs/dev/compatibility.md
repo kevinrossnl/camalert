@@ -1,7 +1,7 @@
 # Compatibility
 
 What is tested where. **CI** = automated tests with fake modules built from the real API of that image/version
-(`tests/enigma2/`, `tests/kodi/`), **box** = tested on a real receiver/player, **untested** = neither.
+(`tests/enigma2/`, `tests/kodi/`) or, for Android TV and the browsers, the CI areas `androidtv` and `web`, **box** = tested on a real receiver/player, **untested** = neither.
 
 ## Enigma2 images
 
@@ -26,6 +26,24 @@ enigma2 sources of each image; the source and commit are in each file. Not cover
 | LibreELEC 12.2 (Kodi 21.3) | 2 boxes: fresh install, upgrades, e2e runner (#18, #35) | |
 | Windows 11 (Kodi 21.2) | box: install from zip, e2e runner (#18) | |
 | Fire TV / Android | untested (#19) | different paths (`special://` only), no ffmpeg |
+
+## Android TV / Fire TV
+
+| Android | Status | Notes |
+|---|---|---|
+| Minimum | Android 7.1 (API 25) = Fire OS 6 | `minSdk`; Java APIs from Android 8 are not used (they crashed Fire OS 6) |
+| Fire OS 6 (Fire TV Stick 4K, 1st generation) | box (Fire TV Stick 4K) | |
+| Android TV / Google TV | untested on a real device | |
+| CI | `sh tools/ci.sh androidtv` (workstation runner only): the pure Kotlin `api/` with the contract tests against the Python core, and the app build | |
+
+## Browsers (web player and browser extension)
+
+| Browser | Status | Notes |
+|---|---|---|
+| Chrome / Chromium 116 or newer | CI: Playwright runs the web player and the extension in Chromium against a fake Home Assistant (`sh tools/ci.sh web`, workstation runner) | `minimum_chrome_version` of the Manifest V3 extension |
+| Edge | the same package as Chrome | no separate test in CI |
+| Firefox 140 (ESR) or newer | CI: the generated Manifest V2 package is checked (`tests/test_web.py`); the shared core runs the Node unit tests | `strict_min_version` (`FIREFOX_MIN` in `tools/build_web.py`) |
+| Smart-TV and tablet browsers (web player) | untested | without WebRTC, live view is MJPEG |
 
 Python versions (#21): the CI area `pymatrix` runs the core, Enigma2, Kodi and contract tests on Python 3.8, 3.9,
 3.10, 3.11, 3.12 and 3.13 (one uv venv each, workstation runner only; the NAS fallback skips it). The nightly

@@ -1,9 +1,10 @@
 # Remote keys
 
 Which key does what is defined once, in the core key map (`core/camalert_core/keymap.py`); the screens, their key
-hints and this table all come from it. The same actions on both players; Kodi uses its own key names (BACK for EXIT,
-SELECT/ENTER for OK). On both players a key that CamAlert does not use in the photo window closes the window and then
-does its normal job, so you can just keep zapping or navigating.
+hints and this table all come from it. The same actions on Enigma2, Kodi and Android TV; Kodi uses its own key names (BACK for EXIT,
+SELECT/ENTER for OK). On Enigma2 and Kodi a key that CamAlert does not use in the photo window closes the window and then
+does its normal job, so you can just keep zapping or navigating. The [web player and browser extension](../players/web.md)
+have no remote keys: they are used with a mouse or touch screen.
 
 <!-- BEGIN generated: keys (tools/docs.py) -->
 ### Photo window and multi-camera window

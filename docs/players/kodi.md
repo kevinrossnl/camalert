@@ -181,7 +181,8 @@ be IPv6 literals (`http://[fd00::10]:1984`).
 
 Installed from the CamAlert repository, Kodi updates CamAlert by itself (Kodi checks repositories at start and
 every few hours; *Settings › System › Add-ons › Updates* decides whether it installs them automatically or only
-notifies).
+notifies). The **Install** button of the update entity in Home Assistant installs a new release too, as soon as
+nothing plays ([Home Assistant](../integrations/home-assistant.md#what-you-get-per-player)).
 
 **Already installed from a zip?** Then Kodi offers no update, not even after adding the repository: update once
 through *Install from repository › CamAlert repository › Services › CamAlert › Update*

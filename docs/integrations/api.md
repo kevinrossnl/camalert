@@ -2,12 +2,15 @@
 
 CamAlert listens on port **8099** (configurable) on every player (Enigma2 receiver, Kodi and Android TV); all answer
 exactly the same (one implementation in `core/camalert_core/api.py`, ported to Kotlin for Android TV and checked
-against it by the contract tests). Answers are JSON (`metrics`: Prometheus text).
+against it by the contract tests). Answers are JSON (`metrics`: Prometheus text). The
+[web player and browser extension](../players/web.md) have no port of their own: Home Assistant sends them the same
+requests over its WebSocket and they answer the same way (`core/api.js`), with fewer capabilities (see below).
 
 **API version 1:**
 - Actions (they change something) use **`POST`**: `show`, `mosaic`, `tour`, `hide`, `dnd` with `on`, `ptz`,
-  `webhook`. Parameters as a JSON object body, a form body or in the query string.
-- Reads use **`GET`**: `status`, `cameras`, `dnd` (state), `events`, `log`, `metrics`.
+  `settings`, `setup`, `update`, `webhook`. Parameters as a JSON object body, a form body or in the query string.
+- Reads use **`GET`**: `status`, `cameras`, `dnd` (state), `settings` (state), `events`, `log`, `metrics`,
+  `report`.
 - `GET` for an action still works for now, but is **deprecated**: the answer has the header `Deprecation: true`
   and the player logs it once per caller.
 - The access token goes in the header **`X-CamAlert-Token`**. `?token=` in the URL still works but is deprecated
@@ -29,7 +32,7 @@ against it by the contract tests). Answers are JSON (`metrics`: Prometheus text)
 | `POST /camalert/update` `{"version": "1.4.0"}` | Installs that CamAlert release on the player (capability `update`, #126), as the **Install** button of the Home Assistant update entity does. The player downloads only from CamAlert's own GitHub release (a fixed address), only a version newer than its own (`400` `not newer than the installed version`; not `X.Y.Z`: `400` `invalid version`), and only a file listed with the right checksum in the release's `SHA256SUMS`. It answers at once; `/camalert/status` reports `update_state` (`idle`, `downloading`, `installing`, `waiting`, `failed`), `update_version` and `update_error`. `403` `updates from Home Assistant are off` when the setting *Allow updates from Home Assistant* is off; `409` `update in progress` while one runs. Enigma2 installs in standby without a (coming) recording, Kodi when nothing plays, Android TV opens the system installer (confirm on the TV) |
 | `POST /camalert/setup` `{"server": "http://192.168.1.10:1984", "camera": "front_door"}` | Sets the go2rtc address (and optionally the default camera) of the player, as Home Assistant does after adding it (capability `setup`). A player that was **never set up** (no go2rtc address, not *without go2rtc*, first-start wizard not finished) takes any http(s) address; a player that **is set up** only an address in the local network (the same rule as the webhook), otherwise `409` `{"result": false, "error": "already set up"}`. An invalid address is always `400`. The token and *Allowed callers* apply as for every action; the player shows *Settings received from Home Assistant* |
 | `POST /camalert/webhook` `{"url": "...", "secret": "<64 hex>"}` | Where to post remote control colour keys (set automatically by the Home Assistant integration; empty `url` removes it). Must point into the local network. With `secret` (32–128 hex characters, capability `signed_buttons`, #82) every key press is signed (see below); the answer says `"signed": true` and the status `"button_signing": true` |
-| `GET /camalert/status` | What is on screen (`screen`: `none`, `photo`, `strip`, `notification`, `live`, `mosaic` or `tour`; `window` / `live`: the camera), do-not-disturb state, version, `platform` (`enigma2`/`kodi`), `api_version`, `capabilities`, `min_ha_version`, `mqtt`, `position`, `size`, `configured` (`false` while the player was never set up) |
+| `GET /camalert/status` | What is on screen (`screen`: `none`, `photo`, `strip`, `notification`, `live`, `mosaic` or `tour`; `window` / `live`: the camera), do-not-disturb state, version, `platform` (`enigma2`, `kodi`, `androidtv` or `browser`), `api_version`, `capabilities`, `min_ha_version`, `mqtt`, `position`, `size`, `configured` (`false` while the player was never set up) |
 | `GET /camalert/cameras` | List of cameras (name, title, has snapshot) |
 | `GET /camalert/events` | The last 20 requests: time, camera, label, source, priority, what CamAlert did and why |
 | `GET /camalert/metrics` | Prometheus metrics (see [monitoring](monitoring.md)) |
@@ -60,6 +63,17 @@ Answer of `show`: `{"result": true, "action": "show", "cam": "garden"}`. `action
 - `error` – no valid go2rtc address configured.
 
 Calling `show` again while the camera is on screen extends the time, so repeated motion events keep it open.
+
+## Capabilities per player
+
+`GET /camalert/status` lists `capabilities`; Home Assistant only offers what a player reports.
+
+| Player | Capabilities |
+|---|---|
+| Enigma2, Kodi, Android TV (1.4) | `cameras`, `dnd`, `events`, `guest`, `header_token`, `hide`, `hold`, `log`, `metrics`, `mosaic`, `post`, `ptz`, `report`, `screen`, `settings`, `setup`, `show`, `signed_buttons`, `speak`, `status`, `strip`, `test`, `tour`, `update`, `webhook`, `windows` |
+| Web player, browser extension | `cameras`, `dnd`, `events`, `hide`, `hold`, `log`, `mosaic`, `screen`, `settings`, `setup`, `show`, `status`, `test`: no camera control, tour, colour keys (webhook), updates, problem report (`report`) or extra windows (`windows`) |
+
+Older players report fewer; a player that reports no `capabilities` at all (an old version) is treated as having everything.
 
 ## HTTPS
 
@@ -132,7 +146,7 @@ corner towards the centre of the screen. `hide` with an `id` closes only that wi
 id closes everything, as before.
 
 - The normal window (no id) always keeps its own place and is never closed to make room.
-- The setting *Maximum windows* (1–3, default 2) limits the total number of windows including the normal
+- The setting *Windows at the same time* (1–3, default 2) limits the total number of windows including the normal
   one. When it is full, the oldest id window with the lowest priority is closed. With 1, an id is ignored
   and every request uses the normal window (the old behaviour).
 - Id windows are photo windows only and take no keys. Live view, the strip, the mosaic and the tour close

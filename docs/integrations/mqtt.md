@@ -1,7 +1,10 @@
 # MQTT
 
 With MQTT the player appears in Home Assistant without the integration (MQTT discovery), and any MQTT client can
-control it. The same topics on Enigma2, Kodi and Android TV.
+control it. The same topics on Enigma2, Kodi and Android TV. The browser extension can use MQTT over WebSocket
+instead of its Home Assistant connection, with the same `show`, `mosaic`, `hide` and `dnd/set` topics and discovery
+(no `button` topic, no several windows): see [browser extension](../players/web.md#browser-extension). The web
+player has no MQTT.
 
 1. In CamAlert on the player: **MQTT** on, enter the broker address, user and password, keep **Home Assistant
    discovery** on, save.

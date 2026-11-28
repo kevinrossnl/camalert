@@ -1,7 +1,8 @@
 # Home Assistant
 
 There are three ways to connect CamAlert to Home Assistant. **The integration is recommended**: everything is done in
-the user interface, no YAML. It works the same for Enigma2 receivers, Kodi and the Android TV / Fire TV app: all are a CamAlert **player**.
+the user interface, no YAML. It works the same for Enigma2 receivers, Kodi, the Android TV / Fire TV app and the
+[web player and browser extension](../players/web.md): all are a CamAlert **player**.
 
 | | Integration (recommended) | [MQTT](mqtt.md) | REST command |
 |---|---|---|---|
@@ -39,7 +40,7 @@ the user interface, no YAML. It works the same for Enigma2 receivers, Kodi and t
    Enigma2, Kodi or Android TV integration has a device with the same address. **Configure** on the entry
    (*Show under device*) chooses another device, or none.
 
-The device model shows *Enigma2 receiver* or *Kodi*. Certificates are checked by default; turn *Check certificates*
+The device model shows *Enigma2 receiver*, *Kodi*, *Android TV* or *Web browser*. Certificates are checked by default; turn *Check certificates*
 off only for the player's own self-signed certificate. A discovered player with HTTPS on is added with the check off
 (it uses its own certificate); *Reconfigure* turns it on.
 
@@ -88,7 +89,9 @@ the Android TV app uses Android's network service discovery.
     Not confirmed within 10 minutes: the entity reports it.
 
   The setting *Allow updates from Home Assistant* (on by default) turns this off per player; the API token and
-  *Allowed callers* apply as for every action. Older players only report the update.
+  *Allowed callers* apply as for every action. Older players only report the update. The web player and the
+  browser extension have the version of the integration: the web player is updated with the integration, the
+  extension with a new zip from the release (no **Install** button).
 - Two selects **Window position** and **Window size** (under *Configuration*): where the photo window appears and
   how big it is, the same settings as on the player. A change is saved on the player and used by the next window,
   so an automation can, for example, make the window small in the evening or large for the doorbell. Only players
@@ -96,6 +99,7 @@ the Android TV app uses Android's network service discovery.
 - A button **Problem report** (under *Diagnostic*, players from 1.4, #132): writes the player's problem report
   (passwords and tokens removed) and the diagnostics into one file in `/config/camalert_reports/`, and shows a
   notification with the file and a link to a pre-filled GitHub issue. Paste the file's contents into the issue.
+  Not for the web player and the browser extension (they have no report capability).
 - **Download diagnostics** on the integration entry: version, platform, capabilities, status, last events and the
   player's log (redacted).
 - Actions for automations and scripts:
@@ -123,6 +127,22 @@ inputs `announce`, `announce_speakers` and `tts_engine`.
 
 An action that fails (player not reachable, unknown camera, not supported) raises a translated error in the
 automation trace; with several players all are tried first.
+
+### Web player and browser extension
+
+The integration also serves the [web player](../players/web.md) and talks to browser players over Home Assistant's
+own WebSocket (they cannot be polled like the other players):
+
+| Path | What |
+|---|---|
+| `/camalert_static/page/player.html` | the web player page (signs in with Home Assistant's login) |
+| `/camalert_static/page/frontend.js` | the dashboard module: CamAlert windows on top of Home Assistant dashboards, only in a browser where that is ticked in the web player |
+| `/api/camalert/go2rtc/<browser id>/...` | forwards a browser player's picture requests to its go2rtc (`api/streams`, `api/frame.jpeg`, `api/stream.mjpeg`, `api/webrtc`; `s2/`... for *More go2rtc servers*), with login and only to go2rtc addresses in the local network |
+| WebSocket `camalert/browser/connect` / `camalert/browser/reply` | the browser subscribes as a player and answers the normal CamAlert requests |
+
+A browser that connects for the first time is listed as discovered under **Settings › Devices & services**; nothing
+is shown in a browser that was not added. Its device has the buttons, sensor, Do not disturb, window selects, update
+entity and actions that its capabilities allow ([HTTP API › capabilities](api.md#capabilities-per-player)).
 
 ### Priority
 

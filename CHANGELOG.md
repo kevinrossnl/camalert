@@ -11,7 +11,7 @@ actions and blueprint inputs stay backwards compatible.
 
 - **All players:** several photo windows at once. `show` with an `id` (API, MQTT, Home Assistant
   `window_id`) opens a separate window per id; `hide` with that id closes only that window. The new setting
-  *Maximum windows* (1–3, default 2) limits the number; without an id everything works as before (#87).
+  *Windows at the same time* (1–3, default 2) limits the number; without an id everything works as before (#87).
 - **All players:** **Report a problem** (#132). Enigma2 and Kodi (CamAlert menu), the Android TV / Fire TV app
   (settings) and the web player show a short summary and a QR code that opens a pre-filled GitHub issue (player and
   versions); the full report (settings, status and the last log lines, without passwords, tokens or secrets) can be

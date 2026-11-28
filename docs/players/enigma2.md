@@ -33,7 +33,8 @@ opkg install /tmp/camalert.ipk
 
 With the feed, every release arrives through the receiver's software update.
 *Check for updates* (on by default) also looks once a day on GitHub for a newer release and shows a message once per
-version.
+version. The **Install** button of the update entity in Home Assistant installs a new release too, while the
+receiver is in standby ([Home Assistant](../integrations/home-assistant.md#what-you-get-per-player)).
 
 The feed only holds the **latest** release. To go back to an older version, download its `.ipk` from the
 [releases page](https://github.com/kevinrossnl/camalert/releases) and install it as above.

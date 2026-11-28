@@ -49,8 +49,13 @@ server. It can also [connect to the cameras directly](docs/user/without-go2rtc.m
   times, alarm, remote button.
 - **MQTT** with Home Assistant discovery, **Frigate** and **UniFi Protect** events without Home Assistant, and an HTTP
   API for Node-RED, openHAB, scripts, ...
-- Colour keys of the remote to Home Assistant (open the gate with GREEN), camera control (PTZ) for ONVIF and Foscam.
-- Event list and diagnostics on the TV, Prometheus metrics and a Grafana dashboard.
+- Colour keys of the remote to Home Assistant (open the gate with GREEN, or a spoken quick reply at the door),
+  camera control (PTZ) for ONVIF and Foscam.
+- Several photo windows at once, privacy masks and guest mode, spoken announcements, several go2rtc servers.
+- Updates through the normal system update (Enigma2 opkg feed, Kodi repository) or the **Install** button in Home
+  Assistant.
+- Event list and diagnostics on the TV, **Report a problem** with a QR code to a pre-filled issue, Prometheus
+  metrics and a Grafana dashboard.
 - Local network only by default, optional access token.
 
 ## Screenshots
@@ -74,6 +79,8 @@ More: [Enigma2 receiver](docs/players/enigma2.md), [illustrated mosaic](docs/ima
 |---|---|
 | **Enigma2 receiver** | the CamAlert opkg feed, so the software update keeps it up to date (or the `.ipk` from the [latest release](https://github.com/kevinrossnl/camalert/releases/latest)): [Enigma2 receiver](docs/players/enigma2.md#install) |
 | **Kodi** | the CamAlert repository zip, Kodi then updates CamAlert by itself: [Kodi](docs/players/kodi.md#install) |
+| **Android TV / Fire TV** | the signed `camalert-androidtv-X.Y.Z.apk` from the latest release, sideloaded with ADB: [Android TV and Fire TV](docs/players/androidtv.md#install-sideload-with-adb) |
+| **Web player / browser extension** | the web player comes with the Home Assistant integration; the extension zip (Chrome, Edge, Firefox) is in the latest release: [Web player and browser extension](docs/players/web.md) |
 | **Home Assistant** | **Settings › Marketplace** (HACS): search for **CamAlert** and install it. Fallback: add `https://github.com/kevinrossnl/camalert` as a custom repository (Integration): [Home Assistant](docs/integrations/home-assistant.md#install) |
 
 ## Documentation
@@ -84,13 +91,10 @@ All pages: **[docs/index.md](docs/index.md)**. Most used:
 |---|---|
 | [Step-by-step guide](docs/user/guide.md) | From nothing to a camera in the photo window on your TV |
 | [go2rtc](docs/user/go2rtc-home-assistant.md) | As Home Assistant app, or [in Docker / TrueNAS / Synology](docs/user/go2rtc-docker.md) |
-| [Enigma2 receiver](docs/players/enigma2.md) / [Kodi](docs/players/kodi.md) | Install, settings, what is different |
+| [Enigma2 receiver](docs/players/enigma2.md) / [Kodi](docs/players/kodi.md) / [Android TV](docs/players/androidtv.md) / [web player](docs/players/web.md) | Install, settings, what is different |
 | [Home Assistant](docs/integrations/home-assistant.md) | Integration, actions, blueprints |
-| [Remote keys](docs/user/keys.md) | Which key does what, on both players |
+| [Remote keys](docs/user/keys.md) | Which key does what, on every player with a remote |
 | [Troubleshooting (FAQ)](docs/user/troubleshooting.md) | Black picture, slow start, nothing appears, ... |
-
-An **Android TV / Fire TV app** (no Kodi needed) is in development and not part of a release yet:
-[Android TV and Fire TV](docs/players/androidtv.md).
 
 ## Why go2rtc?
 

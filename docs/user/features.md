@@ -1,7 +1,11 @@
 # Features
 
-Everything on this page works the same on an [Enigma2 receiver](../players/enigma2.md) and on
-[Kodi](../players/kodi.md), unless it says otherwise. Every setting is listed in [settings](settings.md).
+Everything on this page works the same on an [Enigma2 receiver](../players/enigma2.md), on
+[Kodi](../players/kodi.md) and in the [Android TV / Fire TV app](../players/androidtv.md), unless it says otherwise.
+The [web player and browser extension](../players/web.md) show the photo window, the multi-camera window, live view,
+notifications and the mosaic, with Do not disturb, the chime and several go2rtc servers; they have no extra windows
+with an id, rules such as active hours, colour keys, camera control or tour. Every setting is listed in
+[settings](settings.md).
 
 ## Priorities
 
@@ -29,6 +33,25 @@ A request with 2–4 cameras (`cam=front_door,garden`, or a list in `camalert.sh
 **multi-camera window**, so the TV stays visible. *Multi-camera window layout*: automatic (2–3 below each other, 4 as
 2 x 2), below each other, next to each other or 2 x 2. More than 4 cameras, or `/camalert/mosaic`, opens the
 full-screen [mosaic](mosaic.md).
+
+## Several windows
+
+A request with its own window id (`id` in the API and MQTT, `window_id` in `camalert.show`) opens an extra photo
+window next to the normal one, for example the garden next to the front door; `hide` with that id closes only that
+window. *Windows at the same time* (1–3, default 2) limits the number; with 1 every request uses the one window, as
+before. Details: [HTTP API › several windows](../integrations/api.md#several-windows).
+
+## Video in the photo window (Kodi)
+
+When Kodi plays nothing, its photo window can play the camera's live stream as smooth video instead of a picture
+every second; *Video in the photo window* can also pause a film or live TV for the window and play on afterwards.
+See [Kodi › what you see](../players/kodi.md#what-you-see).
+
+## Spoken announcement
+
+`camalert.show` with `announce` makes Home Assistant speak a text after the chime, for example "Someone is at the
+door"; the setting *Spoken announcement* decides for which priorities (default: doorbell and alarm). See
+[Home Assistant](../integrations/home-assistant.md#what-you-get-per-player).
 
 ## Who / what in the title
 
@@ -104,6 +127,24 @@ Frigate, Foscam), priority, what CamAlert did and why, and a small snapshot. OK 
 **Diagnostics** checks go2rtc, a snapshot of every camera, the API port, MQTT, the last API call (and whether it came
 from Home Assistant), the devices file and do not disturb, and shows the end of the log. Where to find them:
 [Enigma2](../players/enigma2.md#what-you-see), [Kodi](../players/kodi.md#settings).
+
+## Report a problem
+
+Every player has **Report a problem** (Enigma2 and Kodi: CamAlert menu; Android TV: settings; web player: the
+**⚙** panel): a summary and a QR code that opens a pre-filled GitHub issue, and the full report without passwords
+or tokens to paste into it. Home Assistant has a **Problem report** button per player. See
+[troubleshooting](troubleshooting.md).
+
+## Updates
+
+- **Enigma2:** with the CamAlert opkg feed every release comes through the software update of the Enigma2 receiver
+  ([Enigma2 › updates](../players/enigma2.md#updates)).
+- **Kodi:** installed from the CamAlert repository, Kodi updates CamAlert by itself ([Kodi › updates](../players/kodi.md#updates)).
+- **Android TV / Fire TV:** the APK of the new release with `adb install -r` ([Android TV › install](../players/androidtv.md#install-sideload-with-adb)).
+- **Enigma2, Kodi and Android TV** also install a new release from the **Install** button of the update entity in Home Assistant, unless
+  *Allow updates from Home Assistant* is off ([details](../integrations/home-assistant.md#what-you-get-per-player)).
+- **Web player:** comes with the Home Assistant integration and is updated with it. **Browser extension:** a new
+  zip from the release (Load unpacked again).
 
 ## Logging
 

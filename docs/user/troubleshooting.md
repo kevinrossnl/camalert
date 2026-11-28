@@ -5,7 +5,8 @@
   settings of the Android TV / Fire TV app, and as a button on the web player's panel. It shows a short summary and
   a QR code: scan it with your phone and a GitHub issue opens with the player and the versions already filled in.
 - Save the full report (Enigma2: GREEN, into the export folder; Kodi: choose a folder; Android TV: the app's files
-  folder; web: a download) and paste it into the issue. Passwords, tokens, secrets and the user and password in
+  folder; web player: a download) and paste it into the issue. The browser extension has no report of its own yet:
+  open the web player in the same browser, or describe the extension, browser and version in the issue. Passwords, tokens, secrets and the user and password in
   camera addresses are removed; read it once before you post it anyway.
 - In Home Assistant the **Problem report** button of a player writes the player's report and the diagnostics into
   one file under `/config/camalert_reports/` and shows a notification with the issue link.
@@ -53,5 +54,18 @@
 - CamAlert only rewrites the list when the cameras or names changed, at most every 30 minutes. Press **yellow** in the settings to update it now.
 - If go2rtc is unreachable, the existing list is kept on purpose.
 
-**Kodi**
-- See [Kodi › troubleshooting](../players/kodi.md#troubleshooting).
+**The Install button of the update entity does nothing**
+- The player installs only when it is idle: Enigma2 in standby without a (coming) recording, Kodi when nothing
+  plays; Android TV waits for someone to confirm **Install** on the TV. The update entity shows *in progress*
+  meanwhile, and `/camalert/status` reports `update_state` and `update_error`
+  ([API](../integrations/api.md)).
+- *updates from Home Assistant are off*: turn on *Allow updates from Home Assistant* on the player.
+
+**Web player or browser extension shows nothing**
+- Was the browser added in Home Assistant (**Settings › Devices & services**, discovered)? A browser that was not
+  added shows nothing. A background tab or a tablet with its screen off gets nothing either; see
+  [web player › limits](../players/web.md#web-player).
+
+**Kodi, Android TV**
+- See [Kodi › troubleshooting](../players/kodi.md#troubleshooting) and
+  [Android TV › logs and diagnostics](../players/androidtv.md#logs-and-diagnostics).

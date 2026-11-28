@@ -2,7 +2,10 @@
 
 Every setting of CamAlert, from the one settings schema of all players (`core/camalert_core/schema.py`). The labels
 are the English ones; on the player they appear in your menu language. *Players* says which players have a setting
-(**all** = Enigma2, Kodi and Android TV); a player with its own default is named next to the default.
+(**all** = Enigma2, Kodi and Android TV); a player with its own default is named next to the default. The
+[web player and browser extension](../players/web.md) keep only a few of them in the browser (go2rtc address, *More
+go2rtc servers*, default camera, camera names, *Keep cameras ready*, duration, window position and size, text size,
+*Doorbell and alarm marking*, chime, Do not disturb and language).
 
 ## How the settings screens are organised
 

@@ -4,8 +4,12 @@
 
 This guide takes you from zero to a camera picture on your TV when someone is at the door. It takes about 30 minutes. You need:
 
-- A **player**: an Enigma2 receiver with Python 3 (openATV 7 or newer, OpenPLi 9 or newer, ...) or Kodi 19 or newer
-  (LibreELEC, CoreELEC, OSMC, Windows, Linux, Android).
+- A **player** (one or more):
+  - an Enigma2 receiver with Python 3 (openATV 7 or newer, OpenPLi 9 or newer, ...);
+  - Kodi 19 or newer (LibreELEC, CoreELEC, OSMC, Windows, Linux, Android);
+  - an Android TV or Fire TV device with Android 7.1 or newer (the CamAlert app, no Kodi needed);
+  - a browser: the web player (wall tablets, smart-TV browsers) or the browser extension (Chrome, Edge, Firefox).
+    Both need the CamAlert Home Assistant integration.
 - One or more IP cameras with RTSP (see [cameras.md](cameras.md)).
 - A computer, NAS or Home Assistant system that is always on, for **go2rtc**.
 - Optional: Home Assistant (or another system) that knows when there is motion or someone rings.
@@ -46,6 +50,13 @@ Open `http://<go2rtc-address>:1984` in your browser: you should see your cameras
 
 - Enigma2 receiver: [install the plugin](../players/enigma2.md#install), then restart the GUI.
 - Kodi: [install the CamAlert repository and add-on](../players/kodi.md#install).
+- Android TV or Fire TV: [install the app](../players/androidtv.md#install-sideload-with-adb) (sideload the APK
+  from the release).
+- Web player: [open it from Home Assistant](../players/web.md#web-player) (set up the Home Assistant integration
+  first, see step 5).
+- Browser extension: [install the extension](../players/web.md#browser-extension) in Chrome, Edge or Firefox.
+
+You can use several players at the same time; each one gets its own device in Home Assistant.
 
 ## Step 4 – Set up CamAlert
 

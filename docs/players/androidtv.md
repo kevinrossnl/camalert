@@ -1,9 +1,6 @@
 # CamAlert for Android TV and Fire TV
 
-**Status: in development (#64), not in a release yet.** Tested on a Fire TV Stick 4K (1st generation, Fire OS 6,
-Android 7.1) with demo cameras: photo window, multi-camera window, notification, mosaic, tour, *Camera not
-reachable* tiles, remote keys, settings screen and the API from another network. Not yet tested: live view with
-a real camera stream, MQTT with a real broker. The Android TV app shows your cameras on an Android TV
+Tested on a Fire TV Stick 4K (Fire OS 6, Android 7.1). The Android TV app shows your cameras on an Android TV
 or Fire TV device **without Kodi**: a photo window over whatever app is playing, the multi-camera window, mosaic,
 tour and live view. It has the **same HTTP API, MQTT topics and Home Assistant integration** as the other
 players (platform `androidtv`), so blueprints and automations work unchanged.

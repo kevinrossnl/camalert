@@ -5,7 +5,7 @@ driven by the **CamAlert Home Assistant integration**: there is nothing else to 
 
 | | Web player | Browser extension |
 |---|---|---|
-| For | wall tablets (Fully Kiosk), smart-TV browsers, any browser | desktop PCs (Chrome, Edge) |
+| For | wall tablets (Fully Kiosk), smart-TV browsers, any browser | desktop PCs (Chrome, Edge, Firefox) |
 | Shows alerts | while the page (or a Home Assistant dashboard tab) is open | while the browser runs, no tab needed |
 | Sign-in | Home Assistant's own login | a long-lived access token |
 | Sound | after one tap on the page | yes |

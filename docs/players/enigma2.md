@@ -46,7 +46,8 @@ Triggers, Camera control, Home Assistant, API, Channel list, Log) that says what
 differ from the default (#130). **OK** opens a section; there **GREEN** goes back and **RED** undoes the changes of
 that section, while **Save** on the first screen keeps everything. Fields that do not apply are hidden: Frigate,
 Foscam, UniFi Protect and MQTT show their settings once they are turned on. Expert settings show after **BLUE**
-(*More settings*) in a section or via MENU; the receiver keeps that choice. Every setting is listed in
+(*More settings*, on the first screen and in every section) or via MENU; **Save** on the first screen keeps that
+choice, Cancel undoes it. Every setting is listed in
 [settings](../user/settings.md).
 
 ![Settings: the basic settings and one line per section](../images/enigma2/settings-1.png)
@@ -57,8 +58,8 @@ Foscam, UniFi Protect and MQTT show their settings once they are turned on. Expe
 | GREEN | Save |
 | RED / EXIT | Cancel: every CamAlert setting goes back to what it was |
 | YELLOW | Create channel list (see below) |
-| BLUE | Test: asks to save, then shows the default camera |
-| MENU | Diagnostics, Report a problem ([troubleshooting](../user/troubleshooting.md)), event list, show all settings |
+| BLUE | More settings / Fewer settings: shows or hides the expert settings (also in every section) |
+| MENU | Test (*Save and show the default camera*: asks to save, then shows the default camera), diagnostics, Report a problem ([troubleshooting](../user/troubleshooting.md)), event list, show all settings |
 | HELP | The keys of this screen |
 
 ## What you see

@@ -1030,6 +1030,56 @@ class _KodiModules(object):
         import inspect
         self.assertIn("kodiapi.os_version()", inspect.getsource(Built.module("diag").collect))
 
+    def test_report_os_from_os_release(self):
+        """Report a problem (#132): while Kodi is busy the OS comes from os-release (NAME VERSION_ID), not from
+        Python's platform string; without os-release that string is still used."""
+        import types
+        kodiapi, klogic = Built.module("kodiapi"), Built.module("klogic")
+        text = 'NAME="LibreELEC"\nID=libreelec\nVERSION="12.2.1"\nVERSION_ID="12.2.1"\nPRETTY_NAME="LibreELEC (official): 12.2.1"\n'
+        self.assertEqual(klogic.os_release(text), "LibreELEC 12.2.1")
+        self.assertEqual(klogic.os_release("NAME='Debian GNU/Linux'\n"), "Debian GNU/Linux")
+        self.assertIsNone(klogic.os_release("VERSION_ID=12\n"))
+        self.assertIsNone(klogic.os_release(""))
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        path = os.path.join(tmp, "os-release")
+        with open(path, "w") as f:
+            f.write(text)
+        self.assertEqual(kodiapi.distro((os.path.join(tmp, "missing"), path)), "LibreELEC 12.2.1")
+        self.assertIsNone(kodiapi.distro((os.path.join(tmp, "missing"),)))
+        fake = types.SimpleNamespace(getInfoLabel=lambda label: "Busy" if label == "System.OSVersionInfo" else "21.3 (21.3.0)",
+                                     getLocalizedString=lambda i: "Busy")
+        self.addCleanup(setattr, kodiapi, "xbmc", kodiapi.xbmc)
+        self.addCleanup(setattr, kodiapi, "OS_RELEASE", kodiapi.OS_RELEASE)
+        self.addCleanup(setattr, kodiapi.distro, "__defaults__", kodiapi.distro.__defaults__)
+        kodiapi.xbmc = fake
+        kodiapi.distro.__defaults__ = ((path,),)
+        self.assertEqual(kodiapi.system_info()["os"], "LibreELEC 12.2.1")
+        self.assertEqual(kodiapi.system_info()["kodi"], "21.3")
+        kodiapi.distro.__defaults__ = ((os.path.join(tmp, "missing"),),)
+        self.assertEqual(kodiapi.system_info()["os"], kodiapi.platform.platform(terse=True))
+
+    def test_report_window_closes_only_on_back(self):
+        """Report a problem (#132): BACK / previous menu (ESC) close the report window; arrows, a screenshot or
+        any other action do not (they used to close it and ask to save the report at once)."""
+        kreport = Built.module("kreport")
+        png = os.path.join(tempfile.mkdtemp(), "qr.png")
+        self.addCleanup(shutil.rmtree, os.path.dirname(png))
+        with open(png, "wb") as f:
+            f.write(b"\x89PNG")
+        for aid in (1, 2, 3, 4, 5, 6, 7, 11, 13, 117, 122, 0):  # arrows, page, select, info, stop, menu, colour, none
+            w = kreport.ReportWindow(["line"], png)
+            closed = []
+            w.close = lambda: closed.append(True)
+            w.onAction(self.Action(aid))
+            self.assertEqual(closed, [], aid)
+        for aid in (92, 10):  # ACTION_NAV_BACK, ACTION_PREVIOUS_MENU
+            w = kreport.ReportWindow(["line"], png)
+            closed = []
+            w.close = lambda: closed.append(True)
+            w.onAction(self.Action(aid))
+            self.assertEqual(closed, [True], aid)
+
     def test_english_fallback(self):
         kodiapi = Built.module("kodiapi")
         kodiapi.addon_path = lambda *p: os.path.join(ADDON, *p)

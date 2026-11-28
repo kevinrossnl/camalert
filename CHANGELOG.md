@@ -22,8 +22,9 @@ actions and blueprint inputs stay backwards compatible.
 - **GitHub:** the bug report form matches the report, new reports get a label per player and one friendly question
   when the version or report is missing; nothing is ever closed automatically (#132).
 - **All players:** shorter settings screens. On Enigma2 the first screen shows the basic settings and one line per
-  section (with what is on there); OK opens a section, BLUE shows the expert settings. On every player the fields
-  of Frigate, Foscam, UniFi Protect, MQTT and the active hours only appear once they are turned on (#130).
+  section (with what is on there); OK opens a section, BLUE shows the expert settings on every settings screen
+  (Save keeps that choice, Cancel undoes it) and the Test is in MENU (*Save and show the default camera*). On every
+  player the fields of Frigate, Foscam, UniFi Protect, MQTT and the active hours only appear once they are turned on (#130).
 - **Home Assistant:** a TV without CamAlert as a light player (#95): **Add integration › CamAlert › A TV with a
   notification app** with PiPup, TvOverlay or Home Assistant's Notifications for Android TV / Fire TV. The TV fetches
   the camera picture (and with PiPup or TvOverlay the live video) from go2rtc. `camalert.show`, `camalert.hide`, the

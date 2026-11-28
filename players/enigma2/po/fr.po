@@ -288,26 +288,20 @@ msgstr "OK"
 msgid "Create channel list"
 msgstr "Créer la liste de chaînes"
 
-msgid "Test"
-msgstr "Tester"
-
 msgid "Close without saving"
 msgstr "Fermer sans enregistrer"
 
 msgid "Choose a value or camera, or open a section"
 msgstr "Choisir une valeur ou une caméra, ou ouvrir une rubrique"
 
-msgid "Save and show the default camera"
-msgstr "Enregistrer et afficher la caméra par défaut"
+msgid "More settings / fewer settings"
+msgstr "Plus de réglages / moins de réglages"
 
 msgid "Undo the changes in this section"
 msgstr "Annuler les modifications de cette rubrique"
 
 msgid "Back to the first screen"
 msgstr "Retour au premier écran"
-
-msgid "More settings / fewer settings"
-msgstr "Plus de réglages / moins de réglages"
 
 msgid "Diagnostics, event list, all settings"
 msgstr "Diagnostic, liste des événements, tous les réglages"
@@ -365,6 +359,9 @@ msgstr "Importer les paramètres"
 
 msgid "Undo the last import"
 msgstr "Annuler la dernière importation"
+
+msgid "Save and show the default camera"
+msgstr "Enregistrer et afficher la caméra par défaut"
 
 msgid "Without passwords and access token"
 msgstr "Sans mots de passe ni jeton d'accès"

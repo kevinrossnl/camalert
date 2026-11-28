@@ -116,6 +116,7 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         self.skinName = ["CamAlertSetup", "Setup"]  # after Screen.__init__, which sets it to the class name
         init_help(self)
         self.section = section
+        self.expert_at_open = bool(config.plugins.camalert.all_settings.value)  # restored by Cancel in a section
         self.setTitle("CamAlert" if section is None else "CamAlert - %s" % _section(section))
         self.section_rows = {}
         self.help_texts = []
@@ -125,17 +126,19 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         self["key_red"] = StaticText(_("Cancel"))
         self["key_green"] = StaticText(_("Save") if section is None else _("OK"))
         self["key_yellow"] = StaticText(_("Create channel list") if section is None else "")
-        self["key_blue"] = StaticText(_("Test") if section is None else "")
+        self["key_blue"] = StaticText("")  # set by build(): More settings / Fewer settings
         self["key_menu"] = StaticText("MENU")
         help_actions(self, "actions", "SetupActions", {
             "cancel": (self.cancel, _("Close without saving")), "save": (self.save, _("Save")),
             "ok": (self.ok, _("Choose a value or camera, or open a section"))}, -2)
+        # BLUE shows or hides the expert settings on every settings screen (#130); the Test (save and show the
+        # default camera) is in the MENU list of the first screen.
         if section is None:
             help_actions(self, "colour_actions", "ColorActions", {
                 "red": (self.cancel, _("Close without saving")), "green": (self.save, _("Save")),
                 "yellow": (self.make_bouquet, _("Create channel list")),
-                "blue": (self.test, _("Save and show the default camera"))}, -2)
-        else:  # a section (#130): GREEN back to the first screen (Save there), BLUE more / fewer settings
+                "blue": (self.toggle_expert, _("More settings / fewer settings"))}, -2)
+        else:  # a section (#130): GREEN back to the first screen (Save there)
             help_actions(self, "colour_actions", "ColorActions", {
                 "red": (self.cancel, _("Undo the changes in this section")),
                 "green": (self.save, _("Back to the first screen")),
@@ -181,8 +184,8 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
                 el = ConfigSelection(choices=[("x", self.summary(section, v))])
                 self.section_rows[id(el)] = section
                 rows.append((_section(section), el, _("OK opens the settings of this section.")))
-            self.hidden = 0
-            note = ""
+            expert = bool(c.all_settings.value)
+            self.hidden = sum(settingsui.hidden_expert(section, "enigma2", v) for section in settingsui.sections("enigma2"))
         else:
             expert = bool(c.all_settings.value)
             shown = settingsui.section_settings(self.section, "enigma2", v, expert)
@@ -199,8 +202,8 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
                         rows.append(("   %s" % group, ConfigNothing(), ""))
                 rows.append(self.item(s, c))
             self.hidden = settingsui.hidden_expert(self.section, "enigma2", v)
-            self["key_blue"].setText(_("Fewer settings") if expert else (_("More settings") if self.hidden else ""))
-            note = ("   " + _("%d more settings with BLUE") % self.hidden) if self.hidden and not expert else ""
+        self["key_blue"].setText(_("Fewer settings") if expert else (_("More settings") if self.hidden else ""))
+        note = ("   " + _("%d more settings with BLUE") % self.hidden) if self.hidden and not expert else ""
         self.help_texts = [r[2] for r in rows]
         self["config"].list = [getConfigListEntry(r[0], r[1]) for r in rows]
         self["footnote"].setText("CamAlert %s" % __version__ + note)
@@ -220,11 +223,11 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         self.build()
 
     def toggle_expert(self):
+        """BLUE: more / fewer settings. Not saved here: Save on the first screen keeps the choice, Cancel undoes it."""
         c = config.plugins.camalert
         if not (c.all_settings.value or self.hidden):
             return
         c.all_settings.value = not c.all_settings.value
-        c.all_settings.save()
         self.build()
 
     def menu(self):
@@ -237,6 +240,8 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
             choices.append((_("Undo the last import"), "undo"))
         choices.append((_("Fewer settings") if config.plugins.camalert.all_settings.value else _("More settings"),
                         "expert"))  # #130: expert settings in the section screens
+        if self.section is None:  # the Test: save, then show the default camera
+            choices.insert(0, (_("Save and show the default camera"), "test"))
         self.session.openWithCallback(self.menu_chosen, ChoiceBox, title="CamAlert", list=choices)
 
     def menu_chosen(self, choice):
@@ -264,11 +269,12 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         elif choice[1] == "undo":
             self.session.openWithCallback(self.undo_confirmed, MessageBox, _(
                 "Go back to the settings from before the last import?"))
-        elif choice[1] == "expert":
+        elif choice[1] == "expert":  # like BLUE, but also when nothing is hidden
             c = config.plugins.camalert
             c.all_settings.value = not c.all_settings.value
-            c.all_settings.save()
             self.build()
+        elif choice[1] == "test":
+            self.test()
         elif choice[1] == "report":  # #132
             from .diagnostics import ReportScreen
             self.session.open(ReportScreen)
@@ -506,7 +512,7 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         self.session.open(MessageBox, _("Could not reach go2rtc:\n%s") % message, MessageBox.TYPE_ERROR)
 
     def test(self):
-        """BLUE: asks, then saves the settings and shows the default camera for 15 seconds."""
+        """MENU › Save and show the default camera: asks, then saves the settings and shows the default camera for 15 seconds."""
         if not config.plugins.camalert.camera.value:
             self.session.open(MessageBox, _("Choose a default camera first."), MessageBox.TYPE_WARNING)
             return
@@ -557,4 +563,5 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
                     el = getattr(c, s.key("enigma2"), None)
                     if el is not None:
                         el.cancel()
+            c.all_settings.value = self.expert_at_open  # BLUE in this section is undone too
         self.close()

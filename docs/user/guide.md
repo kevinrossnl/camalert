@@ -83,7 +83,7 @@ have the same names, Enigma2-only steps are marked):
    - Photo window / notification: **Pause TV meanwhile** pauses the channel (timeshift) and continues where you left off. This needs a hard disk or USB stick that is set up for timeshift.
 5. Enigma2: press **yellow** to create the channel list with all cameras. CamAlert keeps that list up to date by itself (every 30 minutes, setting *Update camera list automatically*): new cameras in go2rtc appear, removed ones disappear. Choose with *Camera list position* whether the list is at the top or bottom of your channel lists.
    - **Camera names**: press OK to give a camera its own name (for example `front_door` → "Front door (street)"). The name is used everywhere: channel list, photo window, mosaic, tour and Home Assistant.
-6. Press **blue** to test (Kodi: *Test: show the default camera* under General): the default camera appears.
+6. Test it with **MENU** › *Save and show the default camera* (Kodi: *Test: show the default camera* under General): the default camera appears.
 7. Press **green** to save (Kodi: OK).
 
 On Enigma2 you can now also zap to your cameras via the new channel list (press OK on a channel, then the bouquet list), open **CamAlert mosaic** (all cameras at once) or **CamAlert tour** (one after the other) from the plugin menu or the blue button.

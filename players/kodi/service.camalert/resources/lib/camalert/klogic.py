@@ -420,6 +420,20 @@ def chime_wanted(setting, priority):
     return setting == "all" or (setting == "high" and priority in ("high", "alarm"))
 
 
+def os_release(text):
+    """ "NAME VERSION_ID" from the text of /etc/os-release (for example "LibreELEC 12.2.1"), or None."""
+    fields = {}
+    for line in (text or "").splitlines():
+        key, sep, value = line.strip().partition("=")
+        if sep and key in ("NAME", "VERSION_ID"):
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            fields[key] = value.strip()
+    name = " ".join(fields[k] for k in ("NAME", "VERSION_ID") if fields.get(k))
+    return name if fields.get("NAME") else None
+
+
 def os_label(info, busy, fallback):
     """The OS for the diagnostics (#59): Kodi fills System.OSVersionInfo asynchronously and answers "Busy"
     (translated, string 503) or nothing at first; then the fallback (Python's platform) is used."""

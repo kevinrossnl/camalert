@@ -287,25 +287,19 @@ msgstr ""
 msgid "Create channel list"
 msgstr ""
 
-msgid "Test"
-msgstr ""
-
 msgid "Close without saving"
 msgstr ""
 
 msgid "Choose a value or camera, or open a section"
 msgstr ""
 
-msgid "Save and show the default camera"
+msgid "More settings / fewer settings"
 msgstr ""
 
 msgid "Undo the changes in this section"
 msgstr ""
 
 msgid "Back to the first screen"
-msgstr ""
-
-msgid "More settings / fewer settings"
 msgstr ""
 
 msgid "Diagnostics, event list, all settings"
@@ -363,6 +357,9 @@ msgid "Import settings"
 msgstr ""
 
 msgid "Undo the last import"
+msgstr ""
+
+msgid "Save and show the default camera"
 msgstr ""
 
 msgid "Without passwords and access token"

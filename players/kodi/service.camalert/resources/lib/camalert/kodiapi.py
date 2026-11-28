@@ -12,7 +12,7 @@ import xbmcgui
 import xbmcvfs
 
 from . import ADDON_ID
-from .klogic import DEFAULTS, os_label, parse_settings
+from .klogic import DEFAULTS, os_label, os_release, parse_settings
 
 _addon = None
 
@@ -171,10 +171,27 @@ def report_values():
     return out
 
 
+OS_RELEASE = ("/etc/os-release", "/usr/lib/os-release")
+
+
+def distro(paths=OS_RELEASE):
+    """The Linux distribution (NAME VERSION_ID of os-release, for example "LibreELEC 12.2.1"), or None."""
+    for path in paths:
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                name = os_release(f.read())
+        except (IOError, OSError):
+            continue
+        if name:
+            return name
+    return None
+
+
 def system_info():
-    """{"kodi": ..., "os": ..., "python": ...} for the problem report (#132)."""
-    busy = [xbmc.getLocalizedString(503)]
-    os_name = os_label(xbmc.getInfoLabel("System.OSVersionInfo"), busy, platform.platform(terse=True))
+    """{"kodi": ..., "os": ..., "python": ...} for the problem report (#132). While Kodi answers "Busy" for
+    System.OSVersionInfo: the distribution from os-release, else Python's platform."""
+    busy = ["Busy", xbmc.getLocalizedString(503)]
+    os_name = os_label(xbmc.getInfoLabel("System.OSVersionInfo"), busy, distro() or platform.platform(terse=True))
     return {"kodi": xbmc.getInfoLabel("System.BuildVersion").split(" ")[0], "os": os_name,
             "python": platform.python_version()}
 

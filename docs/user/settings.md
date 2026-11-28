@@ -10,8 +10,9 @@ are the English ones; on the player they appear in your menu language. *Players*
   duration, window, active hours, Do not disturb). Below them is one line per section (Display, Rules, Triggers,
   Home Assistant ...) that says what is on there, or how many settings differ from the default; **OK** opens it.
   In a section, **GREEN** goes back (Save on the first screen keeps everything, Cancel there undoes everything) and
-  **RED** undoes the changes of that section. **Expert** settings show after **BLUE** (*More settings*) in a
-  section, or via MENU; the Enigma2 box keeps that choice.
+  **RED** undoes the changes of that section. **Expert** settings show after **BLUE** (*More settings*) on the
+  first screen or in a section, or via MENU; Save on the first screen keeps that choice, Cancel undoes it. The Test
+  (*Save and show the default camera*) is in MENU.
 - **Kodi:** one tab per section; **advanced** and **expert** follow the level button of Kodi's settings dialog.
 - **Android TV:** one screen per section, each with a line saying what is on there; *Show expert settings* on the
   first screen.

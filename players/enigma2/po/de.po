@@ -288,26 +288,20 @@ msgstr "OK"
 msgid "Create channel list"
 msgstr "Kanalliste erstellen"
 
-msgid "Test"
-msgstr "Testen"
-
 msgid "Close without saving"
 msgstr "Schließen ohne Speichern"
 
 msgid "Choose a value or camera, or open a section"
 msgstr "Einen Wert oder eine Kamera wählen oder einen Bereich öffnen"
 
-msgid "Save and show the default camera"
-msgstr "Speichern und die Standardkamera zeigen"
+msgid "More settings / fewer settings"
+msgstr "Mehr Einstellungen / weniger Einstellungen"
 
 msgid "Undo the changes in this section"
 msgstr "Die Änderungen in diesem Bereich rückgängig machen"
 
 msgid "Back to the first screen"
 msgstr "Zurück zum ersten Bildschirm"
-
-msgid "More settings / fewer settings"
-msgstr "Mehr Einstellungen / weniger Einstellungen"
 
 msgid "Diagnostics, event list, all settings"
 msgstr "Diagnose, Ereignisliste, alle Einstellungen"
@@ -365,6 +359,9 @@ msgstr "Einstellungen importieren"
 
 msgid "Undo the last import"
 msgstr "Letzten Import rückgängig machen"
+
+msgid "Save and show the default camera"
+msgstr "Speichern und die Standardkamera zeigen"
 
 msgid "Without passwords and access token"
 msgstr "Ohne Passwörter und Zugriffstoken"

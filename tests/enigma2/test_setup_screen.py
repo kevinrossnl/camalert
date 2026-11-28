@@ -1,5 +1,5 @@
 """Enigma2 settings screen (#40, #130): basic settings and one screen per section, hidden what is off, BLUE for expert settings, HELP key,
-title without key hints, BLUE Test asks before saving, Cancel undoes everything."""
+title without key hints, the Test (MENU) asks before saving, Cancel undoes everything."""
 import types
 import unittest
 
@@ -110,18 +110,59 @@ class TestSetupScreen(unittest.TestCase):
         ha = self.section(s, "home_assistant")
         self.assertIn("MQTT broker", " ".join(self.labels(ha)))
 
+    def blue(self, screen):
+        """The callback of BLUE in the screen's ColorActions map."""
+        self.assertEqual(screen["colour_actions"].contexts, ["ColorActions"])
+        return screen["colour_actions"].actions["blue"]
+
     def test_more_settings_with_blue(self):
-        """#130: expert settings only after BLUE; the choice is kept."""
+        """#130: expert settings only after BLUE; Save on the first screen keeps the choice."""
         s = self.open()
         log = self.section(s, "log")
         self.assertNotIn("Remote syslog (host:port)", self.labels(log))
         self.assertEqual(log["key_blue"].text, "More settings")
         self.assertIn("more settings with BLUE", log["footnote"].text)
-        log.toggle_expert()
+        self.blue(log)()
         self.assertIn("Remote syslog (host:port)", self.labels(log))
-        self.assertEqual((log["key_blue"].text, self.c.all_settings.saved_value), ("Fewer settings", True))
+        self.assertEqual((log["key_blue"].text, self.c.all_settings.value), ("Fewer settings", True))
+        self.assertFalse(self.c.all_settings.saved_value)  # not written before Save
+        log.save()
+        s.save()
+        self.assertTrue(self.c.all_settings.saved_value)
         again = self.section(self.open(), "log")
         self.assertIn("Remote syslog (host:port)", self.labels(again))
+
+    def test_blue_on_the_first_screen(self):
+        """BLUE is More settings / Fewer settings on the first screen too, not the Test (pre-release test of 1.4)."""
+        s = self.open()
+        self.assertEqual(s["key_blue"].text, "More settings")
+        self.assertIn("more settings with BLUE", s["footnote"].text)
+        self.assertIs(self.blue(s).__func__, type(s).toggle_expert)
+        opened = len(self.session.opened)
+        self.blue(s)()
+        self.assertEqual(len(self.session.opened), opened)  # no question, nothing saved
+        self.assertEqual((self.c.all_settings.value, self.c.all_settings.saved_value), (True, None))
+        self.assertEqual(s["key_blue"].text, "Fewer settings")
+        self.assertNotIn("more settings with BLUE", s["footnote"].text)
+        log = self.section(s, "log")
+        self.assertIn("Remote syslog (host:port)", self.labels(log))
+        s.cancel()  # Cancel on the first screen undoes the choice
+        self.assertFalse(self.c.all_settings.value)
+
+    def test_expert_choice_undone_by_cancel_in_a_section(self):
+        s = self.open()
+        log = self.section(s, "log")
+        self.blue(log)()
+        self.assertTrue(self.c.all_settings.value)
+        log.cancel()
+        self.assertFalse(self.c.all_settings.value)
+        self.assertFalse(self.c.all_settings.saved_value)
+        log = self.section(s, "log")
+        self.assertNotIn("Remote syslog (host:port)", self.labels(log))
+        log.menu_chosen(("More settings", "expert"))  # via MENU: the same
+        self.assertTrue(self.c.all_settings.value)
+        log.cancel()
+        self.assertFalse(self.c.all_settings.value)
 
     def test_section_cancel_and_ok(self):
         """RED in a section undoes only that section; GREEN keeps the values for Save on the first screen."""
@@ -141,16 +182,23 @@ class TestSetupScreen(unittest.TestCase):
     def test_help_key(self):
         s = self.open()
         texts = [h[3] for h in s.helpList]
-        self.assertIn("Save and show the default camera", texts)
+        self.assertNotIn("Save and show the default camera", texts)  # in MENU now
+        self.assertIn("More settings / fewer settings", texts)
         self.assertIn("Close without saving", texts)
         tour = self.session.open(self.ca.display.TourScreen, [("garden", "Garden", "http://x/g.jpg")], 8)
         self.assertEqual(sorted({h[3] for h in tour.helpList}), ["close", "live", "other camera", "pause"])
 
-    def test_blue_asks_before_saving(self):
+    def test_menu_test_asks_before_saving(self):
         self.c.camera.value = "garden"
         s = self.open()
         self.c.duration.value = 60
-        s.test()
+        lists, real = [], self.session.openWithCallback
+        self.session.openWithCallback = lambda cb, cls, *a, **kw: (lists.append(kw.get("list")), real(cb, cls, *a, **kw))[1]
+        s.menu()
+        self.assertEqual(lists[-1][0], ("Save and show the default camera", "test"))
+        self.section(s, "log").menu()
+        self.assertNotIn("test", [c[1] for c in lists[-1]])  # only on the first screen
+        s.menu_chosen(lists[0][0])
         box = self.session.opened[-1]
         self.assertEqual(type(box).__name__, "MessageBox")
         self.assertEqual(self.c.duration.saved_value, None)  # nothing saved yet

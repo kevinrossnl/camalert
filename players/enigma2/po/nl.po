@@ -288,26 +288,20 @@ msgstr "OK"
 msgid "Create channel list"
 msgstr "Zenderlijst maken"
 
-msgid "Test"
-msgstr "Testen"
-
 msgid "Close without saving"
 msgstr "Sluiten zonder opslaan"
 
 msgid "Choose a value or camera, or open a section"
 msgstr "Een waarde of camera kiezen, of een onderdeel openen"
 
-msgid "Save and show the default camera"
-msgstr "Opslaan en de standaardcamera tonen"
+msgid "More settings / fewer settings"
+msgstr "Meer instellingen / minder instellingen"
 
 msgid "Undo the changes in this section"
 msgstr "De wijzigingen in dit onderdeel ongedaan maken"
 
 msgid "Back to the first screen"
 msgstr "Terug naar het eerste scherm"
-
-msgid "More settings / fewer settings"
-msgstr "Meer instellingen / minder instellingen"
 
 msgid "Diagnostics, event list, all settings"
 msgstr "Diagnose, gebeurtenissen, alle instellingen"
@@ -365,6 +359,9 @@ msgstr "Instellingen importeren"
 
 msgid "Undo the last import"
 msgstr "Laatste import ongedaan maken"
+
+msgid "Save and show the default camera"
+msgstr "Opslaan en de standaardcamera tonen"
 
 msgid "Without passwords and access token"
 msgstr "Zonder wachtwoorden en toegangstoken"

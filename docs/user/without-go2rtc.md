@@ -16,7 +16,7 @@ go2rtc is recommended (faster start, fewer connections to your cameras, snapshot
 
    - The **name** is what you see on screen; in requests you use it in lowercase with `_` (`Front door` → `front_door`).
    - Lines starting with `#` are ignored.
-3. Open the CamAlert settings: choose the **Default camera** (OK) and test it (Enigma2: **yellow** creates the channel list, **blue** tests).
+3. Open the CamAlert settings: choose the **Default camera** (OK) and test it (Enigma2: **yellow** creates the channel list, **MENU** › *Save and show the default camera* tests).
 
 ## Snapshot addresses
 

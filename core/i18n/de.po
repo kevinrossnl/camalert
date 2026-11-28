@@ -385,10 +385,6 @@ msgid "Create channel list"
 msgstr "Kanalliste erstellen"
 
 #: e2
-msgid "Test"
-msgstr "Testen"
-
-#: e2
 msgid "Close without saving"
 msgstr "Schließen ohne Speichern"
 
@@ -397,8 +393,8 @@ msgid "Choose a value or camera, or open a section"
 msgstr "Einen Wert oder eine Kamera wählen oder einen Bereich öffnen"
 
 #: e2
-msgid "Save and show the default camera"
-msgstr "Speichern und die Standardkamera zeigen"
+msgid "More settings / fewer settings"
+msgstr "Mehr Einstellungen / weniger Einstellungen"
 
 #: e2
 msgid "Undo the changes in this section"
@@ -407,10 +403,6 @@ msgstr "Die Änderungen in diesem Bereich rückgängig machen"
 #: e2
 msgid "Back to the first screen"
 msgstr "Zurück zum ersten Bildschirm"
-
-#: e2
-msgid "More settings / fewer settings"
-msgstr "Mehr Einstellungen / weniger Einstellungen"
 
 #: e2
 msgid "Diagnostics, event list, all settings"
@@ -487,6 +479,10 @@ msgstr "Einstellungen importieren"
 #: e2 kodi:30782
 msgid "Undo the last import"
 msgstr "Letzten Import rückgängig machen"
+
+#: e2
+msgid "Save and show the default camera"
+msgstr "Speichern und die Standardkamera zeigen"
 
 #: e2 kodi:30783
 msgid "Without passwords and access token"

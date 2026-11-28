@@ -12,6 +12,7 @@ import urllib.request
 import xbmcgui
 
 from . import kodiapi
+from .klogic import ACTION_NAV_BACK, ACTION_PREVIOUS_MENU
 from .camalert_core import qr, report
 from .camalert_core.urls import valid_port
 
@@ -28,7 +29,10 @@ def fetch(s=None):
 
 
 class ReportWindow(xbmcgui.WindowDialog):
-    """The summary on the left, the QR code on the right; BACK closes."""
+    """The summary on the left, the QR code on the right; BACK (or ESC / previous menu) closes, every other action
+    (arrows, a screenshot, ...) is ignored."""
+
+    CLOSE = (ACTION_NAV_BACK, ACTION_PREVIOUS_MENU)
 
     def __init__(self, lines, png):
         xbmcgui.WindowDialog.__init__(self)
@@ -40,7 +44,8 @@ class ReportWindow(xbmcgui.WindowDialog):
         self.addControl(xbmcgui.ControlImage(780, 110, 460, 460, png))
 
     def onAction(self, action):
-        self.close()
+        if action.getId() in self.CLOSE:
+            self.close()
 
 
 def run():

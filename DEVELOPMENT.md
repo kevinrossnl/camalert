@@ -103,7 +103,8 @@ file table of that folder: read the root file **and** the one of the folder you 
    zips and the Home Assistant zip, creates the release (notes = that CHANGELOG section) and publishes GitHub Pages
    (Settings › Pages › Source: GitHub Actions): the Kodi repository, the opkg feed (`Packages.gz`,
    `camalert-feed.conf`) and a start page (`index.html` from the template `.github/pages/index.html`, no external
-   resources) in one site, **latest release only**. The Kodi add-on version is always `__version__`. No
-   Android TV APK until release signing exists (#65).
+   resources) in one site, **latest release only**. The Kodi add-on version is always `__version__`. The job
+   `android` adds the release-signed Android TV APK (`camalert-androidtv-X.Y.Z.apk`, key from the GitHub secrets, #65).
+   CI and self-built APKs have another signature: replacing them with a release APK needs one uninstall.
 3. Community files for GitHub: `CONTRIBUTING.md`, `SECURITY.md` (private vulnerability reporting),
    `CODE_OF_CONDUCT.md`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md` (`tests/test_community.py`).

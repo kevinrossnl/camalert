@@ -24,6 +24,22 @@ def keys(d, prefix=""):
 
 
 class TestIntegration(unittest.TestCase):
+    def test_translations_have_no_html(self):
+        """hassfest refuses any <...> in strings.json and translations (it reads it as HTML): use plain examples."""
+        base = os.path.join(ROOT, "custom_components", "camalert")
+        files = [os.path.join(base, "strings.json")] + [
+            os.path.join(base, "translations", n) for n in sorted(os.listdir(os.path.join(base, "translations")))]
+        for path in files:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            todo = [("", data)]
+            while todo:
+                key, value = todo.pop()
+                if isinstance(value, dict):
+                    todo.extend((key + "." + k, v) for k, v in value.items())
+                elif isinstance(value, str):
+                    self.assertIsNone(re.search(r"<[^<>]+>", value), "%s: %s" % (os.path.basename(path), key))
+
     def test_manifest_and_versions(self):
         m = json.load(open(os.path.join(CC, "manifest.json")))
         self.assertEqual(m["domain"], "camalert")

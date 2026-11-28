@@ -166,7 +166,7 @@
           "doorbell_camera": "Nazwa go2rtc kamery pokazywanej przy dzwonku, np. front_door. Puste: domyślna kamera odtwarzacza.",
           "active_from": "Tylko dla aplikacji powiadomień: żądania o priorytecie normalnym pojawiają się tylko w tych godzinach. Puste: cały dzień. Wysoki i alarm zawsze przechodzą.",
           "active_until": "Koniec aktywnych godzin; może wypadać po północy, np. 07:00–23:00 lub 22:00–06:00.",
-          "reply_speaker": "Opcjonalnie: szybkie odpowiedzi z telewizora. Jeśli kolorowy przycisk poniżej ma tekst, jego naciśnięcie, gdy na ekranie jest kamera, odtwarza ten tekst na tym odtwarzaczu multimediów, np. przez głośnik kamery przy drzwiach (UniFi Protect: media_player.<camera>_speaker). Puste: bez odpowiedzi.",
+          "reply_speaker": "Opcjonalnie: szybkie odpowiedzi z telewizora. Jeśli kolorowy przycisk poniżej ma tekst, jego naciśnięcie, gdy na ekranie jest kamera, odtwarza ten tekst na tym odtwarzaczu multimediów, np. przez głośnik kamery przy drzwiach (UniFi Protect: media_player.front_door_speaker). Puste: bez odpowiedzi.",
           "reply_tts": "Opcjonalnie: silnik TTS dla odpowiedzi. Puste: pierwszy silnik TTS w Home Assistant.",
           "reply_red": "Tekst dla przycisku CZERWONY, np. Proszę zostawić paczkę pod drzwiami. Puste: CZERWONY wysyła tylko swoje zwykłe zdarzenie.",
           "reply_green": "Tekst dla przycisku ZIELONY. Puste: ZIELONY wysyła tylko swoje zwykłe zdarzenie (zostawić puste, jeśli ZIELONY otwiera bramę).",

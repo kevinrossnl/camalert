@@ -2257,8 +2257,8 @@ msgid "End of the active hours; may be after midnight, e.g. 07:00 to 23:00 or 22
 msgstr "Fin des heures actives ; peut être après minuit, p. ex. 07:00 à 23:00 ou 22:00 à 06:00."
 
 #: ha:options.step.init.data_description.reply_speaker
-msgid "Optional: quick replies from the TV. When a colour key below has a text, pressing it while a camera is on screen speaks the text on this media player, e.g. the doorbell camera's speaker (UniFi Protect: media_player.<camera>_speaker). Empty: no replies."
-msgstr "Facultatif : réponses rapides depuis la TV. Si une touche de couleur ci-dessous a un texte, appuyer dessus pendant qu'une caméra est à l'écran prononce ce texte sur ce lecteur multimédia, p. ex. le haut-parleur de la caméra de la sonnette (UniFi Protect : media_player.<camera>_speaker). Vide : pas de réponses."
+msgid "Optional: quick replies from the TV. When a colour key below has a text, pressing it while a camera is on screen speaks the text on this media player, e.g. the doorbell camera's speaker (UniFi Protect: media_player.front_door_speaker). Empty: no replies."
+msgstr "Facultatif : réponses rapides depuis la TV. Si une touche de couleur ci-dessous a un texte, appuyer dessus pendant qu'une caméra est à l'écran prononce ce texte sur ce lecteur multimédia, p. ex. le haut-parleur de la caméra de la sonnette (UniFi Protect : media_player.front_door_speaker). Vide : pas de réponses."
 
 #: ha:options.step.init.data_description.reply_tts
 msgid "Optional: the TTS engine for the replies. Empty: the first TTS engine of Home Assistant."

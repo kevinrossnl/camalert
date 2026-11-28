@@ -3,7 +3,7 @@
 None of the players has a usable microphone, so talking back from the TV itself is not possible. Instead the player's
 options in Home Assistant map a colour key to a short text; when that key is pressed while a camera is on screen,
 Home Assistant speaks the text with a TTS engine on a media player, usually the doorbell camera's speaker (UniFi
-Protect: media_player.<camera>_speaker). Only signed key presses (#82) count, so nothing else on the network can
+Protect: media_player.front_door_speaker). Only signed key presses (#82) count, so nothing else on the network can
 make the doorbell talk. The colour key's normal event (camalert_button) still fires for automations.
 """
 from __future__ import annotations

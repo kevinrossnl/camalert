@@ -166,7 +166,7 @@
           "doorbell_camera": "De go2rtc-naam van de camera die bij de deurbel verschijnt, bijv. front_door. Leeg: de standaardcamera van de speler.",
           "active_from": "Alleen voor een meldingsapp: verzoeken met prioriteit normaal verschijnen alleen tussen deze tijden. Leeg: de hele dag. Hoog en alarm komen altijd door.",
           "active_until": "Einde van de actieve uren; mag na middernacht vallen, bijv. 07:00 tot 23:00 of 22:00 tot 06:00.",
-          "reply_speaker": "Optioneel: snelle antwoorden vanaf de tv. Heeft een kleurtoets hieronder een tekst, dan spreekt die toets de tekst uit op deze mediaspeler terwijl er een camera in beeld is, bijvoorbeeld de luidspreker van de deurbelcamera (UniFi Protect: media_player.<camera>_speaker). Leeg: geen antwoorden.",
+          "reply_speaker": "Optioneel: snelle antwoorden vanaf de tv. Heeft een kleurtoets hieronder een tekst, dan spreekt die toets de tekst uit op deze mediaspeler terwijl er een camera in beeld is, bijvoorbeeld de luidspreker van de deurbelcamera (UniFi Protect: media_player.front_door_speaker). Leeg: geen antwoorden.",
           "reply_tts": "Optioneel: de TTS-engine voor de antwoorden. Leeg: de eerste TTS-engine van Home Assistant.",
           "reply_red": "Tekst voor ROOD, bijvoorbeeld Leg het pakket maar bij de deur. Leeg: ROOD stuurt alleen zijn gewone gebeurtenis.",
           "reply_green": "Tekst voor GROEN. Leeg: GROEN stuurt alleen zijn gewone gebeurtenis (laat het leeg als GROEN een poort opent).",

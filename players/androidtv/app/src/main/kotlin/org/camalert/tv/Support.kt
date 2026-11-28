@@ -101,13 +101,14 @@ object TlsCert {
 
 /** #10: CamAlert's own language instead of the device language ("system" = the device language). */
 object Lang {
-    fun code(ctx: Context): String? =
+    /** The chosen language (null = device language), read from the settings on every call. */
+    fun code(ctx: Context): String? = org.camalert.core.AppLanguage {
         ctx.getSharedPreferences(ctx.packageName + "_preferences", Context.MODE_PRIVATE).getString("language", "system")
-            ?.takeIf { it in CoreData.load().languageNames }
+    }.current()
 
     /** The context to use: base with the chosen language, or base itself for "system". */
     fun wrap(base: Context): Context {
-        val code = try { code(base) } catch (e: Exception) { null } ?: return base
+        val code = code(base) ?: return base
         val config = android.content.res.Configuration(base.resources.configuration)
         config.setLocale(Locale(code))
         return base.createConfigurationContext(config)

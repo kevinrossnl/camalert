@@ -103,6 +103,9 @@ actions and blueprint inputs stay backwards compatible.
   `clamp_seconds` in #34).
 - **Web player:** the clock follows the player's language (24 hours in Dutch, German, French, Italian and Polish)
   instead of the browser's locale.
+- **Android TV:** choosing a language in *Settings › General › Language* applies at once again (also back to the
+  system language): the settings were only rebuilt after a restart of the app, because the language picker had
+  already closed the section screen when the choice was made (#10).
 - **Android TV:** camera control via ONVIF and UniFi Protect's "retry later" with a date no longer crash the app on
   Android 7 (Fire OS 6): they used Java APIs that only exist from Android 8.
 - **Translations:** one wording per concept in every player and Home Assistant (#43). Example camera names in the

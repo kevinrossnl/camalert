@@ -30,7 +30,30 @@ import org.camalert.core.Setting
  * "Show expert settings" is on; internal settings are never shown. Opening the app also starts the service.
  */
 class SettingsActivity : FragmentActivity() {
-    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(Lang.wrap(base))  // #10
+    /** #10: the language this screen was built in (null = device language). */
+    private var shown: String? = null
+    private var rebuilding = false
+
+    override fun attachBaseContext(base: android.content.Context) {
+        shown = Lang.code(base)
+        super.attachBaseContext(Lang.wrap(base))  // #10
+    }
+
+    override fun onResume() {
+        super.onResume()
+        languageCheck()
+    }
+
+    /**
+     * #10: rebuild the settings in the chosen language once it changed. Called whenever a settings screen comes
+     * back: the leanback list picker replaces the section screen, so the section has no view (and no recreate
+     * could be posted on it) at the moment the language is picked; it resumes after the picker closes.
+     */
+    fun languageCheck() {
+        if (rebuilding || isFinishing || Lang.code(this) == shown) return
+        rebuilding = true
+        window.decorView.post { if (!isFinishing) recreate() }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,6 +146,7 @@ class SettingsActivity : FragmentActivity() {
         override fun onResume() {
             super.onResume()
             summaries()  // back from a section: its line says what changed (#130)
+            (activity as? SettingsActivity)?.languageCheck()  // #10
         }
 
         /** Each section's line: the switches that are on there, else how many settings differ from the default. */
@@ -169,10 +193,6 @@ class SettingsActivity : FragmentActivity() {
                     true
                 }
             })
-            screen.findPreference<ListPreference>("language")?.setOnPreferenceChangeListener { _, _ ->
-                view?.post { activity?.recreate() }  // #10: the settings at once in the new language
-                true
-            }
             preferenceScreen = screen
             visibility()
         }
@@ -183,6 +203,7 @@ class SettingsActivity : FragmentActivity() {
             super.onResume()
             preferenceManager.sharedPreferences?.registerOnSharedPreferenceChangeListener(changed)
             visibility()
+            (activity as? SettingsActivity)?.languageCheck()  // #10: back from the language picker
         }
 
         override fun onPause() {

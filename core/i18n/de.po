@@ -1589,12 +1589,12 @@ msgid "go2rtc is recommended. Without go2rtc, list your cameras in cameras.conf.
 msgstr "go2rtc wird empfohlen. Ohne go2rtc die Kameras in cameras.conf eintragen."
 
 #: kodi:30019
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Meist 8554. Nur für das RTSP-Liveformat."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Meist 8554. Für die Live-Ansicht im Format RTSP."
 
 #: kodi:30025
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
-msgstr "Kameraname, z. B. haustuer. Mit 'Kamera wählen' aus der Liste wählen."
+msgstr "Kameraname, z. B. front_door. Mit 'Kamera wählen' aus der Liste wählen."
 
 #: kodi:30028
 msgid "Optional: name=Title|name2=Title 2"
@@ -1618,11 +1618,11 @@ msgstr "Raster (2x2)"
 
 #: kodi:30063
 msgid "e.g. front_door=rot180|garden=mirror (rot180, mirror, flip)"
-msgstr "z. B. haustuer=rot180|garten=mirror (rot180, mirror, flip)"
+msgstr "z. B. front_door=rot180|garden=mirror (rot180, mirror, flip)"
 
 #: kodi:30065
 msgid "Seconds between pictures, e.g. front_door=0.5|garden=5. Default: as fast as possible."
-msgstr "Sekunden zwischen Bildern, z. B. haustuer=0.5|garten=5. Standard: so schnell wie möglich."
+msgstr "Sekunden zwischen Bildern, z. B. front_door=0.5|garden=5. Standard: so schnell wie möglich."
 
 #: kodi:30067
 msgid "OK = live, LEFT/RIGHT = other camera, MENU = PTZ, BACK = close. Any other key closes it too."
@@ -1782,11 +1782,11 @@ msgstr "Home-Assistant-Webhook"
 
 #: kodi:30256
 msgid "Seconds per camera, e.g. *=30|garden=120 (* = all). An open window is still extended; alarm always passes."
-msgstr "Sekunden pro Kamera, z. B. *=30|garten=120 (* = alle). Ein offenes Fenster wird verlängert; Alarm kommt immer durch."
+msgstr "Sekunden pro Kamera, z. B. *=30|garden=120 (* = alle). Ein offenes Fenster wird verlängert; Alarm kommt immer durch."
 
 #: kodi:30258
 msgid "For a camera this Kodi cannot play smoothly (H.265 / 4K): front_door=front_door_sub|... (go2rtc stream names)."
-msgstr "Für eine Kamera, die dieses Kodi nicht flüssig abspielt (H.265 / 4K): tuer=tuer_sub|... (go2rtc-Streamnamen)."
+msgstr "Für eine Kamera, die dieses Kodi nicht flüssig abspielt (H.265 / 4K): front_door=front_door_sub|... (go2rtc-Streamnamen)."
 
 #: kodi:30263
 msgid "Asks the UniFi Protect consoles in devices.conf for events (doorbell, person, vehicle, ...)."

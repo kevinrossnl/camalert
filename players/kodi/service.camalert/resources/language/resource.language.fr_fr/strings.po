@@ -74,8 +74,8 @@ msgid "go2rtc RTSP port"
 msgstr "Port RTSP go2rtc"
 
 msgctxt "#30019"
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Généralement 8554. Utilisé seulement avec le format RTSP."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Généralement 8554. Utilisé pour le direct au format RTSP."
 
 msgctxt "#30020"
 msgid "Check certificates"
@@ -99,7 +99,7 @@ msgstr "Caméra par défaut"
 
 msgctxt "#30025"
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
-msgstr "Nom de la caméra, p. ex. porte. Utilisez « Choisir la caméra »."
+msgstr "Nom de la caméra, p. ex. front_door. Utilisez « Choisir la caméra »."
 
 msgctxt "#30026"
 msgid "Choose camera"
@@ -215,7 +215,7 @@ msgstr "Tourner ou inverser l'image"
 
 msgctxt "#30063"
 msgid "e.g. front_door=rot180|garden=mirror (rot180, mirror, flip)"
-msgstr "p. ex. porte=rot180|jardin=mirror (rot180, mirror, flip)"
+msgstr "p. ex. front_door=rot180|garden=mirror (rot180, mirror, flip)"
 
 msgctxt "#30064"
 msgid "Refresh interval"
@@ -223,7 +223,7 @@ msgstr "Intervalle d'actualisation"
 
 msgctxt "#30065"
 msgid "Seconds between pictures, e.g. front_door=0.5|garden=5. Default: as fast as possible."
-msgstr "Secondes entre les images, p. ex. porte=0.5|jardin=5. Par défaut : au plus vite."
+msgstr "Secondes entre les images, p. ex. front_door=0.5|garden=5. Par défaut : au plus vite."
 
 msgctxt "#30066"
 msgid "Remote control in photo window"
@@ -771,7 +771,7 @@ msgstr "Délai par caméra"
 
 msgctxt "#30256"
 msgid "Seconds per camera, e.g. *=30|garden=120 (* = all). An open window is still extended; alarm always passes."
-msgstr "Secondes par caméra, p. ex. *=30|jardin=120 (* = toutes). Une fenêtre ouverte est prolongée ; l'alarme passe toujours."
+msgstr "Secondes par caméra, p. ex. *=30|garden=120 (* = toutes). Une fenêtre ouverte est prolongée ; l'alarme passe toujours."
 
 msgctxt "#30257"
 msgid "Live view substreams"
@@ -779,7 +779,7 @@ msgstr "Sous-flux pour le direct"
 
 msgctxt "#30258"
 msgid "For a camera this Kodi cannot play smoothly (H.265 / 4K): front_door=front_door_sub|... (go2rtc stream names)."
-msgstr "Pour une caméra que ce Kodi ne lit pas bien (H.265 / 4K) : porte=porte_sub|... (noms de flux go2rtc)."
+msgstr "Pour une caméra que ce Kodi ne lit pas bien (H.265 / 4K) : front_door=front_door_sub|... (noms de flux go2rtc)."
 
 msgctxt "#30259"
 msgid "Frigate objects"
@@ -1619,4 +1619,4 @@ msgstr "Fenêtres simultanées"
 
 msgctxt "#31041"
 msgid "Photo windows with their own id (window_id in Home Assistant) appear next to each other, up to this number. 1 = one window that every request replaces. Each window fetches its own pictures."
-msgstr "Chaque Fenêtre photo avec son propre id (window_id dans Home Assistant) apparaît à côté des autres, jusqu'à ce nombre. 1 = une seule fenêtre que chaque demande remplace. Chaque fenêtre récupère ses propres images."
+msgstr "Chaque fenêtre photo avec son propre id (window_id dans Home Assistant) apparaît à côté des autres, jusqu'à ce nombre. 1 = une seule fenêtre que chaque demande remplace. Chaque fenêtre récupère ses propres images."

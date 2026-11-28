@@ -126,7 +126,7 @@
     <string name="t_670ce6e6" formatted="false">Naciśnij OK, aby wybrać do 9 kamer. Puste = wszystkie.</string>
     <string name="t_6f96cb6b" formatted="false">Nazwy kamer</string>
     <string name="t_95d10e92" formatted="false">Naciśnij OK, aby nadać kamerze własną nazwę (puste = automatycznie).</string>
-    <string name="t_6f1ca336" formatted="false">Strumienie pomocnicze na żywo</string>
+    <string name="t_6f1ca336" formatted="false">Strumienie pomocnicze podglądu na żywo</string>
     <string name="t_7302af3d" formatted="false">Dla kamer, których odbiornik nie odtworzy (H.265/4K): front_door=front_door_sub używa tego strumienia go2rtc na żywo.</string>
     <string name="t_2dad13e3" formatted="false">Język</string>
     <string name="t_a75d2c72" formatted="false">Język tekstów CamAlert na tym urządzeniu. Język systemu: język samego urządzenia.</string>
@@ -152,7 +152,7 @@
     <string name="t_97588905" formatted="false">Odstęp odświeżania</string>
     <string name="t_591884e5" formatted="false">Naciśnij OK, aby rzadziej pobierać zdjęcia z kamery (sekundy), np. z wolnej kamery.</string>
     <string name="t_c798dee9" formatted="false">Okna jednocześnie</string>
-    <string name="t_c172e13e" formatted="false">Każde Okno ze zdjęciem z własnym id (window_id w Home Assistant) pojawia się obok pozostałych, do tej liczby. 1 = jedno okno, które zastępuje każde żądanie. Każde okno pobiera własne zdjęcia.</string>
+    <string name="t_c172e13e" formatted="false">Każde okno ze zdjęciem z własnym id (window_id w Home Assistant) pojawia się obok pozostałych, do tej liczby. 1 = jedno okno, które zastępuje każde żądanie. Każde okno pobiera własne zdjęcia.</string>
     <string name="t_40405b3f" formatted="false">Układ okna z kilkoma kamerami</string>
     <string name="t_b90a4fd3" formatted="false">Żądanie z 2-4 kamerami pokazuje je razem w oknie z kilkoma kamerami.</string>
     <string name="t_88c58adb" formatted="false">Rozmiar tytułu</string>
@@ -164,7 +164,7 @@
     <string name="t_d9efc589" formatted="false">Odtwarza krótkie ding-dong dla żądań o priorytecie wysokim lub alarm (dzwonek).</string>
     <string name="t_8b6cbb0a" formatted="false">Komunikat głosowy</string>
     <string name="t_7c331b62" formatted="false">Odtwarza tekst, który Home Assistant wysyła z żądaniem (na przykład \"Ktoś jest przy drzwiach\"), dla dzwonka i alarmu (wysoki) lub dla wszystkich żądań. Nigdy podczas testu.</string>
-    <string name="t_f2d70813" formatted="false">Format obrazu na żywo</string>
+    <string name="t_f2d70813" formatted="false">Format podglądu na żywo</string>
     <string name="t_12ab8fa8" formatted="false">MP4 przez HTTP działa z każdą instalacją go2rtc; RTSP wymaga portu RTSP go2rtc; HLS jest najbardziej niezawodny, ale ma kilka sekund opóźnienia.</string>
     <string name="t_99b77887" formatted="false">Tylko w określonych godzinach</string>
     <string name="t_f2684b77" formatted="false">Ignorowanie normalnych żądań poza wybranymi godzinami. Wysoki i alarm zawsze przechodzą.</string>

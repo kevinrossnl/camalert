@@ -33,4 +33,12 @@ context: `msgctxt "kodi:30231"` / `msgctxt "ha:selector.mode.options.photo"` (on
 - a forbidden synonym or tone pattern from `glossary.json` (English sources included);
 - a glossary term that is the whole text but not translated verbatim; in `contains_languages` also a text that
   contains a term without its translation (`exact_only` terms such as the priorities inflect and are exempt);
+- an example camera or stream name of `verbatim` (`front_door`, `garden`, ...) that is not kept as in English: they are
+  go2rtc names, not words;
+- a `lowercase_in_sentence` term (photo window, live view, ...) with a capital letter inside a sentence (not in German);
+- a forbidden synonym or tone in the browser extension's store texts (`players/web/extension/_locales/`);
 - unused catalogue entries and generated files that are not up to date.
+
+`tests/test_i18n.py` also reads every shipped file itself (Enigma2 `po/`, every Kodi `strings.po`, the Home Assistant
+translations, Android TV `strings.xml`, the web player texts and the extension's store texts) and checks the forbidden
+patterns, the old variants of #43, glossary terms and example names there, so a hand edit of a generated file fails.

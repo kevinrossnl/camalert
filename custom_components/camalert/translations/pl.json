@@ -356,7 +356,7 @@
         },
         "window_id": {
           "name": "Id okna",
-          "description": "Osobne Okno ze zdjęciem obok pozostałych okien, np. doorbell. To samo id przedłuża lub zastępuje to okno; Ukryj kamerę z tym id zamyka tylko to okno. Litery, cyfry, . _ - (najwyżej 32). Puste = zwykłe okno."
+          "description": "Osobne okno ze zdjęciem obok pozostałych okien, np. doorbell. To samo id przedłuża lub zastępuje to okno; Ukryj kamerę z tym id zamyka tylko to okno. Litery, cyfry, . _ - (najwyżej 32). Puste = zwykłe okno."
         }
       }
     },

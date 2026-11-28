@@ -1,5 +1,5 @@
 {
-  "_doc": "Glossary of the UI review (#2): use these words verbatim in every format; forbidden = synonyms and tone that the check refuses (regex, case-insensitive unless case is true). Tone: nl je, de du, fr vous, it and pl impersonal (#43). A text that contains a term (English, whole words) must contain its translation in contains_languages (Polish inflects: exact matches only); exact_only terms are checked only when the whole text is the term. definition = the English explanation in docs/user/glossary.md (tools/docs.py).",
+  "_doc": "Glossary of the UI review (#2): use these words verbatim in every format; forbidden = synonyms and tone that the check refuses (regex, case-insensitive unless case is true). Tone: nl je, de du, fr vous, it and pl impersonal (#43). A text that contains a term (English, whole words) must contain its translation in contains_languages (Polish inflects: exact matches only); exact_only terms are checked only when the whole text is the term. definition = the English explanation in docs/user/glossary.md (tools/docs.py). verbatim = example camera and stream names that stay as in English in every language (they are go2rtc names, not words). lowercase_in_sentence terms start with a small letter inside a sentence (not in de, where nouns are capitalised).",
   "tone": {
     "nl": "je",
     "de": "du",
@@ -16,7 +16,8 @@
       "fr": "Fenêtre photo",
       "it": "Finestra foto",
       "pl": "Okno ze zdjęciem",
-      "definition": "A small window in a corner of the screen with a fresh camera picture every 1-2 seconds; the TV or film keeps playing."
+      "definition": "A small window in a corner of the screen with a fresh camera picture every 1-2 seconds; the TV or film keeps playing.",
+      "lowercase_in_sentence": true
     },
     {
       "id": "multi_camera_window",
@@ -26,7 +27,8 @@
       "fr": "Fenêtre multi-caméras",
       "it": "Finestra con più telecamere",
       "pl": "Okno z kilkoma kamerami",
-      "definition": "2 to 4 cameras together in one photo window (mode `strip`)."
+      "definition": "2 to 4 cameras together in one photo window (mode `strip`).",
+      "lowercase_in_sentence": true
     },
     {
       "id": "live_view",
@@ -36,7 +38,8 @@
       "fr": "Direct",
       "it": "Visione live",
       "pl": "Podgląd na żywo",
-      "definition": "The camera stream full screen; afterwards the player returns to what was playing."
+      "definition": "The camera stream full screen; afterwards the player returns to what was playing.",
+      "lowercase_in_sentence": true
     },
     {
       "id": "notification",
@@ -46,7 +49,8 @@
       "fr": "Notification",
       "it": "Notifica",
       "pl": "Powiadomienie",
-      "definition": "A small message with one picture of the camera."
+      "definition": "A small message with one picture of the camera.",
+      "lowercase_in_sentence": true
     },
     {
       "id": "mosaic",
@@ -56,7 +60,8 @@
       "fr": "Mosaïque",
       "it": "Mosaico",
       "pl": "Mozaika",
-      "definition": "Up to 9 cameras at once, full screen."
+      "definition": "Up to 9 cameras at once, full screen.",
+      "lowercase_in_sentence": true
     },
     {
       "id": "tour",
@@ -66,7 +71,8 @@
       "fr": "Ronde",
       "it": "Giro",
       "pl": "Obchód",
-      "definition": "One camera after the other, full screen."
+      "definition": "One camera after the other, full screen.",
+      "lowercase_in_sentence": true
     },
     {
       "id": "paused",
@@ -439,7 +445,7 @@
         "use": "finestra con più telecamere"
       },
       {
-        "pattern": "\\b(Premi|Scegli|Inserisci|Aggiungi|guardi)\\b",
+        "pattern": "\\b(Premi|Scegli|Inserisci|Aggiungi|Metti|guardi)\\b",
         "use": "infinitive (impersonal tone)",
         "case": true
       }
@@ -472,6 +478,14 @@
       }
     ]
   },
+  "verbatim": [
+    "front_door",
+    "front_door_sub",
+    "front_door_jpeg",
+    "garden",
+    "living_room",
+    "driveway"
+  ],
   "contains_languages": [
     "nl",
     "de",

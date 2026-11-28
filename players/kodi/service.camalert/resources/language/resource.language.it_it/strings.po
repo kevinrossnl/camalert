@@ -74,8 +74,8 @@ msgid "go2rtc RTSP port"
 msgstr "Porta RTSP go2rtc"
 
 msgctxt "#30019"
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Di solito 8554. Usato solo con il formato RTSP."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Di solito 8554. Usata per la visione live in formato RTSP."
 
 msgctxt "#30020"
 msgid "Check certificates"
@@ -99,7 +99,7 @@ msgstr "Telecamera predefinita"
 
 msgctxt "#30025"
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
-msgstr "Nome della telecamera, ad es. ingresso. Usare 'Scegliere la telecamera'."
+msgstr "Nome della telecamera, ad es. front_door. Usare 'Scegliere la telecamera'."
 
 msgctxt "#30026"
 msgid "Choose camera"
@@ -215,7 +215,7 @@ msgstr "Ruota o specchia l'immagine"
 
 msgctxt "#30063"
 msgid "e.g. front_door=rot180|garden=mirror (rot180, mirror, flip)"
-msgstr "ad es. ingresso=rot180|giardino=mirror (rot180, mirror, flip)"
+msgstr "ad es. front_door=rot180|garden=mirror (rot180, mirror, flip)"
 
 msgctxt "#30064"
 msgid "Refresh interval"
@@ -223,7 +223,7 @@ msgstr "Intervallo di aggiornamento"
 
 msgctxt "#30065"
 msgid "Seconds between pictures, e.g. front_door=0.5|garden=5. Default: as fast as possible."
-msgstr "Secondi tra le immagini, ad es. ingresso=0.5|giardino=5. Predefinito: il più veloce possibile."
+msgstr "Secondi tra le immagini, ad es. front_door=0.5|garden=5. Predefinito: il più veloce possibile."
 
 msgctxt "#30066"
 msgid "Remote control in photo window"
@@ -235,7 +235,7 @@ msgstr "OK = live, SINISTRA/DESTRA = altra telecamera, MENU = PTZ, INDIETRO = ch
 
 msgctxt "#30068"
 msgid "Pause what is playing meanwhile"
-msgstr "Metti in pausa la riproduzione"
+msgstr "Mettere in pausa la riproduzione"
 
 msgctxt "#30069"
 msgid "Pauses a video or live TV while the camera is shown and continues afterwards."
@@ -771,7 +771,7 @@ msgstr "Attesa per telecamera"
 
 msgctxt "#30256"
 msgid "Seconds per camera, e.g. *=30|garden=120 (* = all). An open window is still extended; alarm always passes."
-msgstr "Secondi per telecamera, ad es. *=30|giardino=120 (* = tutte). Una finestra aperta viene prolungata; l'allarme passa sempre."
+msgstr "Secondi per telecamera, ad es. *=30|garden=120 (* = tutte). Una finestra aperta viene prolungata; l'allarme passa sempre."
 
 msgctxt "#30257"
 msgid "Live view substreams"
@@ -779,7 +779,7 @@ msgstr "Substream per la visione live"
 
 msgctxt "#30258"
 msgid "For a camera this Kodi cannot play smoothly (H.265 / 4K): front_door=front_door_sub|... (go2rtc stream names)."
-msgstr "Per una telecamera che questo Kodi non riproduce bene (H.265 / 4K): porta=porta_sub|... (nomi stream go2rtc)."
+msgstr "Per una telecamera che questo Kodi non riproduce bene (H.265 / 4K): front_door=front_door_sub|... (nomi stream go2rtc)."
 
 msgctxt "#30259"
 msgid "Frigate objects"
@@ -1563,11 +1563,11 @@ msgstr "Quando non è in riproduzione nulla"
 
 msgctxt "#30822"
 msgid "Also pause what plays"
-msgstr "Metti in pausa anche la riproduzione"
+msgstr "Mettere in pausa anche la riproduzione"
 
 msgctxt "#30823"
 msgid "Smooth video instead of photos. When nothing plays: only while Kodi plays nothing. Also pause what plays: a film or live TV stops for the window and plays on from where it was afterwards."
-msgstr "Video fluido invece delle foto. Quando non è in riproduzione nulla: solo se Kodi non riproduce nulla. Metti in pausa anche la riproduzione: un film o la TV in diretta si ferma per la finestra e poi riprende da dove era."
+msgstr "Video fluido invece delle foto. Quando non è in riproduzione nulla: solo se Kodi non riproduce nulla. Mettere in pausa anche la riproduzione: un film o la TV in diretta si ferma per la finestra e poi riprende da dove era."
 
 msgctxt "#30880"
 msgid "Colour keys: signing secret (Home Assistant)"
@@ -1619,4 +1619,4 @@ msgstr "Finestre contemporanee"
 
 msgctxt "#31041"
 msgid "Photo windows with their own id (window_id in Home Assistant) appear next to each other, up to this number. 1 = one window that every request replaces. Each window fetches its own pictures."
-msgstr "Ogni Finestra foto con un proprio id (window_id in Home Assistant) appare accanto alle altre, fino a questo numero. 1 = una sola finestra che ogni richiesta sostituisce. Ogni finestra scarica le proprie immagini."
+msgstr "Ogni finestra foto con un proprio id (window_id in Home Assistant) appare accanto alle altre, fino a questo numero. 1 = una sola finestra che ogni richiesta sostituisce. Ogni finestra scarica le proprie immagini."

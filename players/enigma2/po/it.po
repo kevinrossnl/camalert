@@ -817,10 +817,10 @@ msgid "Video in the photo window"
 msgstr "Video nella finestra foto"
 
 msgid "Smooth video instead of photos. When nothing plays: only while Kodi plays nothing. Also pause what plays: a film or live TV stops for the window and plays on from where it was afterwards."
-msgstr "Video fluido invece delle foto. Quando non è in riproduzione nulla: solo se Kodi non riproduce nulla. Metti in pausa anche la riproduzione: un film o la TV in diretta si ferma per la finestra e poi riprende da dove era."
+msgstr "Video fluido invece delle foto. Quando non è in riproduzione nulla: solo se Kodi non riproduce nulla. Mettere in pausa anche la riproduzione: un film o la TV in diretta si ferma per la finestra e poi riprende da dove era."
 
 msgid "Pause what is playing meanwhile"
-msgstr "Metti in pausa la riproduzione"
+msgstr "Mettere in pausa la riproduzione"
 
 msgid "Pauses the channel (timeshift) while the camera is shown. Needs a hard disk or USB stick for timeshift."
 msgstr "Mette in pausa il canale (timeshift) mentre è visibile la telecamera. Serve un disco o una chiavetta USB per il timeshift."
@@ -874,7 +874,7 @@ msgid "Windows at the same time"
 msgstr "Finestre contemporanee"
 
 msgid "Photo windows with their own id (window_id in Home Assistant) appear next to each other, up to this number. 1 = one window that every request replaces. Each window fetches its own pictures."
-msgstr "Ogni Finestra foto con un proprio id (window_id in Home Assistant) appare accanto alle altre, fino a questo numero. 1 = una sola finestra che ogni richiesta sostituisce. Ogni finestra scarica le proprie immagini."
+msgstr "Ogni finestra foto con un proprio id (window_id in Home Assistant) appare accanto alle altre, fino a questo numero. 1 = una sola finestra che ogni richiesta sostituisce. Ogni finestra scarica le proprie immagini."
 
 msgid "Multi-camera window layout"
 msgstr "Disposizione della finestra con più telecamere"

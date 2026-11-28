@@ -104,6 +104,11 @@ actions and blueprint inputs stay backwards compatible.
   instead of the browser's locale.
 - **Android TV:** camera control via ONVIF and UniFi Protect's "retry later" with a date no longer crash the app on
   Android 7 (Fire OS 6): they used Java APIs that only exist from Android 8.
+- **Translations:** one wording per concept in every player and Home Assistant (#43). Example camera names in the
+  help texts stay `front_door` and `garden` in every language (they are go2rtc names), *photo window* is no longer
+  capitalised inside a sentence (nl, fr, it, pl), Italian uses the impersonal form for *pause*, Polish says *podgląd
+  na żywo* for the live stream format, and the Kodi help of the RTSP port says that it is used for live view in the
+  RTSP format.
 
 ## [1.3.1] - 2026-11-27
 

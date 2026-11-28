@@ -1166,7 +1166,7 @@ msgstr "Fenêtres simultanées"
 
 #: e2 kodi:31041
 msgid "Photo windows with their own id (window_id in Home Assistant) appear next to each other, up to this number. 1 = one window that every request replaces. Each window fetches its own pictures."
-msgstr "Chaque Fenêtre photo avec son propre id (window_id dans Home Assistant) apparaît à côté des autres, jusqu'à ce nombre. 1 = une seule fenêtre que chaque demande remplace. Chaque fenêtre récupère ses propres images."
+msgstr "Chaque fenêtre photo avec son propre id (window_id dans Home Assistant) apparaît à côté des autres, jusqu'à ce nombre. 1 = une seule fenêtre que chaque demande remplace. Chaque fenêtre récupère ses propres images."
 
 #: e2 kodi:30056
 msgid "Multi-camera window layout"
@@ -1589,12 +1589,12 @@ msgid "go2rtc is recommended. Without go2rtc, list your cameras in cameras.conf.
 msgstr "go2rtc est recommandé. Sans go2rtc, listez les caméras dans cameras.conf."
 
 #: kodi:30019
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Généralement 8554. Utilisé seulement avec le format RTSP."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Généralement 8554. Utilisé pour le direct au format RTSP."
 
 #: kodi:30025
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
-msgstr "Nom de la caméra, p. ex. porte. Utilisez « Choisir la caméra »."
+msgstr "Nom de la caméra, p. ex. front_door. Utilisez « Choisir la caméra »."
 
 #: kodi:30028
 msgid "Optional: name=Title|name2=Title 2"
@@ -1618,11 +1618,11 @@ msgstr "Grille (2x2)"
 
 #: kodi:30063
 msgid "e.g. front_door=rot180|garden=mirror (rot180, mirror, flip)"
-msgstr "p. ex. porte=rot180|jardin=mirror (rot180, mirror, flip)"
+msgstr "p. ex. front_door=rot180|garden=mirror (rot180, mirror, flip)"
 
 #: kodi:30065
 msgid "Seconds between pictures, e.g. front_door=0.5|garden=5. Default: as fast as possible."
-msgstr "Secondes entre les images, p. ex. porte=0.5|jardin=5. Par défaut : au plus vite."
+msgstr "Secondes entre les images, p. ex. front_door=0.5|garden=5. Par défaut : au plus vite."
 
 #: kodi:30067
 msgid "OK = live, LEFT/RIGHT = other camera, MENU = PTZ, BACK = close. Any other key closes it too."
@@ -1782,11 +1782,11 @@ msgstr "Webhook Home Assistant"
 
 #: kodi:30256
 msgid "Seconds per camera, e.g. *=30|garden=120 (* = all). An open window is still extended; alarm always passes."
-msgstr "Secondes par caméra, p. ex. *=30|jardin=120 (* = toutes). Une fenêtre ouverte est prolongée ; l'alarme passe toujours."
+msgstr "Secondes par caméra, p. ex. *=30|garden=120 (* = toutes). Une fenêtre ouverte est prolongée ; l'alarme passe toujours."
 
 #: kodi:30258
 msgid "For a camera this Kodi cannot play smoothly (H.265 / 4K): front_door=front_door_sub|... (go2rtc stream names)."
-msgstr "Pour une caméra que ce Kodi ne lit pas bien (H.265 / 4K) : porte=porte_sub|... (noms de flux go2rtc)."
+msgstr "Pour une caméra que ce Kodi ne lit pas bien (H.265 / 4K) : front_door=front_door_sub|... (noms de flux go2rtc)."
 
 #: kodi:30263
 msgid "Asks the UniFi Protect consoles in devices.conf for events (doorbell, person, vehicle, ...)."
@@ -2442,7 +2442,7 @@ msgstr "Id de fenêtre"
 
 #: ha:services.show.fields.window_id.description
 msgid "A photo window of its own next to the other windows, e.g. doorbell. The same id again extends or replaces that window; Hide camera with this id closes only that window. Letters, digits, . _ - (at most 32). Empty = the normal window."
-msgstr "Une Fenêtre photo à part, à côté des autres fenêtres, par ex. doorbell. Le même id prolonge ou remplace cette fenêtre ; Masquer la caméra avec cet id ne ferme que cette fenêtre. Lettres, chiffres, . _ - (32 au plus). Vide = la fenêtre normale."
+msgstr "Une fenêtre photo à part, à côté des autres fenêtres, par ex. doorbell. Le même id prolonge ou remplace cette fenêtre ; Masquer la caméra avec cet id ne ferme que cette fenêtre. Lettres, chiffres, . _ - (32 au plus). Vide = la fenêtre normale."
 
 #: ha:services.mosaic.description
 msgid "Shows several cameras at once in a full-screen mosaic."

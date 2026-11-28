@@ -152,7 +152,7 @@
     <string name="t_97588905" formatted="false">Intervallo di aggiornamento</string>
     <string name="t_591884e5" formatted="false">Premere OK per scaricare meno spesso le foto di una telecamera (secondi), ad es. per una telecamera lenta.</string>
     <string name="t_c798dee9" formatted="false">Finestre contemporanee</string>
-    <string name="t_c172e13e" formatted="false">Ogni Finestra foto con un proprio id (window_id in Home Assistant) appare accanto alle altre, fino a questo numero. 1 = una sola finestra che ogni richiesta sostituisce. Ogni finestra scarica le proprie immagini.</string>
+    <string name="t_c172e13e" formatted="false">Ogni finestra foto con un proprio id (window_id in Home Assistant) appare accanto alle altre, fino a questo numero. 1 = una sola finestra che ogni richiesta sostituisce. Ogni finestra scarica le proprie immagini.</string>
     <string name="t_40405b3f" formatted="false">Disposizione della finestra con più telecamere</string>
     <string name="t_b90a4fd3" formatted="false">Una richiesta con 2-4 telecamere le mostra insieme in una finestra con più telecamere.</string>
     <string name="t_88c58adb" formatted="false">Dimensione del titolo</string>

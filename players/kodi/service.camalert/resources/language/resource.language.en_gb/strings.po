@@ -74,7 +74,7 @@ msgid "go2rtc RTSP port"
 msgstr ""
 
 msgctxt "#30019"
-msgid "Usually 8554. Only used with the RTSP live format."
+msgid "Usually 8554. Used for live view in the RTSP format."
 msgstr ""
 
 msgctxt "#30020"

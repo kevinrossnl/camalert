@@ -7,8 +7,9 @@
                                         empty msgstr, unused ones are dropped), then write every output
     python3 tools/i18n/i18n.py build    write the outputs only
     python3 tools/i18n/i18n.py check    exit 1 if a translation is missing, a placeholder differs, a forbidden
-                                        synonym or tone is used, a glossary term is not used verbatim, or an
-                                        output is not up to date (tests/test_i18n.py runs this)
+                                        synonym or tone is used, a glossary term or example camera name is not
+                                        used verbatim, a term is capitalised inside a sentence, or an output is
+                                        not up to date (tests/test_i18n.py runs this)
 
 English sources (where a text is written):
     e2    _("...") in players/enigma2/CamAlert/*.py and N_("...") in core/camalert_core (tools/strings.py)
@@ -42,6 +43,7 @@ ATV_SRC = os.path.join(ATV, "i18n", "strings.json")
 ATV_RES = os.path.join(ATV, "app", "src", "main", "res")
 WEB_SRC = os.path.join(ROOT, "players", "web", "i18n", "strings.json")
 WEB_OUT = os.path.join(ROOT, "players", "web", "core", "i18n.js")
+EXT_LOCALES = os.path.join(ROOT, "players", "web", "extension", "_locales")
 LANGS = ("nl", "de", "fr", "it", "pl")
 KODI_CODES = {"en": "en_gb", "nl": "nl_nl", "de": "de_de", "fr": "fr_fr", "it": "it_it", "pl": "pl_pl"}
 LANG_NAMES = {"en": "English", "nl": "Dutch", "de": "German", "fr": "French", "it": "Italian", "pl": "Polish"}
@@ -313,6 +315,18 @@ def glossary():
         return json.load(f)
 
 
+def extension_texts(lang):
+    """[(text, where)]: the browser extension's store texts (players/web/extension/_locales/<lang>/messages.json,
+    #131). They are written by hand for the store, so only the forbidden synonyms and tone are checked."""
+    path = os.path.join(EXT_LOCALES, lang, "messages.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        msgs = json.load(f)
+    rel = os.path.relpath(path, ROOT)
+    return [(m["message"], "%s:%s" % (rel, k)) for k, m in sorted(msgs.items())]
+
+
 def placeholders(s):
     return sorted(PLACEHOLDER.findall(s))
 
@@ -324,9 +338,14 @@ def problems():
     found = []
     terms = {t["en"].lower(): t for t in g["terms"]}
     contained = [(re.compile(r"\b%s\b" % re.escape(t["en"]), re.I), t) for t in g["terms"] if not t.get("exact_only")]
+    verbatim = [re.compile(r"(?<![\w.])%s(?![\w])" % re.escape(n)) for n in g.get("verbatim", ())]
     for lang in ("en",) + LANGS:
         cat = load(lang) if lang != "en" else {}
         rules = [(re.compile(r["pattern"], 0 if r.get("case") else re.I), r) for r in g["forbidden"].get(lang, [])]
+        # a term inside a sentence starts with a small letter (German capitalises nouns anyway)
+        small = [] if lang in ("en", "de") else [
+            (re.compile(r"(?<=[^\W\d_] )%s\b" % re.escape(t[lang])), t) for t in g["terms"]
+            if t.get("lowercase_in_sentence") and t[lang][:1].isupper()]
         known = set()
         for where, msgid in src:
             text = msgid if lang == "en" else lookup(cat, where, msgid)
@@ -349,7 +368,20 @@ def problems():
                     if rx.search(msgid) and term[lang].lower() not in text.lower():
                         found.append("%s: %r contains the term %r: use %r in %r (%s)"
                                      % (lang, msgid, term["en"], term[lang], text, where))
+            if lang != "en":
+                for rx in verbatim:
+                    if rx.search(msgid) and not rx.search(text):
+                        found.append("%s: example name %r must stay as in English in %r (%s)"
+                                     % (lang, rx.pattern, text, where))
+            for rx, term in small:
+                if rx.search(text):
+                    found.append("%s: %r inside a sentence starts with a small letter in %r (%s)"
+                                 % (lang, term[lang], text, where))
             known.add(msgid)
+        for text, where in extension_texts(lang):
+            for rx, r in rules:
+                if rx.search(text):
+                    found.append("%s: %r uses %r, use %r (%s)" % (lang, text, rx.pattern, r["use"], where))
         if lang != "en":
             keys = {(w, m) for w, m in src} | {(w.split(":")[0], m) for w, m in src} | {("", m) for m in known}
             for (ctx, msgid) in sorted(cat):

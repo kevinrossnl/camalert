@@ -1090,11 +1090,11 @@ msgstr "Video nella finestra foto"
 
 #: e2 kodi:30823
 msgid "Smooth video instead of photos. When nothing plays: only while Kodi plays nothing. Also pause what plays: a film or live TV stops for the window and plays on from where it was afterwards."
-msgstr "Video fluido invece delle foto. Quando non è in riproduzione nulla: solo se Kodi non riproduce nulla. Metti in pausa anche la riproduzione: un film o la TV in diretta si ferma per la finestra e poi riprende da dove era."
+msgstr "Video fluido invece delle foto. Quando non è in riproduzione nulla: solo se Kodi non riproduce nulla. Mettere in pausa anche la riproduzione: un film o la TV in diretta si ferma per la finestra e poi riprende da dove era."
 
 #: e2 kodi:30068
 msgid "Pause what is playing meanwhile"
-msgstr "Metti in pausa la riproduzione"
+msgstr "Mettere in pausa la riproduzione"
 
 #: e2
 msgid "Pauses the channel (timeshift) while the camera is shown. Needs a hard disk or USB stick for timeshift."
@@ -1166,7 +1166,7 @@ msgstr "Finestre contemporanee"
 
 #: e2 kodi:31041
 msgid "Photo windows with their own id (window_id in Home Assistant) appear next to each other, up to this number. 1 = one window that every request replaces. Each window fetches its own pictures."
-msgstr "Ogni Finestra foto con un proprio id (window_id in Home Assistant) appare accanto alle altre, fino a questo numero. 1 = una sola finestra che ogni richiesta sostituisce. Ogni finestra scarica le proprie immagini."
+msgstr "Ogni finestra foto con un proprio id (window_id in Home Assistant) appare accanto alle altre, fino a questo numero. 1 = una sola finestra che ogni richiesta sostituisce. Ogni finestra scarica le proprie immagini."
 
 #: e2 kodi:30056
 msgid "Multi-camera window layout"
@@ -1589,12 +1589,12 @@ msgid "go2rtc is recommended. Without go2rtc, list your cameras in cameras.conf.
 msgstr "go2rtc è consigliato. Senza go2rtc elenca le telecamere in cameras.conf."
 
 #: kodi:30019
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Di solito 8554. Usato solo con il formato RTSP."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Di solito 8554. Usata per la visione live in formato RTSP."
 
 #: kodi:30025
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
-msgstr "Nome della telecamera, ad es. ingresso. Usare 'Scegliere la telecamera'."
+msgstr "Nome della telecamera, ad es. front_door. Usare 'Scegliere la telecamera'."
 
 #: kodi:30028
 msgid "Optional: name=Title|name2=Title 2"
@@ -1618,11 +1618,11 @@ msgstr "Griglia (2x2)"
 
 #: kodi:30063
 msgid "e.g. front_door=rot180|garden=mirror (rot180, mirror, flip)"
-msgstr "ad es. ingresso=rot180|giardino=mirror (rot180, mirror, flip)"
+msgstr "ad es. front_door=rot180|garden=mirror (rot180, mirror, flip)"
 
 #: kodi:30065
 msgid "Seconds between pictures, e.g. front_door=0.5|garden=5. Default: as fast as possible."
-msgstr "Secondi tra le immagini, ad es. ingresso=0.5|giardino=5. Predefinito: il più veloce possibile."
+msgstr "Secondi tra le immagini, ad es. front_door=0.5|garden=5. Predefinito: il più veloce possibile."
 
 #: kodi:30067
 msgid "OK = live, LEFT/RIGHT = other camera, MENU = PTZ, BACK = close. Any other key closes it too."
@@ -1782,11 +1782,11 @@ msgstr "Webhook Home Assistant"
 
 #: kodi:30256
 msgid "Seconds per camera, e.g. *=30|garden=120 (* = all). An open window is still extended; alarm always passes."
-msgstr "Secondi per telecamera, ad es. *=30|giardino=120 (* = tutte). Una finestra aperta viene prolungata; l'allarme passa sempre."
+msgstr "Secondi per telecamera, ad es. *=30|garden=120 (* = tutte). Una finestra aperta viene prolungata; l'allarme passa sempre."
 
 #: kodi:30258
 msgid "For a camera this Kodi cannot play smoothly (H.265 / 4K): front_door=front_door_sub|... (go2rtc stream names)."
-msgstr "Per una telecamera che questo Kodi non riproduce bene (H.265 / 4K): porta=porta_sub|... (nomi stream go2rtc)."
+msgstr "Per una telecamera che questo Kodi non riproduce bene (H.265 / 4K): front_door=front_door_sub|... (nomi stream go2rtc)."
 
 #: kodi:30263
 msgid "Asks the UniFi Protect consoles in devices.conf for events (doorbell, person, vehicle, ...)."
@@ -1946,7 +1946,7 @@ msgstr "Quando non è in riproduzione nulla"
 
 #: kodi:30822
 msgid "Also pause what plays"
-msgstr "Metti in pausa anche la riproduzione"
+msgstr "Mettere in pausa anche la riproduzione"
 
 #: kodi:30880
 msgid "Colour keys: signing secret (Home Assistant)"
@@ -2442,7 +2442,7 @@ msgstr "Id finestra"
 
 #: ha:services.show.fields.window_id.description
 msgid "A photo window of its own next to the other windows, e.g. doorbell. The same id again extends or replaces that window; Hide camera with this id closes only that window. Letters, digits, . _ - (at most 32). Empty = the normal window."
-msgstr "Una Finestra foto a sé, accanto alle altre finestre, ad es. doorbell. Lo stesso id prolunga o sostituisce quella finestra; Nascondi telecamera con questo id chiude solo quella finestra. Lettere, cifre, . _ - (al massimo 32). Vuoto = la finestra normale."
+msgstr "Una finestra foto a sé, accanto alle altre finestre, ad es. doorbell. Lo stesso id prolunga o sostituisce quella finestra; Nascondi telecamera con questo id chiude solo quella finestra. Lettere, cifre, . _ - (al massimo 32). Vuoto = la finestra normale."
 
 #: ha:services.mosaic.description
 msgid "Shows several cameras at once in a full-screen mosaic."

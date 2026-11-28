@@ -74,8 +74,8 @@ msgid "go2rtc RTSP port"
 msgstr "go2rtc-RTSP-Port"
 
 msgctxt "#30019"
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Meist 8554. Nur für das RTSP-Liveformat."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Meist 8554. Für die Live-Ansicht im Format RTSP."
 
 msgctxt "#30020"
 msgid "Check certificates"
@@ -99,7 +99,7 @@ msgstr "Standardkamera"
 
 msgctxt "#30025"
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
-msgstr "Kameraname, z. B. haustuer. Mit 'Kamera wählen' aus der Liste wählen."
+msgstr "Kameraname, z. B. front_door. Mit 'Kamera wählen' aus der Liste wählen."
 
 msgctxt "#30026"
 msgid "Choose camera"
@@ -215,7 +215,7 @@ msgstr "Bild drehen oder spiegeln"
 
 msgctxt "#30063"
 msgid "e.g. front_door=rot180|garden=mirror (rot180, mirror, flip)"
-msgstr "z. B. haustuer=rot180|garten=mirror (rot180, mirror, flip)"
+msgstr "z. B. front_door=rot180|garden=mirror (rot180, mirror, flip)"
 
 msgctxt "#30064"
 msgid "Refresh interval"
@@ -223,7 +223,7 @@ msgstr "Aktualisierungsintervall"
 
 msgctxt "#30065"
 msgid "Seconds between pictures, e.g. front_door=0.5|garden=5. Default: as fast as possible."
-msgstr "Sekunden zwischen Bildern, z. B. haustuer=0.5|garten=5. Standard: so schnell wie möglich."
+msgstr "Sekunden zwischen Bildern, z. B. front_door=0.5|garden=5. Standard: so schnell wie möglich."
 
 msgctxt "#30066"
 msgid "Remote control in photo window"
@@ -771,7 +771,7 @@ msgstr "Wartezeit pro Kamera"
 
 msgctxt "#30256"
 msgid "Seconds per camera, e.g. *=30|garden=120 (* = all). An open window is still extended; alarm always passes."
-msgstr "Sekunden pro Kamera, z. B. *=30|garten=120 (* = alle). Ein offenes Fenster wird verlängert; Alarm kommt immer durch."
+msgstr "Sekunden pro Kamera, z. B. *=30|garden=120 (* = alle). Ein offenes Fenster wird verlängert; Alarm kommt immer durch."
 
 msgctxt "#30257"
 msgid "Live view substreams"
@@ -779,7 +779,7 @@ msgstr "Substreams für die Live-Ansicht"
 
 msgctxt "#30258"
 msgid "For a camera this Kodi cannot play smoothly (H.265 / 4K): front_door=front_door_sub|... (go2rtc stream names)."
-msgstr "Für eine Kamera, die dieses Kodi nicht flüssig abspielt (H.265 / 4K): tuer=tuer_sub|... (go2rtc-Streamnamen)."
+msgstr "Für eine Kamera, die dieses Kodi nicht flüssig abspielt (H.265 / 4K): front_door=front_door_sub|... (go2rtc-Streamnamen)."
 
 msgctxt "#30259"
 msgid "Frigate objects"

@@ -356,7 +356,7 @@
         },
         "window_id": {
           "name": "Venster-id",
-          "description": "Een eigen Fotovenster naast de andere vensters, bijv. doorbell. Dezelfde id opnieuw verlengt of vervangt dat venster; Camera verbergen met deze id sluit alleen dat venster. Letters, cijfers, . _ - (maximaal 32). Leeg = het normale venster."
+          "description": "Een eigen fotovenster naast de andere vensters, bijv. doorbell. Dezelfde id opnieuw verlengt of vervangt dat venster; Camera verbergen met deze id sluit alleen dat venster. Letters, cijfers, . _ - (maximaal 32). Leeg = het normale venster."
         }
       }
     },

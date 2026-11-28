@@ -772,7 +772,7 @@ msgid "Press OK to give a camera its own name (empty = automatic)."
 msgstr "Naciśnij OK, aby nadać kamerze własną nazwę (puste = automatycznie)."
 
 msgid "Live view substreams"
-msgstr "Strumienie pomocnicze na żywo"
+msgstr "Strumienie pomocnicze podglądu na żywo"
 
 msgid "For cameras the receiver cannot play (H.265/4K): front_door=front_door_sub uses that go2rtc stream for live view."
 msgstr "Dla kamer, których odbiornik nie odtworzy (H.265/4K): front_door=front_door_sub używa tego strumienia go2rtc na żywo."
@@ -874,7 +874,7 @@ msgid "Windows at the same time"
 msgstr "Okna jednocześnie"
 
 msgid "Photo windows with their own id (window_id in Home Assistant) appear next to each other, up to this number. 1 = one window that every request replaces. Each window fetches its own pictures."
-msgstr "Każde Okno ze zdjęciem z własnym id (window_id w Home Assistant) pojawia się obok pozostałych, do tej liczby. 1 = jedno okno, które zastępuje każde żądanie. Każde okno pobiera własne zdjęcia."
+msgstr "Każde okno ze zdjęciem z własnym id (window_id w Home Assistant) pojawia się obok pozostałych, do tej liczby. 1 = jedno okno, które zastępuje każde żądanie. Każde okno pobiera własne zdjęcia."
 
 msgid "Multi-camera window layout"
 msgstr "Układ okna z kilkoma kamerami"
@@ -916,7 +916,7 @@ msgid "Makes a simple picon (camera + name) for every camera channel; existing p
 msgstr "Tworzy prosty pikon (kamera + nazwa) dla każdego kanału kamery; istniejące pikony nie są zastępowane."
 
 msgid "Live stream format"
-msgstr "Format obrazu na żywo"
+msgstr "Format podglądu na żywo"
 
 msgid "MP4 over HTTP works with every go2rtc set-up; RTSP needs go2rtc's RTSP port; HLS is the most robust but lags a few seconds."
 msgstr "MP4 przez HTTP działa z każdą instalacją go2rtc; RTSP wymaga portu RTSP go2rtc; HLS jest najbardziej niezawodny, ale ma kilka sekund opóźnienia."

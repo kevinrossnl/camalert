@@ -68,7 +68,8 @@ Python 3.8 (Kodi 19) needs `pip install "pytest<8.4"`. Optional: `pyyaml` (bluep
   `cd players/androidtv && ./gradlew :api:test`, in CI area `androidtv`.
 - `test_i18n.py`: the master translation catalogue (`core/i18n/`, `tools/i18n/i18n.py check`): every Enigma2, Kodi and
   Home Assistant text translated, same placeholders, no forbidden synonyms or tone, glossary terms verbatim,
-  generated files up to date (#38/#43).
+  example camera names kept in English, generated files up to date (#38/#43); `TestShippedFiles` reads the shipped
+  files of every format directly (Enigma2, Kodi, Home Assistant, Android TV, web player, extension store texts).
 
 ## Home Assistant runtime tests (`homeassistant/`, #33)
 

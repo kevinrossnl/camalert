@@ -1589,8 +1589,8 @@ msgid "go2rtc is recommended. Without go2rtc, list your cameras in cameras.conf.
 msgstr "go2rtc wordt aangeraden. Zonder go2rtc zet je de camera's in cameras.conf."
 
 #: kodi:30019
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Meestal 8554. Alleen gebruikt met het RTSP-liveformaat."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Meestal 8554. Gebruikt voor live beeld in het formaat RTSP."
 
 #: kodi:30025
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
@@ -2442,7 +2442,7 @@ msgstr "Venster-id"
 
 #: ha:services.show.fields.window_id.description
 msgid "A photo window of its own next to the other windows, e.g. doorbell. The same id again extends or replaces that window; Hide camera with this id closes only that window. Letters, digits, . _ - (at most 32). Empty = the normal window."
-msgstr "Een eigen Fotovenster naast de andere vensters, bijv. doorbell. Dezelfde id opnieuw verlengt of vervangt dat venster; Camera verbergen met deze id sluit alleen dat venster. Letters, cijfers, . _ - (maximaal 32). Leeg = het normale venster."
+msgstr "Een eigen fotovenster naast de andere vensters, bijv. doorbell. Dezelfde id opnieuw verlengt of vervangt dat venster; Camera verbergen met deze id sluit alleen dat venster. Letters, cijfers, . _ - (maximaal 32). Leeg = het normale venster."
 
 #: ha:services.mosaic.description
 msgid "Shows several cameras at once in a full-screen mosaic."

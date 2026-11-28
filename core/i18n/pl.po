@@ -1030,7 +1030,7 @@ msgstr "Naciśnij OK, aby nadać kamerze własną nazwę (puste = automatycznie)
 
 #: e2 kodi:30257
 msgid "Live view substreams"
-msgstr "Strumienie pomocnicze na żywo"
+msgstr "Strumienie pomocnicze podglądu na żywo"
 
 #: e2
 msgid "For cameras the receiver cannot play (H.265/4K): front_door=front_door_sub uses that go2rtc stream for live view."
@@ -1166,7 +1166,7 @@ msgstr "Okna jednocześnie"
 
 #: e2 kodi:31041
 msgid "Photo windows with their own id (window_id in Home Assistant) appear next to each other, up to this number. 1 = one window that every request replaces. Each window fetches its own pictures."
-msgstr "Każde Okno ze zdjęciem z własnym id (window_id w Home Assistant) pojawia się obok pozostałych, do tej liczby. 1 = jedno okno, które zastępuje każde żądanie. Każde okno pobiera własne zdjęcia."
+msgstr "Każde okno ze zdjęciem z własnym id (window_id w Home Assistant) pojawia się obok pozostałych, do tej liczby. 1 = jedno okno, które zastępuje każde żądanie. Każde okno pobiera własne zdjęcia."
 
 #: e2 kodi:30056
 msgid "Multi-camera window layout"
@@ -1222,7 +1222,7 @@ msgstr "Tworzy prosty pikon (kamera + nazwa) dla każdego kanału kamery; istnie
 
 #: e2 kodi:30074
 msgid "Live stream format"
-msgstr "Format obrazu na żywo"
+msgstr "Format podglądu na żywo"
 
 #: e2 kodi:30075
 msgid "MP4 over HTTP works with every go2rtc set-up; RTSP needs go2rtc's RTSP port; HLS is the most robust but lags a few seconds."
@@ -1589,12 +1589,12 @@ msgid "go2rtc is recommended. Without go2rtc, list your cameras in cameras.conf.
 msgstr "Zalecane jest go2rtc. Bez go2rtc wpisz kamery do cameras.conf."
 
 #: kodi:30019
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Zwykle 8554. Używany tylko z formatem RTSP."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Zwykle 8554. Używany do podglądu na żywo w formacie RTSP."
 
 #: kodi:30025
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
-msgstr "Nazwa kamery, np. drzwi. Użyj „Wybierz kamerę”."
+msgstr "Nazwa kamery, np. front_door. Użyj „Wybierz kamerę”."
 
 #: kodi:30028
 msgid "Optional: name=Title|name2=Title 2"
@@ -1618,11 +1618,11 @@ msgstr "Siatka (2x2)"
 
 #: kodi:30063
 msgid "e.g. front_door=rot180|garden=mirror (rot180, mirror, flip)"
-msgstr "np. drzwi=rot180|ogrod=mirror (rot180, mirror, flip)"
+msgstr "np. front_door=rot180|garden=mirror (rot180, mirror, flip)"
 
 #: kodi:30065
 msgid "Seconds between pictures, e.g. front_door=0.5|garden=5. Default: as fast as possible."
-msgstr "Sekundy między obrazami, np. drzwi=0.5|ogrod=5. Domyślnie: jak najszybciej."
+msgstr "Sekundy między obrazami, np. front_door=0.5|garden=5. Domyślnie: jak najszybciej."
 
 #: kodi:30067
 msgid "OK = live, LEFT/RIGHT = other camera, MENU = PTZ, BACK = close. Any other key closes it too."
@@ -1782,11 +1782,11 @@ msgstr "Webhook Home Assistant"
 
 #: kodi:30256
 msgid "Seconds per camera, e.g. *=30|garden=120 (* = all). An open window is still extended; alarm always passes."
-msgstr "Sekundy na kamerę, np. *=30|ogrod=120 (* = wszystkie). Otwarte okno jest przedłużane; alarm zawsze przechodzi."
+msgstr "Sekundy na kamerę, np. *=30|garden=120 (* = wszystkie). Otwarte okno jest przedłużane; alarm zawsze przechodzi."
 
 #: kodi:30258
 msgid "For a camera this Kodi cannot play smoothly (H.265 / 4K): front_door=front_door_sub|... (go2rtc stream names)."
-msgstr "Dla kamery, której ten Kodi nie odtwarza płynnie (H.265 / 4K): drzwi=drzwi_sub|... (nazwy strumieni go2rtc)."
+msgstr "Dla kamery, której ten Kodi nie odtwarza płynnie (H.265 / 4K): front_door=front_door_sub|... (nazwy strumieni go2rtc)."
 
 #: kodi:30263
 msgid "Asks the UniFi Protect consoles in devices.conf for events (doorbell, person, vehicle, ...)."
@@ -2442,7 +2442,7 @@ msgstr "Id okna"
 
 #: ha:services.show.fields.window_id.description
 msgid "A photo window of its own next to the other windows, e.g. doorbell. The same id again extends or replaces that window; Hide camera with this id closes only that window. Letters, digits, . _ - (at most 32). Empty = the normal window."
-msgstr "Osobne Okno ze zdjęciem obok pozostałych okien, np. doorbell. To samo id przedłuża lub zastępuje to okno; Ukryj kamerę z tym id zamyka tylko to okno. Litery, cyfry, . _ - (najwyżej 32). Puste = zwykłe okno."
+msgstr "Osobne okno ze zdjęciem obok pozostałych okien, np. doorbell. To samo id przedłuża lub zastępuje to okno; Ukryj kamerę z tym id zamyka tylko to okno. Litery, cyfry, . _ - (najwyżej 32). Puste = zwykłe okno."
 
 #: ha:services.mosaic.description
 msgid "Shows several cameras at once in a full-screen mosaic."

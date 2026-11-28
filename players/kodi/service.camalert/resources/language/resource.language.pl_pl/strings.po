@@ -74,8 +74,8 @@ msgid "go2rtc RTSP port"
 msgstr "Port RTSP go2rtc"
 
 msgctxt "#30019"
-msgid "Usually 8554. Only used with the RTSP live format."
-msgstr "Zwykle 8554. Używany tylko z formatem RTSP."
+msgid "Usually 8554. Used for live view in the RTSP format."
+msgstr "Zwykle 8554. Używany do podglądu na żywo w formacie RTSP."
 
 msgctxt "#30020"
 msgid "Check certificates"
@@ -99,7 +99,7 @@ msgstr "Domyślna kamera"
 
 msgctxt "#30025"
 msgid "Camera name, e.g. front_door. Use 'Choose camera' to pick it from the list."
-msgstr "Nazwa kamery, np. drzwi. Użyj „Wybierz kamerę”."
+msgstr "Nazwa kamery, np. front_door. Użyj „Wybierz kamerę”."
 
 msgctxt "#30026"
 msgid "Choose camera"
@@ -215,7 +215,7 @@ msgstr "Obróć lub odbij obraz"
 
 msgctxt "#30063"
 msgid "e.g. front_door=rot180|garden=mirror (rot180, mirror, flip)"
-msgstr "np. drzwi=rot180|ogrod=mirror (rot180, mirror, flip)"
+msgstr "np. front_door=rot180|garden=mirror (rot180, mirror, flip)"
 
 msgctxt "#30064"
 msgid "Refresh interval"
@@ -223,7 +223,7 @@ msgstr "Odstęp odświeżania"
 
 msgctxt "#30065"
 msgid "Seconds between pictures, e.g. front_door=0.5|garden=5. Default: as fast as possible."
-msgstr "Sekundy między obrazami, np. drzwi=0.5|ogrod=5. Domyślnie: jak najszybciej."
+msgstr "Sekundy między obrazami, np. front_door=0.5|garden=5. Domyślnie: jak najszybciej."
 
 msgctxt "#30066"
 msgid "Remote control in photo window"
@@ -259,7 +259,7 @@ msgstr "Procent obecnej głośności, gdy widać kamerę. 100 = bez zmian."
 
 msgctxt "#30074"
 msgid "Live stream format"
-msgstr "Format obrazu na żywo"
+msgstr "Format podglądu na żywo"
 
 msgctxt "#30075"
 msgid "MP4 over HTTP works with every go2rtc set-up; RTSP needs go2rtc's RTSP port; HLS is the most robust but lags a few seconds."
@@ -771,15 +771,15 @@ msgstr "Przerwa dla kamery"
 
 msgctxt "#30256"
 msgid "Seconds per camera, e.g. *=30|garden=120 (* = all). An open window is still extended; alarm always passes."
-msgstr "Sekundy na kamerę, np. *=30|ogrod=120 (* = wszystkie). Otwarte okno jest przedłużane; alarm zawsze przechodzi."
+msgstr "Sekundy na kamerę, np. *=30|garden=120 (* = wszystkie). Otwarte okno jest przedłużane; alarm zawsze przechodzi."
 
 msgctxt "#30257"
 msgid "Live view substreams"
-msgstr "Strumienie pomocnicze na żywo"
+msgstr "Strumienie pomocnicze podglądu na żywo"
 
 msgctxt "#30258"
 msgid "For a camera this Kodi cannot play smoothly (H.265 / 4K): front_door=front_door_sub|... (go2rtc stream names)."
-msgstr "Dla kamery, której ten Kodi nie odtwarza płynnie (H.265 / 4K): drzwi=drzwi_sub|... (nazwy strumieni go2rtc)."
+msgstr "Dla kamery, której ten Kodi nie odtwarza płynnie (H.265 / 4K): front_door=front_door_sub|... (nazwy strumieni go2rtc)."
 
 msgctxt "#30259"
 msgid "Frigate objects"
@@ -1619,4 +1619,4 @@ msgstr "Okna jednocześnie"
 
 msgctxt "#31041"
 msgid "Photo windows with their own id (window_id in Home Assistant) appear next to each other, up to this number. 1 = one window that every request replaces. Each window fetches its own pictures."
-msgstr "Każde Okno ze zdjęciem z własnym id (window_id w Home Assistant) pojawia się obok pozostałych, do tej liczby. 1 = jedno okno, które zastępuje każde żądanie. Każde okno pobiera własne zdjęcia."
+msgstr "Każde okno ze zdjęciem z własnym id (window_id w Home Assistant) pojawia się obok pozostałych, do tej liczby. 1 = jedno okno, które zastępuje każde żądanie. Każde okno pobiera własne zdjęcia."

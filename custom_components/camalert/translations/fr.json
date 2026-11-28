@@ -356,7 +356,7 @@
         },
         "window_id": {
           "name": "Id de fenêtre",
-          "description": "Une Fenêtre photo à part, à côté des autres fenêtres, par ex. doorbell. Le même id prolonge ou remplace cette fenêtre ; Masquer la caméra avec cet id ne ferme que cette fenêtre. Lettres, chiffres, . _ - (32 au plus). Vide = la fenêtre normale."
+          "description": "Une fenêtre photo à part, à côté des autres fenêtres, par ex. doorbell. Le même id prolonge ou remplace cette fenêtre ; Masquer la caméra avec cet id ne ferme que cette fenêtre. Lettres, chiffres, . _ - (32 au plus). Vide = la fenêtre normale."
         }
       }
     },

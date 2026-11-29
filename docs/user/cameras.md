@@ -44,7 +44,9 @@ that stream open **while it is on**.
 
    `#hardware` uses the GPU of the go2rtc host when it has one (Intel Quick Sync, VAAPI); leave it out otherwise.
 2. In CamAlert set *Display › Keep cameras ready* to `front_door=front_door_jpeg` (camera name = go2rtc stream;
-   several with `|`; just `front_door` uses the camera's own stream, which must then be MJPEG).
+   several with `|`; just `front_door` uses the camera's own stream, which must then be MJPEG). The web player and the browser
+   extension need no setting for this: they use a stream named `<camera>_jpeg` on their own
+   ([Web player](../players/web.md#which-picture-a-window-shows), #139).
 3. While the player is on, it keeps `stream.mjpeg` of that stream open and keeps only the last picture; the photo
    window, the multi-camera window and the tour show it at once (it is used when it is at most 5 seconds old,
    otherwise the next source: UniFi Protect, then go2rtc's `frame.jpeg`). In standby, with the screen off or with

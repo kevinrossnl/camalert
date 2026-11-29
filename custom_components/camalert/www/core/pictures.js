@@ -46,6 +46,26 @@ export function parseReady(text) {
   return out;
 }
 
+/** The <camera>_jpeg convention (#111): a go2rtc stream "<camera>_jpeg" next to "<camera>" is its MJPEG version
+ *  (go2rtc's ffmpeg transcode, e.g. "ffmpeg:<camera>#video=mjpeg"). names: the stream (or camera) names.
+ *  Returns {camera: helper}. */
+export function jpegHelpers(names) {
+  const all = new Set(names || []);
+  const out = {};
+  for (const name of all) {
+    const m = /^(.+)_jpeg$/.exec(name);
+    if (m && all.has(m[1])) out[m[1]] = name;
+  }
+  return out;
+}
+
+/** Keep cameras ready (ready_cameras) with the <camera>_jpeg helpers added; an entry of the setting wins. */
+export function withHelpers(readyText, helpers) {
+  const ready = parseReady(readyText);
+  for (const [cam, st] of Object.entries(helpers || {})) if (!(cam in ready)) ready[cam] = st;
+  return Object.entries(ready).map(([c, st]) => (c === st ? c : `${c}=${st}`)).join("|");
+}
+
 function sourceStream(url) {
   if (typeof url !== "string") return null;
   if (url.startsWith("ffmpeg:")) return url.slice(7).split("#", 1)[0];

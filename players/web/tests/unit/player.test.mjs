@@ -92,3 +92,39 @@ test("checkGo2rtc: reachable with the cameras, missing camera, MJPEG or single f
     assert.equal((await p.checkGo2rtc()).state, state, m);
   }
 });
+
+test("<camera>_jpeg helpers: found, hidden from the camera list, used first; Keep cameras ready wins", async () => {
+  const { jpegHelpers, withHelpers } = await import("../../core/pictures.js");
+  assert.deepEqual(jpegHelpers(["front_door", "front_door_jpeg", "garden", "driveway_jpeg"]), { front_door: "front_door_jpeg" });
+  assert.equal(withHelpers("", { front_door: "front_door_jpeg" }), "front_door=front_door_jpeg");
+  assert.equal(withHelpers("front_door=front_door_sub|garden", { front_door: "front_door_jpeg" }),
+               "front_door=front_door_sub|garden");
+  const fetch = async () => Response.json({ front_door: { producers: [{ url: "rtsp://192.168.1.10/1" }] },
+                                            front_door_jpeg: { producers: [{ url: "rtsp://192.168.1.10/2" }] },
+                                            garden: { producers: [] } });
+  const store = new Store(backend());
+  store.set({ server: "http://192.168.1.10:1984" });
+  const p = new Player({ store, link: { start() {}, stop() {}, restart() {} }, haUrl: "http://192.168.1.20:8123",
+                         token: async () => "t", fetch });
+  assert.deepEqual((await p.cameras()).map((c) => c.name), ["front_door", "garden"]);
+  assert.equal(p.readyText(), "front_door=front_door_jpeg");
+});
+
+test("diagnostics text and picture sources never carry the token, a password or a host", async () => {
+  const { diagnosticsText } = await import("../../core/report.js");
+  const { safeSource } = await import("../../core/ui.js");
+  const token = "eyJhbGciOiJIUzI1NiJ9.secret-token-value";
+  const text = diagnosticsText({
+    version: "1.4.1", browser: "Chrome 143", mode: "ha", state: "connected",
+    check: { state: "ok", cameras: ["front_door"], camera: "front_door", found: true, method: "helper", stream: "front_door_jpeg" },
+    ready: "front_door=front_door_jpeg", streamless: ["garden"],
+    log: [`token ${token}`, "go2rtc http://admin:pw@192.168.1.10:1984/api?token=abc", `Authorization: Bearer ${token}`],
+  }, [token, "mqtt-password"]);
+  assert.ok(!text.includes(token) && !text.includes("secret-token-value"));
+  assert.ok(!text.includes("admin:pw") && !text.includes("token=abc"));
+  assert.match(text, /Home Assistant reachable: yes/);
+  assert.match(text, /picture: moving via front_door_jpeg/);
+  assert.equal(safeSource("https://ha.example:8123/api/camalert/go2rtc/web0123456789ab/api/stream.mjpeg?src=garden&authSig=x"),
+               "/api/stream.mjpeg?src=garden");
+  assert.equal(safeSource("http://192.168.1.10:1984/api/frame.jpeg?src=front_door&token=abc"), "/api/frame.jpeg?src=front_door");
+});

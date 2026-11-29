@@ -16,24 +16,35 @@ actions and blueprint inputs stay backwards compatible.
   drawn; a stream that brings no frame for 8 seconds switches to single frames, like the other players (#138).
 - **Home Assistant:** black or half pictures in the web player and the browser extension. Home Assistant passed on
   only the first part of a camera picture (often a few kilobytes of a 100-300 kB frame) to the browser, which drew
-  the rest black; also long camera lists could arrive cut off. Pictures now arrive whole (#138).
+  the rest black; also long camera lists could arrive cut off. Pictures now arrive whole (#139).
 - **Home Assistant:** a browser player that was deleted is offered again (*Discovered*) when it is still connected
-  or connects again, not only after a restart of Home Assistant; an ignored one stays ignored (#138).
+  or connects again, not only after a restart of Home Assistant; an ignored one stays ignored (#139).
 - **Web player and browser extension:** the go2rtc address that Home Assistant sends (setup step after adding the
   player, or the player's options) is kept: the options page of the extension and the settings panel of the web page
   only save the fields that were changed, the options page shows the stored settings also right after the browser
   woke the extension, and a web page with the dashboard module open in another tab no longer writes older settings
-  back (#138).
+  back (#139).
 - **Web player and browser extension:** messages in the window (*go2rtc address not set*, *Camera not reachable*,
   *Loading picture...*) are large and readable on any picture; the extension adds where to fix it. A camera picture
   that arrives incomplete is never shown, a new frame replaces the old one only once it is decoded, and a warm feed
   that brings nothing (an H264 stream without MJPEG) switches to single frames within 3 seconds and is not tried
-  again for that camera (#138).
+  again for that camera (#139).
 - **Web player and browser extension:** when Home Assistant refuses the access token, the window says so and asks
   no more, and the extension no longer tries to sign in again and again (with `ip_ban_enabled` Home Assistant would
   block the computer). The options page shows the connection state on top (green, or red when the token was
   refused), shows that a token is saved (never the token) with *Remove token*, keeps it when the field is left
-  empty, and connects again at once when saved (#138).
+  empty, and connects again at once when saved (#139).
+- **Web player and browser extension:** the picture order of a photo window is now: a warm feed (*Keep cameras
+  ready*, or without any setting a go2rtc stream named `<camera>_jpeg`, which is no longer listed as a camera of its
+  own), else the camera's own MJPEG, else single frames (#139).
+
+### Added
+
+- **Browser extension:** **Test alert** in the options page and the toolbar button (camera and priority; the real
+  alert window for 30 seconds, without Home Assistant), diagnostics in the alert window (**i** button or **D** key,
+  always on in a test alert: how the picture comes, frames, frame rate, resolution, fallbacks, last error),
+  **Copy diagnostics** (a plain text report without token, passwords or pictures) and **Test go2rtc** in the
+  options page (reachable, number of cameras, default camera present, moving picture or single frames) (#139).
 
 ## [1.4.0] - 2026-11-28
 

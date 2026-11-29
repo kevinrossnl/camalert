@@ -6,12 +6,14 @@
 // Geometry, colours and texts come from the core (generated.js, i18n.js): the same window as on the TV.
 import { DATA } from "./generated.js";
 import { TEXTS } from "./i18n.js";
-import { pictureSources, urls } from "./pictures.js";
+import { parseReady, urls } from "./pictures.js";
 
 const FRAME_EVERY_MS = 1000; // a new frame.jpeg while no warm feed exists
 const LIVE_TIMEOUT_MS = 6000; // WebRTC must show video by then, else MJPEG
 const STREAM_TIMEOUT_MS = 8000; // #138: an MJPEG stream must bring a complete frame every so often
 const FIRST_FRAME_MS = 3000; // a warm feed brings its first frame quickly; none by then: single frames at once
+const PROBE_MS = 1500; // the camera's own stream.mjpeg (no warm feed): an H264 camera brings none, so short
+const DIAG_MS = 500; // the diagnostics overlay is drawn again this often
 const NOTICE_MS = 4000;
 
 /** The language of the player's texts: the setting, else the browser's, else English. */
@@ -96,6 +98,12 @@ const CSS = `
 .talk { margin-left: auto; padding: .1em .8em; border-radius: 1em; border: 0; font: inherit; font-size: .8em;
   background: #444; color: #fff; cursor: pointer; }
 .talk.on { background: #c0392b; }
+.diag { position: absolute; left: 4px; bottom: 4px; z-index: 3; max-width: calc(100% - 8px); box-sizing: border-box;
+  padding: .3em .5em; background: rgba(0,0,0,.75); color: #fff; font: 12px/1.35 monospace; white-space: pre-wrap;
+  pointer-events: none; }
+.diag-btn { margin-left: .5em; padding: 0 .5em; border-radius: 1em; border: 1px solid #888; background: transparent;
+  color: inherit; font: inherit; font-size: .7em; cursor: pointer; }
+.diag-btn::after { content: "i"; }
 .notice { left: 50%; bottom: 6vh; transform: translateX(-50%); padding: .6em 1.2em; border-radius: 6px; }
 `;
 
@@ -167,10 +175,22 @@ export function completeJpeg(bytes) {
 /** Decodes a picture off screen first, so the visible one is only swapped for a picture that is ready (the old
  *  frame stays on screen meanwhile, never an empty or half-decoded image). */
 async function decoded(url) {
-  if (typeof Image !== "function") return;
+  if (typeof Image !== "function") return null;
   const im = new Image();
   im.src = url;
   if (im.decode) await im.decode();
+  return im;
+}
+
+/** The address of a picture for the diagnostics: path and the stream name only (no host, token or signature). */
+export function safeSource(url) {
+  try {
+    const u = new URL(url, "http://x");
+    const src = u.searchParams.get("src");
+    return u.pathname.replace(/^\/api\/camalert\/go2rtc\/[a-z0-9]+/, "") + (src ? `?src=${src}` : "");
+  } catch (e) {
+    return "";
+  }
 }
 
 class Tile {
@@ -189,6 +209,8 @@ class Tile {
     this.streamImg = null;
     this.fellBack = false;
     this.refused = false;
+    // diagnostics (#139): how the picture comes, how well, and what went wrong
+    this.d = { method: null, source: "", frames: 0, times: [], last: 0, w: 0, h: 0, fallbacks: [], error: "" };
     this.msg = document.createElement("div");
     this.msg.className = "msg";
     this._say("Loading picture...");
@@ -227,6 +249,7 @@ class Tile {
     this.timer = null;
     if (this.pc) this.pc.close();
     this.pc = null;
+    this.d.error = `HTTP ${status}: Home Assistant refused the access token`;
     this.view.player.log(`picture ${this.cam}: Home Assistant refused the access token (HTTP ${status})`, "error");
     this._say("Home Assistant refused the access token", (this.view.deps.hints || {}).refused);
   }
@@ -246,20 +269,35 @@ class Tile {
         p.log(`live ${this.cam}: WebRTC failed (${e.message}), MJPEG instead`);
       }
       const at = source(p, this.cam);
-      await this._stream(urls(at.base, this.cam, "", at.stream).mjpeg);
+      this.d.method = "mjpeg";
+      await this._stream(urls(at.base, this.cam, "", at.stream).mjpeg, PROBE_MS);
       return;
     }
+    // the order of the photo window: the warm feed (Keep cameras ready, or the <camera>_jpeg helper), else the
+    // camera's own MJPEG, else single frames; a camera whose stream brought nothing goes to single frames at once
     const at = source(p, this.cam);
-    const src = pictureSources(at.base, this.cam, p.settings().ready_cameras, at.stream);
-    if (src.stream && !this.view.streamless.has(this.cam)) await this._stream(src.stream);
-    else if (src.stream) this._frames(urls(at.base, this.cam, "", at.stream).cached, urls(at.base, this.cam, "", at.stream).frame);
-    else this._frames(src.first, src.next);
+    const u = urls(at.base, this.cam, p.readyText ? p.readyText() : p.settings().ready_cameras, at.stream);
+    if (this.view.streamless.has(this.cam)) return this._frames(u.cached, u.frame);
+    const ready = parseReady(p.readyText ? p.readyText() : p.settings().ready_cameras)[this.cam];
+    this.d.method = ready && ready !== this.cam ? `helper:${ready}` : "mjpeg";
+    await this._stream(ready ? u.warm : u.mjpeg, ready ? FIRST_FRAME_MS : PROBE_MS);
+  }
+
+  /** A frame is on screen (diagnostics). */
+  _frame(im) {
+    const now = Date.now();
+    this.d.frames += 1;
+    this.d.last = now;
+    this.d.times = this.d.times.filter((t) => now - t < 5000).concat([now]);
+    if (im && im.naturalWidth) [this.d.w, this.d.h] = [im.naturalWidth, im.naturalHeight];
   }
 
   /** #138: single frames when a stream brings no (more) complete frames, as the other players do. */
   _fallback(why) {
     if (this.stopped || this.fellBack || this.refused) return;
     this.fellBack = true;
+    this.d.fallbacks.push(`MJPEG ${why}`);
+    this.d.error = `MJPEG ${why}`;
     if (!this.live) this.view.noStream(this.cam); // its warm feed did not work: single frames from now on
     this._stopStream();
     this.view.player.log(`picture ${this.cam}: MJPEG ${why}, single frames instead`);
@@ -284,8 +322,9 @@ class Tile {
    *  multipart <img> as the bytes arrive (half a frame: a strip, then black when the stream stalls) and gives no
    *  way to see that it stalled. Here only complete frames are drawn, and no complete frame for
    *  STREAM_TIMEOUT_MS switches to single frames. */
-  async _stream(url) {
+  async _stream(url, firstMs = FIRST_FRAME_MS) {
     if (this.stopped) return;
+    this.d.source = safeSource(url);
     const img = document.createElement("img");
     img.alt = "";
     this.streamImg = img;
@@ -296,7 +335,7 @@ class Tile {
       if (this.watch) clearTimeout(this.watch);
       this.watch = setTimeout(() => this._fallback(why), ms);
     };
-    watchdog("brought no frame", FIRST_FRAME_MS);
+    watchdog("brought no frame", firstMs);
     let shown = null;
     let drawing = false;
     img.onload = () => {
@@ -316,14 +355,15 @@ class Tile {
         if (!frames.length || drawing) continue; // still decoding the last one: skip to the newest next time
         const obj = URL.createObjectURL(new Blob([frames[frames.length - 1]], { type: "image/jpeg" }));
         drawing = true;
-        decoded(obj).then(() => {
+        decoded(obj).then((im) => {
           if (this.stopped || this.abort !== ctrl) return URL.revokeObjectURL(obj);
           img.src = obj; // decoded already: the old frame is replaced at once
+          this._frame(im);
           if (shown) URL.revokeObjectURL(shown);
           shown = obj;
         }, () => URL.revokeObjectURL(obj)).finally(() => { drawing = false; });
       }
-      if (!this.stopped && this.abort === ctrl) this._fallback("ended");
+      if (!this.stopped && this.abort === ctrl) this._fallback(shown ? "ended" : "empty");
     } catch (e) {
       if (!this.stopped && this.abort === ctrl) this._fallback(`failed (${e.message})`);
     } finally {
@@ -332,6 +372,8 @@ class Tile {
   }
 
   _frames(first, next) {
+    this.d.method = "frames";
+    this.d.source = safeSource(next);
     const img = document.createElement("img");
     img.alt = "";
     this._add(img);
@@ -346,20 +388,23 @@ class Tile {
         if (this.stopped) return;
         if (!completeJpeg(bytes)) throw new Error(`incomplete picture (${bytes.length} bytes)`);
         const obj = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
+        let im;
         try {
-          await decoded(obj); // a broken picture counts as a failure, not as shown
+          im = await decoded(obj); // a broken picture counts as a failure, not as shown
         } catch (err) {
           URL.revokeObjectURL(obj);
           throw err;
         }
         if (this.stopped) return URL.revokeObjectURL(obj);
         img.src = obj;
+        this._frame(im);
         if (this.urlObj) URL.revokeObjectURL(this.urlObj);
         this.urlObj = obj;
         this.fails = 0;
         this.msg.remove();
       } catch (e) {
         this.fails += 1;
+        this.d.error = e.message;
         if (this.fails === 1) this.view.player.log(`picture ${this.cam}: ${e.message}`, "error");
         if (this.fails >= 2) this._say("Camera not reachable");
       }
@@ -399,6 +444,8 @@ class Tile {
     this._add(video);
     try {
       await shown;
+      this.d.method = "webrtc";
+      this.d.source = safeSource(urls(at.base, this.cam, "", at.stream).webrtc);
       this.msg.remove();
     } catch (e) {
       video.remove();
@@ -503,7 +550,55 @@ export class DomView {
     this.tiles = [];
     this.current = null;
     this.noteTimer = null;
-    this.streamless = new Set(deps.streamless || []); // cameras whose MJPEG stream failed in this session
+    this.streamless = new Set(deps.streamless || []);
+    this._diagOn = !!deps.diagnostics; // cameras whose MJPEG stream failed in this session
+  }
+
+  /** Diagnostics over the window (#139): how each picture comes and how well. D key or the "i" button. */
+  get diagnostics() {
+    return !!this._diagOn;
+  }
+
+  toggleDiagnostics(on = !this._diagOn) {
+    this._diagOn = on;
+    if (on) this._showDiagnostics();
+    else {
+      if (this.diagTimer) clearInterval(this.diagTimer);
+      this.diagTimer = null;
+      if (this.diagEl) this.diagEl.remove();
+      this.diagEl = null;
+    }
+  }
+
+  _showDiagnostics() {
+    if (!this.current || this.diagEl) return;
+    this.diagEl = document.createElement("div");
+    this.diagEl.className = "diag";
+    this.current.appendChild(this.diagEl);
+    const draw = () => { if (this.diagEl) this.diagEl.textContent = this.diagnosticsLines().join("\n"); };
+    draw();
+    this.diagTimer = setInterval(draw, DIAG_MS);
+  }
+
+  /** The diagnostics as text lines (also for "Copy diagnostics"): never a token or a host name. */
+  diagnosticsLines(now = Date.now()) {
+    const tr = this.tr;
+    const out = [];
+    for (const t of this.tiles) {
+      const d = t.d;
+      const m = d.method || "";
+      const method = m.startsWith("helper:") ? tr("moving via {name}").replace("{name}", m.slice(7))
+        : m === "mjpeg" ? tr("moving (MJPEG)") : m === "frames" ? tr("single frames")
+          : m === "webrtc" ? tr("live (WebRTC)") : "-";
+      const fps = d.times.length > 1 ? ((d.times.length - 1) / ((d.times.at(-1) - d.times[0]) / 1000)).toFixed(1) : "-";
+      if (this.tiles.length > 1) out.push(`[${t.cam}]`);
+      out.push(`${tr("Picture")}: ${method}`, `${tr("Source")}: ${d.source || "-"}`,
+               `${tr("Frames")}: ${d.frames}`, `${tr("Frame rate")}: ${fps}`,
+               `${tr("Last frame")}: ${d.last ? `${((now - d.last) / 1000).toFixed(1)} s` : "-"}`,
+               `${tr("Resolution")}: ${d.w ? `${d.w}x${d.h}` : "-"}`,
+               `${tr("Fallbacks")}: ${d.fallbacks.join(", ") || "-"}`, `${tr("Last error")}: ${d.error || "-"}`);
+    }
+    return out;
   }
 
   /** A camera's MJPEG stream brought nothing: remember it (the extension keeps it for every alert window). */
@@ -521,6 +616,9 @@ export class DomView {
   }
 
   _clear() {
+    if (this.diagTimer) clearInterval(this.diagTimer);
+    this.diagTimer = null;
+    this.diagEl = null;
     if (this.talk) this.talk.stop();
     this.talk = null;
     for (const t of this.tiles) t.stop();
@@ -582,6 +680,17 @@ export class DomView {
     this.current = el;
     this._tiles(body, cams, mode === "live", cams.length > 1);
     if (cams.length === 1) this._talkButton(el, bar, cams[0]);
+    if (this.deps.diagnosticsButton) {
+      const b = document.createElement("button");
+      b.className = "diag-btn"; // the "i" comes from CSS: the title bar's text stays the title
+      b.title = this.tr("Diagnostics");
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.toggleDiagnostics();
+      });
+      bar.appendChild(b);
+    }
+    if (this.diagnostics) this._showDiagnostics();
   }
 
   /** #98: a "Talk" button in the title bar when go2rtc has a talk-back stream for the camera. */

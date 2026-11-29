@@ -13,6 +13,7 @@ async function main() {
   const token = r.token;
   const shim = {
     settings: () => r.settings,
+    readyText: () => (r.ready !== undefined ? r.ready : r.settings.ready_cameras),
     configured: () => !!r.settings.server,
     title: (c) => r.titles[c] || c,
     base: () => r.base,
@@ -30,7 +31,7 @@ async function main() {
   const link = { direct: !!r.direct }; // pictures come with authFetch (Bearer token), nothing to sign (#138)
   const view = new DomView(document.body.appendChild(document.createElement("camalert-layer")), shim, {
     link, haUrl: r.haUrl, fill: true, soundAllowed: () => true,
-    streamless: r.streamless || [], onNoStream: (cam) => ask({ type: "no_stream", cam }),
+    streamless: r.streamless || [], diagnostics: !!r.spec.test, diagnosticsButton: true, onNoStream: (cam) => ask({ type: "no_stream", cam }),
     hints: { not_set: "Set the go2rtc address in the extension options.",
              refused: "Check the access token in the extension options." },
   });
@@ -40,6 +41,9 @@ async function main() {
                                                        label: spec.label });
   else view.window(spec);
   document.title = spec.cams ? spec.cams.map((c) => shim.title(c)).join(", ") : "CamAlert";
+  document.addEventListener("keydown", (e) => { // D: the diagnostics on or off (#139)
+    if ((e.key === "d" || e.key === "D") && !e.ctrlKey && !e.altKey && !e.metaKey) view.toggleDiagnostics();
+  });
   globalThis.camalert = { view, spec };
 }
 

@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<!-- CamAlert extension (#127): toolbar popup with the connection state. -->
+<!-- CamAlert extension (#127): toolbar popup with the connection state and a test alert (#139). -->
 <html><head><meta charset="utf-8"><style>body { font-family: sans-serif; min-width: 16em; padding: .6em; }</style></head>
-<body><b>CamAlert</b><div id="state"></div><p><a id="options" href="#" data-t="Settings"></a></p>
+<body><b>CamAlert</b><div id="state"></div>
+<p><select id="test-cam" aria-label="Camera"></select>
+<select id="test-prio" aria-label="Priority"><option value="normal" data-t="Normal"></option>
+<option value="high" data-t="High"></option><option value="alarm" data-t="Alarm"></option></select>
+<button type="button" id="test-alert"></button></p>
+<p><a id="options" href="#" data-t="Settings"></a></p>
 <script type="module" src="popup.js"></script></body></html>

@@ -88,6 +88,7 @@ export class FakeHA {
     this.webrtc = 500;
     this.mjpeg = "ok"; // "stall": stops in the middle of its first frame (#138); "empty": 200 and nothing
     this.acceptToken = TOKEN;
+    this.mjpegEmpty = new Set(); // streams without MJPEG (an H264 camera): 200 and nothing, as go2rtc answers
     this.authAttempts = 0; // logins over the WebSocket (with ip_ban_enabled each refused one counts)
     this.go2rtcStatus = null; // e.g. 401: every go2rtc request through the view is refused with it
     this.mqtt = { socks: new Set(), published: [], connects: [] };
@@ -288,7 +289,7 @@ export class FakeHA {
         res.writeHead(200, { "Content-Type": "image/jpeg" }).end(JPEG);
       } else if (m[2] === "api/stream.mjpeg") {
         res.writeHead(200, { "Content-Type": "multipart/x-mixed-replace; boundary=frame" });
-        if (this.mjpeg === "empty") { // go2rtc for an H264 stream without MJPEG: 200, no bytes, the end
+        if (this.mjpeg === "empty" || this.mjpegEmpty.has(u.searchParams.get("src"))) { // go2rtc for an H264 stream without MJPEG: 200, no bytes, the end
           res.end();
           return;
         }

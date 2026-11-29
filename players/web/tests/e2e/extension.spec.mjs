@@ -171,7 +171,7 @@ test("MQTT over WebSocket instead of Home Assistant: commands, state, discovery,
   const win = page.locator("camalert-layer .win");
   await expect(win.locator(".bar")).toHaveText("Doorbell · Garden");
   await expect(win.locator("img")).toHaveAttribute("src", /^blob:/);
-  expect(fake.go2rtcRequests).toContain("GET direct api/frame.jpeg?src=garden&cache=10s");
+  expect(fake.go2rtcRequests).toContain("GET direct api/stream.mjpeg?src=garden"); // its own MJPEG first (#139)
   await expect.poll(() => fake.mqtt.published.filter((m) => m.topic === "camalert/webext00000002/state").map((m) => m.payload))
     .toContain("garden");
 

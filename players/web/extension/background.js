@@ -13,6 +13,7 @@ import { Store, clean, defaults } from "./core/store.js";
 import { MqttLink } from "./core/mqtt.js";
 import { HaSocket } from "./core/transport.js";
 import { windowGeometry } from "./core/ui.js";
+import { diagnosticsText } from "./core/report.js";
 
 const KEY = "player"; // settings of the player (no token)
 const HA_KEY = "ha"; // {mode: "ha" | "mqtt", url, token, mqtt: {url, user, password}}: local only, never synced
@@ -24,6 +25,8 @@ let link = null;
 let popup = null; // {id, spec}
 let state = "closed";
 let startedAt = 0;
+let testNext = false;
+const TEST_SECONDS = 30;
 const streamless = new Set(); // cameras whose MJPEG stream brought nothing: single frames (while the worker runs)
 let ready = null; // start() running: messages wait for it (a woken service worker gets the message first)
 
@@ -95,7 +98,11 @@ function shown(p) {
 }
 
 const view = {
-  window: (x) => shown(openPopup(Object.assign({ kind: "window" }, x))),
+  window: (x) => {
+    const test = testNext; // a test alert (#139): diagnostics always on in its window
+    testNext = false;
+    return shown(openPopup(Object.assign({ kind: "window", test }, x)));
+  },
   mosaic: async (cams, seconds) => {
     let names = cams;
     if (!names) names = await player.overview().catch(() => []);
@@ -171,6 +178,18 @@ async function begin(force) {
   player.start();
 }
 
+/** "Copy diagnostics" (#139): versions, connection, go2rtc and how each camera's picture comes. Scrubbed, and
+ *  the token and the MQTT password are taken out whatever happens. */
+async function diagnostics() {
+  const check = player ? await player.checkGo2rtc().catch(() => ({ state: "unreachable", cameras: [] }))
+    : { state: "not_set", cameras: [] };
+  return diagnosticsText({
+    version: DATA.version, browser: (globalThis.navigator && navigator.userAgent) || "", mode: mode(),
+    state: link && link.refused ? "refused" : state, check, ready: player ? player.readyText() : "",
+    streamless: [...streamless], log: player ? player.logTail(20) : [],
+  }, [ha.token, (ha.mqtt || {}).password]);
+}
+
 function cams(spec) {
   return (spec.cams || [spec.cam]).filter(Boolean);
 }
@@ -178,7 +197,7 @@ function cams(spec) {
 /** {camera: {base, streams: {name: stream}}} for the alert window (#131): every camera's go2rtc server and the
  *  stream names it needs (the camera and its Keep cameras ready stream). */
 function sources(names) {
-  const ready = player.settings().ready_cameras || "";
+  const ready = player.readyText() || "";
   const out = {};
   for (const c of names) {
     const at = player.src(c);
@@ -216,11 +235,45 @@ function saveSettings(name, settings) {
 
 function answer(msg, sender, reply) {
   if (msg.type === "screen") {
-    reply(popup && sender.tab && sender.tab.windowId === popup.id ? {
-      spec: popup.spec, settings: player.settings(), titles: Object.fromEntries(cams(popup.spec).map((c) => [c, player.title(c)])),
+    if (!(popup && sender.tab && sender.tab.windowId === popup.id)) {
+      reply(null);
+      return;
+    }
+    // the stream list once per session (the <camera>_jpeg helpers), at most 2 s: then without it
+    const known = player.configured() ? Promise.race([player.knownStreams().catch(() => null),
+                                                      new Promise((r) => setTimeout(r, 2000))]) : Promise.resolve();
+    known.then(() => reply({
+      spec: popup.spec, settings: player.settings(), ready: player.readyText(),
+      titles: Object.fromEntries(cams(popup.spec).map((c) => [c, player.title(c)])),
       sources: sources(cams(popup.spec)), base: player.base(), haUrl: ha.url, token: mode() === "mqtt" ? "" : ha.token,
       direct: mode() === "mqtt", streamless: [...streamless],
-    } : null);
+    }));
+    return;
+  }
+  if (msg.type === "cameras") { // the camera lists of the options page and the popup (stream list of the session)
+    if (!player || !player.configured()) {
+      reply({ cameras: [], camera: "" });
+      return;
+    }
+    player.knownStreams().then((info) => reply({ cameras: info.names, camera: player.settings().camera }),
+                               () => reply({ cameras: [], camera: player.settings().camera }));
+    return;
+  }
+  if (msg.type === "test_alert") { // the options page or the popup: a real alert window without Home Assistant
+    if (!player) {
+      reply({ ok: false });
+      return;
+    }
+    const prio = ["normal", "high", "alarm"].includes(msg.priority) ? msg.priority : "normal";
+    testNext = true;
+    const res = player.controller.show(typeof msg.cam === "string" && msg.cam ? msg.cam : null, TEST_SECONDS, null,
+                                       prio, "test", null);
+    player.log(`test alert from the extension: camera=${msg.cam || "-"} priority=${prio} -> ${res}`);
+    reply({ ok: ["show", "extend"].includes(res), action: res });
+    return;
+  }
+  if (msg.type === "diagnostics") { // "Copy diagnostics": plain text, never the token
+    diagnostics().then((text) => reply({ text }), () => reply({ text: "" }));
     return;
   }
   if (msg.type === "hide") {

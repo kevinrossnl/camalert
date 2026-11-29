@@ -6,7 +6,7 @@
 import { handle } from "./api.js";
 import { Controller } from "./controller.js";
 import { DATA } from "./generated.js";
-import { overviewCameras, parseReady, streamInfo, titleFor, parseTitles, urls } from "./pictures.js";
+import { jpegHelpers, overviewCameras, parseReady, streamInfo, titleFor, parseTitles, urls, withHelpers } from "./pictures.js";
 import { MjpegParts, boundaryOf, completeJpeg } from "./ui.js";
 import { combine, resolve, serverList } from "./servers.js";
 
@@ -141,7 +141,11 @@ export class Player {
     const ready = this.store.settings().ready_cameras;
     const servers = this.servers();
     if (servers.length <= 1) {
-      const info = streamInfo(await this._streams(servers[0]), ready);
+      const data = await this._streams(servers[0]);
+      const info = streamInfo(data, ready);
+      info.helpers = jpegHelpers(Object.keys(data && typeof data === "object" ? data : {}));
+      const hide = new Set(Object.values(info.helpers));
+      info.names = info.names.filter((n) => !hide.has(n)); // a camera, not two in the lists
       this._info = { at: Date.now(), info, mapping: null };
       return info;
     }
@@ -155,7 +159,8 @@ export class Player {
     if (!per.length) throw new Error("go2rtc: no server reachable");
     const all = combine(per.map(([srv, x]) => [srv, x.names, x.composites]));
     const helpers = new Set(Object.entries(parseReady(ready)).filter(([c, st]) => st !== c).map(([, st]) => st));
-    const names = all.names.filter((n) => !helpers.has(n));
+    const jpeg = jpegHelpers(all.names);
+    const names = all.names.filter((n) => !helpers.has(n) && !Object.values(jpeg).includes(n));
     const talks = {};
     for (const [srv, x] of per) {
       for (const [stream, talk] of Object.entries(x.talks)) {
@@ -163,9 +168,22 @@ export class Player {
         if (name) talks[name] = talk;
       }
     }
-    const info = { names, composites: new Set([...all.composites].filter((n) => names.includes(n))), talks };
+    const info = { names, composites: new Set([...all.composites].filter((n) => names.includes(n))), talks,
+                   helpers: jpegHelpers(all.names) };
     this._info = { at: Date.now(), info, mapping: all.mapping };
     return info;
+  }
+
+  /** Keep cameras ready plus the <camera>_jpeg helpers of the last stream list: which camera has a moving
+   *  picture (MJPEG) to show first. The stream list is kept for the session (refreshed with every camera list). */
+  readyText() {
+    return withHelpers(this.store.settings().ready_cameras, this._info ? this._info.info.helpers : {});
+  }
+
+  /** The stream list, from the cache when there is one (at most maxAge ms old), else fetched. */
+  async knownStreams(maxAge = 600000) {
+    if (this._info && Date.now() - this._info.at < maxAge) return this._info.info;
+    return this.streamInfo();
   }
 
   /** The talk-back stream of a camera (#98: "<camera>_talk" in go2rtc), or null. Uses a list at most 60 s old. */
@@ -211,10 +229,17 @@ export class Player {
     out.found = info.names.includes(s.camera);
     if (!out.found) return out;
     const at = this.src(s.camera);
-    const ready = parseReady(s.ready_cameras)[s.camera] || s.camera;
-    out.method = (await this._mjpegWorks(`${at.base}/api/stream.mjpeg?src=${encodeURIComponent(at.stream(ready))}`,
-                                          timeoutMs)) ? "mjpeg"
-      : (await this._frameWorks(urls(at.base, s.camera, "", at.stream).frame)) ? "frames" : "none";
+    const ready = parseReady(this.readyText())[s.camera];
+    if (ready && await this._mjpegWorks(`${at.base}/api/stream.mjpeg?src=${encodeURIComponent(at.stream(ready))}`,
+                                        timeoutMs)) {
+      out.method = "helper";
+      out.stream = ready;
+    } else if (await this._mjpegWorks(`${at.base}/api/stream.mjpeg?src=${encodeURIComponent(at.stream(s.camera))}`,
+                                      timeoutMs)) {
+      out.method = "mjpeg";
+    } else {
+      out.method = (await this._frameWorks(urls(at.base, s.camera, "", at.stream).frame)) ? "frames" : "none";
+    }
     return out;
   }
 

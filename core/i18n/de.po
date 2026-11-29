@@ -24,7 +24,7 @@ msgstr "Normal"
 msgid "High (doorbell)"
 msgstr "Hoch (Türklingel)"
 
-#: e2 kodi:30142 kodi:30509 ha:selector.priority.options.alarm atv:choice.frigate_priority.alarm atv:choice.unifi_priority.alarm
+#: e2 kodi:30142 kodi:30509 ha:selector.priority.options.alarm atv:choice.frigate_priority.alarm atv:choice.unifi_priority.alarm web
 msgid "Alarm"
 msgstr "Alarm"
 
@@ -456,7 +456,7 @@ msgstr "%d geändert"
 msgid "default"
 msgstr "Standard"
 
-#: e2 kodi:30201 atv:diagnostics
+#: e2 kodi:30201 atv:diagnostics web
 msgid "Diagnostics"
 msgstr "Diagnose"
 
@@ -680,7 +680,7 @@ msgstr "Aufwecken"
 msgid "Test request"
 msgstr "Testanfrage"
 
-#: e2 kodi:30141 kodi:30508 ha:selector.priority.options.high
+#: e2 kodi:30141 kodi:30508 ha:selector.priority.options.high web
 msgid "High"
 msgstr "Hoch"
 
@@ -780,15 +780,15 @@ msgstr "Keine gültige go2rtc-Adresse"
 msgid "Time"
 msgstr "Zeit"
 
-#: e2 kodi:30529 ha:services.ptz.fields.camera.name
+#: e2 kodi:30529 ha:services.ptz.fields.camera.name web
 msgid "Camera"
 msgstr "Kamera"
 
-#: e2 kodi:30530
+#: e2 kodi:30530 web
 msgid "Source"
 msgstr "Quelle"
 
-#: e2 kodi:30139 kodi:30531 ha:services.show.fields.priority.name
+#: e2 kodi:30139 kodi:30531 ha:services.show.fields.priority.name web
 msgid "Priority"
 msgstr "Priorität"
 
@@ -2715,3 +2715,63 @@ msgstr "Bild: Einzelbilder (diese Kamera hat kein MJPEG, zum Beispiel ein H264-S
 #: web
 msgid "No picture from this camera"
 msgstr "Kein Bild von dieser Kamera"
+
+#: web
+msgid "Test alert"
+msgstr "Testalarm"
+
+#: web
+msgid "Copy diagnostics"
+msgstr "Diagnose kopieren"
+
+#: web
+msgid "Diagnostics copied"
+msgstr "Diagnose kopiert"
+
+#: web
+msgid "Pictures: moving via {name}"
+msgstr "Bild: bewegt über {name}"
+
+#: web
+msgid "moving via {name}"
+msgstr "bewegt über {name}"
+
+#: web
+msgid "moving (MJPEG)"
+msgstr "bewegt (MJPEG)"
+
+#: web
+msgid "single frames"
+msgstr "Einzelbilder"
+
+#: web
+msgid "live (WebRTC)"
+msgstr "live (WebRTC)"
+
+#: web
+msgid "Picture"
+msgstr "Bild"
+
+#: web
+msgid "Frames"
+msgstr "Bilder"
+
+#: web
+msgid "Frame rate"
+msgstr "Bilder pro Sekunde"
+
+#: web
+msgid "Last frame"
+msgstr "Letztes Bild"
+
+#: web
+msgid "Resolution"
+msgstr "Auflösung"
+
+#: web
+msgid "Fallbacks"
+msgstr "Ausweichwege"
+
+#: web
+msgid "Last error"
+msgstr "Letzter Fehler"

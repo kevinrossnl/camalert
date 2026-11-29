@@ -75,6 +75,21 @@ normal alert flashes its taskbar button, #138). A mosaic fills the
 screen. The chime plays from the extension itself. The token stays in the browser's local extension storage; it is
 never synced and never logged.
 
+**Options page** (#139). The connection state is shown on top: green when connected, red when Home Assistant
+refused the token (the extension then does not try again until a new token is saved, so Home Assistant's
+`ip_ban_enabled` never blocks the computer). A saved token is never shown; leave the field empty to keep it, or use
+**Remove token**. **Test go2rtc** (also after Save) says whether go2rtc is reachable and how many cameras it has,
+whether the default camera exists (the camera field suggests the names), and how its picture comes: *moving via
+`<camera>_jpeg`*, *moving (MJPEG)* or *single frames* (a camera without MJPEG, for example an H264 stream).
+
+**Test alert** (#139). In the options page and in the window of the toolbar button: pick a camera and a priority and press **Test
+alert**. The real alert window opens, as for an alert from Home Assistant (position, size, focus), for 30 seconds,
+without Home Assistant and without the chime. Its diagnostics are on: how the picture comes, its source (path and
+stream name only), frames, frame rate, age of the last frame, resolution, fallbacks and the last error. In any alert
+window the **i** button in the title bar or the **D** key shows or hides them. **Copy diagnostics** copies a plain
+text report (versions, browser, connection, go2rtc, the default camera and its picture) for an issue: without the
+token, passwords, addresses with credentials or pictures.
+
 **MQTT instead of Home Assistant** (#131). Under **Connection** choose **MQTT broker over WebSocket** and enter the
 broker's WebSocket address (Mosquitto: a `listener 1884` with `protocol websockets`, so `ws://192.168.1.20:1884/mqtt`
 or `wss://` behind HTTPS), user and password. The extension then uses the same topics as the other players
@@ -87,6 +102,22 @@ extension storage like the token.
 **Limits.** Only while the browser runs. In Firefox the extension is a Manifest V2 add-on with a background page:
 Firefox stops a Manifest V3 background after a short idle time, which would close the connection that brings the
 alerts.
+
+## Which picture a window shows
+
+A photo window of the web player and the extension asks go2rtc for its picture in this order (#139):
+
+1. a **warm feed**: the stream of *Keep cameras ready* for that camera, or else, without any setting, the
+   **`<camera>_jpeg` convention**: a go2rtc stream named `<camera>_jpeg` next to `<camera>` is its MJPEG version
+   (for example `front_door_jpeg: ffmpeg:front_door#video=mjpeg`, see [Cameras](../user/cameras.md)). An alert for
+   `front_door` then shows `front_door_jpeg`; the helper is not listed as a camera of its own;
+2. else the camera's own `api/stream.mjpeg`;
+3. else single frames (`api/frame.jpeg`, about one a second, the next one only when the last one is on screen). A
+   stream that ends, brings nothing (go2rtc answers an H264 stream without MJPEG with an empty 200) or no complete
+   frame in time (3 s for a warm feed, 1.5 s for the camera's own stream) switches at once; that camera then uses
+   single frames for the rest of the session.
+
+Only complete pictures (JPEG start to end) are shown, and a new frame replaces the old one only once it is decoded.
 
 ## For developers
 

@@ -140,12 +140,13 @@ class BrowserHub:
                     del self.pending[rid]
         return unsub
 
-    def discover(self, hello: dict) -> None:
+    def discover(self, hello: dict, removed: str | None = None) -> None:
         """A browser that is not a player (nor ignored): offer it (discovery flow), unless that offer is open
-        already. Not "once per run": after the player was deleted, its next connect offers it again."""
+        already. Not "once per run": after the player was deleted, its next connect offers it again. `removed`: the
+        entry being deleted (older Home Assistant still lists it while async_remove_entry runs)."""
         bid = hello[CONF_BROWSER_ID]
         for entry in self.hass.config_entries.async_entries(DOMAIN):  # ignored and disabled ones included
-            if entry.unique_id == bid:
+            if entry.unique_id == bid and entry.entry_id != removed:
                 return
         for flow in self.hass.config_entries.flow.async_progress_by_handler(DOMAIN):
             if flow["context"].get("unique_id") == bid:

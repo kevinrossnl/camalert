@@ -24,7 +24,7 @@ msgstr "Normalny"
 msgid "High (doorbell)"
 msgstr "Wysoki (dzwonek)"
 
-#: e2 kodi:30142 kodi:30509 ha:selector.priority.options.alarm atv:choice.frigate_priority.alarm atv:choice.unifi_priority.alarm
+#: e2 kodi:30142 kodi:30509 ha:selector.priority.options.alarm atv:choice.frigate_priority.alarm atv:choice.unifi_priority.alarm web
 msgid "Alarm"
 msgstr "Alarm"
 
@@ -456,7 +456,7 @@ msgstr "zmienione: %d"
 msgid "default"
 msgstr "domyślne"
 
-#: e2 kodi:30201 atv:diagnostics
+#: e2 kodi:30201 atv:diagnostics web
 msgid "Diagnostics"
 msgstr "Diagnostyka"
 
@@ -680,7 +680,7 @@ msgstr "Wybudzenie"
 msgid "Test request"
 msgstr "Żądanie testowe"
 
-#: e2 kodi:30141 kodi:30508 ha:selector.priority.options.high
+#: e2 kodi:30141 kodi:30508 ha:selector.priority.options.high web
 msgid "High"
 msgstr "Wysoki"
 
@@ -780,15 +780,15 @@ msgstr "Brak poprawnego adresu go2rtc"
 msgid "Time"
 msgstr "Czas"
 
-#: e2 kodi:30529 ha:services.ptz.fields.camera.name
+#: e2 kodi:30529 ha:services.ptz.fields.camera.name web
 msgid "Camera"
 msgstr "Kamera"
 
-#: e2 kodi:30530
+#: e2 kodi:30530 web
 msgid "Source"
 msgstr "Źródło"
 
-#: e2 kodi:30139 kodi:30531 ha:services.show.fields.priority.name
+#: e2 kodi:30139 kodi:30531 ha:services.show.fields.priority.name web
 msgid "Priority"
 msgstr "Priorytet"
 
@@ -2715,3 +2715,63 @@ msgstr "Obraz: pojedyncze klatki (ta kamera nie ma MJPEG, na przykład strumień
 #: web
 msgid "No picture from this camera"
 msgstr "Brak obrazu z tej kamery"
+
+#: web
+msgid "Test alert"
+msgstr "Alert testowy"
+
+#: web
+msgid "Copy diagnostics"
+msgstr "Kopiuj diagnostykę"
+
+#: web
+msgid "Diagnostics copied"
+msgstr "Skopiowano diagnostykę"
+
+#: web
+msgid "Pictures: moving via {name}"
+msgstr "Obraz: ruchomy przez {name}"
+
+#: web
+msgid "moving via {name}"
+msgstr "ruchomy przez {name}"
+
+#: web
+msgid "moving (MJPEG)"
+msgstr "ruchomy (MJPEG)"
+
+#: web
+msgid "single frames"
+msgstr "pojedyncze klatki"
+
+#: web
+msgid "live (WebRTC)"
+msgstr "na żywo (WebRTC)"
+
+#: web
+msgid "Picture"
+msgstr "Obraz"
+
+#: web
+msgid "Frames"
+msgstr "Klatki"
+
+#: web
+msgid "Frame rate"
+msgstr "Klatki na sekundę"
+
+#: web
+msgid "Last frame"
+msgstr "Ostatnia klatka"
+
+#: web
+msgid "Resolution"
+msgstr "Rozdzielczość"
+
+#: web
+msgid "Fallbacks"
+msgstr "Rozwiązania zastępcze"
+
+#: web
+msgid "Last error"
+msgstr "Ostatni błąd"

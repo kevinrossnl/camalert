@@ -156,3 +156,32 @@ export function issueUrl(report) {
 export function text(report) {
   return summary(report).join("\n") + "\n\n" + JSON.stringify(report, null, 2) + "\n";
 }
+
+/**
+ * "Copy diagnostics" of the browser extension (#139): plain text for an issue or a chat. o: version, browser, mode
+ * ("ha" | "mqtt"), state (connection), check (Player.checkGo2rtc()), ready (warm feeds incl. <camera>_jpeg),
+ * streamless (cameras on single frames), log (last lines). secrets: strings that must never appear (the token, the
+ * MQTT password); everything is scrubbed as in the problem report, without pictures.
+ */
+export function diagnosticsText(o, secrets = []) {
+  const c = o.check || {};
+  const method = { helper: `moving via ${c.stream || "?"}`, mjpeg: "moving (MJPEG)", frames: "single frames",
+                   none: "no picture" }[c.method] || "-";
+  const lines = [
+    `CamAlert browser extension ${o.version || "?"}`,
+    `Browser: ${o.browser || "?"}`,
+    `Connection: ${o.mode === "mqtt" ? "MQTT broker" : "Home Assistant"}, ${o.state || "?"}`,
+    `Home Assistant reachable: ${o.state === "connected" ? "yes" : "no"}`,
+    `go2rtc: ${c.state || "?"}${c.state === "ok" ? `, ${(c.cameras || []).length} cameras` : ""}`,
+    `Cameras: ${(c.cameras || []).join(", ") || "-"}`,
+    `Default camera: ${c.camera || "-"}${c.camera && c.found === false ? " (not found)" : ""}, picture: ${method}`,
+    `Warm feeds: ${o.ready || "-"}`,
+    `Single frames only: ${(o.streamless || []).join(", ") || "-"}`,
+    "",
+    "Log:",
+    ...(o.log || []),
+  ];
+  let t = scrub(lines.join("\n"));
+  for (const s of secrets) if (s && String(s).length >= 4) t = t.split(String(s)).join("***");
+  return t;
+}

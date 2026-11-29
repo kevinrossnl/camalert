@@ -294,7 +294,8 @@ async def async_remove_entry(hass: HomeAssistant, entry) -> None:
     if is_browser(entry.data):
         h = hub(hass)
         if h.connected(entry.data.get(CONF_BROWSER_ID, "")):
-            h.discover(h.hello(entry.data[CONF_BROWSER_ID]))
+            # after the removal has finished (the flow starts eagerly and would still see the entry)
+            hass.loop.call_soon(h.discover, h.hello(entry.data[CONF_BROWSER_ID]), entry.entry_id)
         return
     api = make_api(hass, entry.data)
     try:

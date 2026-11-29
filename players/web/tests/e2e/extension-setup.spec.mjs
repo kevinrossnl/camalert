@@ -204,11 +204,16 @@ test("options page: go2rtc check (reachable with the camera count, camera missin
     await options.click("#go2rtc-test");
     await expect(box).not.toHaveText("Checking go2rtc...");
   };
-  await check();
-  await expect(box).toHaveAttribute("data-state", "mjpeg");
-  await expect(box).toHaveText(/go2rtc reachable: 3 cameras\s*Pictures: moving \(MJPEG\)/);
+  await check(); // front_door has front_door_jpeg (the <camera>_jpeg convention): that one
+  await expect(box).toHaveAttribute("data-state", "helper");
+  await expect(box).toHaveText(/go2rtc reachable: 3 cameras\s*Pictures: moving via front_door_jpeg/);
   await expect(box).toHaveClass(/\bok\b/);
   expect(await options.locator("#cams option").evaluateAll((o) => o.map((x) => x.value))).toEqual(["all", "front_door", "garden"]);
+  fake.mjpegEmpty.add("front_door_jpeg"); // the helper brings nothing: the camera's own MJPEG
+  await check();
+  await expect(box).toHaveAttribute("data-state", "mjpeg");
+  await expect(box).toContainText("Pictures: moving (MJPEG)");
+  fake.mjpegEmpty.clear();
 
   fake.mjpeg = "empty"; // an H264 camera: no MJPEG, frame.jpeg works
   await check();
@@ -223,7 +228,7 @@ test("options page: go2rtc check (reachable with the camera count, camera missin
   await expect(box).toHaveClass(/\bwarn\b/);
   await options.fill("#camera", "front_door");
   await options.click("button[type=submit]");
-  await expect(box).toHaveAttribute("data-state", "mjpeg", { timeout: 10000 });
+  await expect(box).toHaveAttribute("data-state", "helper", { timeout: 10000 });
 
   fake.go2rtcStatus = 502;
   await check();
@@ -257,6 +262,79 @@ test("options page: the connection state on top, a refused token stops the login
   await options.click("button[type=submit]");
   await expect(state).toHaveText("Connected to Home Assistant", { timeout: 10000 });
   await expect.poll(async () => (await stored("ha")).token).toBe(TOKEN);
+  await options.close();
+});
+
+test("picture order: the <camera>_jpeg helper, else the camera's MJPEG, else single frames (H264 without MJPEG)", async () => {
+  const names = (await fake.request("cameras")).body.cameras.map((c) => c.name);
+  expect(names).not.toContain("front_door_jpeg"); // the helper is not a camera of its own
+  fake.go2rtcRequests.length = 0;
+  let page = await alert("front_door"); // (1) front_door_jpeg exists: its MJPEG, without any setting
+  await expect.poll(() => bright(page, 60)).toBeGreaterThan(0.9);
+  expect(fake.go2rtcRequests[0]).toBe("GET api/stream.mjpeg?src=front_door_jpeg");
+  await hide(page);
+  fake.go2rtcRequests.length = 0;
+  page = await alert("garden"); // (2) no helper: garden's own MJPEG
+  await expect.poll(() => bright(page, 60)).toBeGreaterThan(0.9);
+  expect(fake.go2rtcRequests[0]).toBe("GET api/stream.mjpeg?src=garden");
+  expect(fake.go2rtcRequests.filter((x) => x.includes("frame.jpeg"))).toEqual([]);
+  await hide(page);
+  fake.mjpegEmpty.add("all"); // (3) an H264 camera: stream.mjpeg answers 200 with nothing
+  fake.go2rtcRequests.length = 0;
+  const t0 = Date.now();
+  page = await alert("all");
+  await expect.poll(() => fake.go2rtcRequests.some((x) => x.includes("frame.jpeg?src=all")), { timeout: 2000 }).toBe(true);
+  expect(Date.now() - t0).toBeLessThan(4000);
+  await expect.poll(() => bright(page, 60)).toBeGreaterThan(0.9);
+  await hide(page);
+  fake.mjpegEmpty.clear();
+});
+
+test("test alert from the options page and the popup: the real window, diagnostics on, no Home Assistant needed", async () => {
+  const options = await ctx.newPage();
+  await options.goto(`chrome-extension://${extId}/options.html`);
+  await expect(options.locator("#test-cam option")).toHaveCount(3);
+  await expect(options.locator("#test-cam")).toHaveValue("front_door"); // the default camera first
+  await options.selectOption("#test-cam", "garden");
+  await options.selectOption("#test-prio", "alarm");
+  let popup = ctx.waitForEvent("page");
+  await options.click("#test-alert");
+  let page = await popup;
+  const win = page.locator("camalert-layer .win");
+  await expect(win).toHaveAttribute("data-priority", "alarm");
+  await expect(win.locator(".bar")).toHaveText("ALARM · Garden");
+  const diag = win.locator(".diag");
+  await expect(diag).toContainText("Picture: moving (MJPEG)");
+  await expect(diag).toContainText("Source: /api/stream.mjpeg?src=garden");
+  await expect.poll(async () => Number(/Frames: (\d+)/.exec(await diag.textContent())[1])).toBeGreaterThan(1);
+  await expect(diag).toContainText(/Resolution: \d+x\d+/);
+  expect(await diag.textContent()).not.toContain(TOKEN);
+  expect(await diag.textContent()).not.toContain("127.0.0.1");
+  await page.keyboard.press("d"); // D: diagnostics off and on
+  await expect(diag).toHaveCount(0);
+  await page.keyboard.press("d");
+  await expect(diag).toHaveCount(1);
+  const status = (await fake.request("events")).body.events[0]; // newest first
+  expect(status).toMatchObject({ camera: "garden", priority: "alarm", source: "test" });
+  await hide(page);
+  // the toolbar popup
+  const bar = await ctx.newPage();
+  await bar.goto(`chrome-extension://${extId}/popup.html`);
+  await expect(bar.locator("#test-cam")).toHaveValue("front_door");
+  popup = ctx.waitForEvent("page");
+  await bar.click("#test-alert");
+  page = await popup;
+  await expect(page.locator("camalert-layer .win")).toHaveAttribute("data-priority", "normal");
+  await expect(page.locator("camalert-layer .win .diag")).toContainText("Picture: moving via front_door_jpeg");
+  await hide(page);
+  await bar.close();
+  // Copy diagnostics: plain text, never the token
+  await options.click("#copy-diag");
+  await expect.poll(() => options.evaluate(() => globalThis.camalertDiagnostics || "")).toContain("go2rtc: ok");
+  const text = await options.evaluate(() => globalThis.camalertDiagnostics);
+  expect(text).toContain("Home Assistant reachable: yes");
+  expect(text).toContain("picture: moving via front_door_jpeg");
+  expect(text).not.toContain(TOKEN);
   await options.close();
 });
 

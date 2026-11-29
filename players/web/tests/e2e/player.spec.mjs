@@ -32,7 +32,8 @@ test("connects, shows a photo window, a live window, a mosaic and hides", async 
   await expect(win).toHaveAttribute("data-screen", "photo");
   await expect(win.locator(".bar")).toHaveText("Doorbell · Garden · Ring");
   await expect(win.locator("img")).toHaveAttribute("src", /^blob:/);
-  expect(fake.go2rtcRequests.find((x) => x.includes("frame.jpeg"))).toContain("cache=10s");
+  // no warm feed and no garden_jpeg: the camera's own MJPEG first (#139)
+  expect(fake.go2rtcRequests.find((x) => x.includes("src=garden"))).toBe("GET api/stream.mjpeg?src=garden");
   expect(await win.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe("rgb(230, 159, 0)");
   expect((await fake.request("status")).body).toMatchObject({ screen: "photo", window: "garden", platform: "browser" });
 
@@ -62,7 +63,7 @@ test("several go2rtc servers: prefixed names through /s2/ of the view (#131)", a
   const win = page.locator("camalert-layer .win");
   await expect(win.locator(".bar")).toHaveText("Garden2.cam");
   await expect(win.locator("img")).toHaveAttribute("src", /^blob:/);
-  expect(fake.go2rtcRequests).toContain("GET s2/api/frame.jpeg?src=cam&cache=10s");
+  expect(fake.go2rtcRequests).toContain("GET s2/api/stream.mjpeg?src=cam");
   await fake.request("hide");
 });
 

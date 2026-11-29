@@ -24,7 +24,7 @@ msgstr "Normale"
 msgid "High (doorbell)"
 msgstr "Alta (campanello)"
 
-#: e2 kodi:30142 kodi:30509 ha:selector.priority.options.alarm atv:choice.frigate_priority.alarm atv:choice.unifi_priority.alarm
+#: e2 kodi:30142 kodi:30509 ha:selector.priority.options.alarm atv:choice.frigate_priority.alarm atv:choice.unifi_priority.alarm web
 msgid "Alarm"
 msgstr "Allarme"
 
@@ -456,7 +456,7 @@ msgstr "%d modificate"
 msgid "default"
 msgstr "predefinite"
 
-#: e2 kodi:30201 atv:diagnostics
+#: e2 kodi:30201 atv:diagnostics web
 msgid "Diagnostics"
 msgstr "Diagnostica"
 
@@ -680,7 +680,7 @@ msgstr "Risveglio"
 msgid "Test request"
 msgstr "Richiesta di test"
 
-#: e2 kodi:30141 kodi:30508 ha:selector.priority.options.high
+#: e2 kodi:30141 kodi:30508 ha:selector.priority.options.high web
 msgid "High"
 msgstr "Alta"
 
@@ -780,15 +780,15 @@ msgstr "Nessun indirizzo go2rtc valido"
 msgid "Time"
 msgstr "Ora"
 
-#: e2 kodi:30529 ha:services.ptz.fields.camera.name
+#: e2 kodi:30529 ha:services.ptz.fields.camera.name web
 msgid "Camera"
 msgstr "Telecamera"
 
-#: e2 kodi:30530
+#: e2 kodi:30530 web
 msgid "Source"
 msgstr "Origine"
 
-#: e2 kodi:30139 kodi:30531 ha:services.show.fields.priority.name
+#: e2 kodi:30139 kodi:30531 ha:services.show.fields.priority.name web
 msgid "Priority"
 msgstr "Priorità"
 
@@ -2715,3 +2715,63 @@ msgstr "Immagine: singoli fotogrammi (questa telecamera non ha MJPEG, per esempi
 #: web
 msgid "No picture from this camera"
 msgstr "Nessuna immagine da questa telecamera"
+
+#: web
+msgid "Test alert"
+msgstr "Avviso di prova"
+
+#: web
+msgid "Copy diagnostics"
+msgstr "Copia la diagnostica"
+
+#: web
+msgid "Diagnostics copied"
+msgstr "Diagnostica copiata"
+
+#: web
+msgid "Pictures: moving via {name}"
+msgstr "Immagine: in movimento tramite {name}"
+
+#: web
+msgid "moving via {name}"
+msgstr "in movimento tramite {name}"
+
+#: web
+msgid "moving (MJPEG)"
+msgstr "in movimento (MJPEG)"
+
+#: web
+msgid "single frames"
+msgstr "singoli fotogrammi"
+
+#: web
+msgid "live (WebRTC)"
+msgstr "live (WebRTC)"
+
+#: web
+msgid "Picture"
+msgstr "Immagine"
+
+#: web
+msgid "Frames"
+msgstr "Fotogrammi"
+
+#: web
+msgid "Frame rate"
+msgstr "Fotogrammi al secondo"
+
+#: web
+msgid "Last frame"
+msgstr "Ultimo fotogramma"
+
+#: web
+msgid "Resolution"
+msgstr "Risoluzione"
+
+#: web
+msgid "Fallbacks"
+msgstr "Ripieghi"
+
+#: web
+msgid "Last error"
+msgstr "Ultimo errore"

@@ -39,9 +39,26 @@ function fill(t, s) {
   for (const v of DATA.settings.language.choices) {
     $("language").append(new Option(v === "system" ? t("System language") : DATA.languageNames[v], v));
   }
-  for (const key of FIELDS) $(key).value = s[key] ?? "";
+  for (const key of FIELDS) {
+    const el = $(key);
+    if (el.tagName === "SELECT" || untouched(key)) el.value = s[key] ?? "";
+    loadedValue[key] = String(el.value);
+  }
   $("dnd").checked = !!s.dnd;
   shown = formValues();
+}
+
+const loadedValue = {}; // what load() put into each text field last time
+
+/** A text field the user has not typed in since it was filled (typing before the page finished loading counts). */
+function untouched(id) {
+  const v = String($(id).value);
+  return v === "" || v === loadedValue[id];
+}
+
+function put(id, value) {
+  if (untouched(id)) $(id).value = value;
+  loadedValue[id] = String($(id).value);
 }
 
 function formValues() {
@@ -74,14 +91,14 @@ async function load() {
   const t = translator(language(s.language));
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
   fill(t, s);
-  $("name").value = r.name || "";
-  $("url").value = r.ha.url || "";
+  put("name", r.name || "");
+  put("url", r.ha.url || "");
   saved = (await ext.storage.local.get("ha")).ha || {};
   $("token").placeholder = saved.token ? "••••••••" : ""; // a stored token stays when the field is left empty
   $("token-row").hidden = !saved.token; // never the token itself, only that one is saved
   $("mode").value = r.ha.mode || "ha";
-  $("mqtt_url").value = (r.ha.mqtt && r.ha.mqtt.url) || "";
-  $("mqtt_user").value = (r.ha.mqtt && r.ha.mqtt.user) || "";
+  put("mqtt_url", (r.ha.mqtt && r.ha.mqtt.url) || "");
+  put("mqtt_user", (r.ha.mqtt && r.ha.mqtt.user) || "");
   showMode();
   const st = await ask({ type: "state" });
   $("name").placeholder = st.name || ""; // the name Home Assistant gets while the field is empty
@@ -142,6 +159,7 @@ $("f").addEventListener("submit", async (ev) => {
                  password: $("mqtt_password").value || (old.mqtt && old.mqtt.password) || "" };
   await ext.storage.local.set({ ha: { mode, url: url || old.url || "", token: token || old.token || "", mqtt } });
   await ask({ type: "connect" }); // reconnect now with these values, also when they did not change
+  for (const id of FIELDS.concat(["name", "url", "mqtt_url", "mqtt_user"])) loadedValue[id] = String($(id).value);
   $("token").value = "";
   $("mqtt_password").value = "";
   setTimeout(load, 1500);
@@ -184,6 +202,8 @@ async function checkGo2rtc() {
     if (r.camera && !r.found) {
       level = "warn";
       lines.push(t("Camera {name} not found").replace("{name}", r.camera));
+    } else if (r.method === "helper") {
+      lines.push(t("Pictures: moving via {name}").replace("{name}", r.stream || ""));
     } else if (r.method) {
       if (r.method === "none") level = "warn";
       lines.push(t(METHODS[r.method]));
@@ -195,14 +215,39 @@ async function checkGo2rtc() {
   for (const l of lines) box.append(Object.assign(document.createElement("div"), { textContent: l }));
   box.classList.add(level);
   box.dataset.state = r.state === "ok" ? (r.camera && !r.found ? "camera_missing" : r.method || "ok") : r.state;
+  fillTestCameras().catch(() => {});
 }
 
+/** The cameras of the test alert: the stream list of the session, the default camera first. */
+async function fillTestCameras() {
+  const r = await ask({ type: "cameras" });
+  const sel = $("test-cam");
+  const keep = sel.value;
+  sel.textContent = "";
+  for (const name of r.cameras || []) sel.append(new Option(name, name));
+  sel.value = (r.cameras || []).includes(keep) ? keep : (r.cameras || []).includes(r.camera) ? r.camera : (r.cameras || [])[0] || "";
+}
+
+$("test-alert").addEventListener("click", () => {
+  ask({ type: "test_alert", cam: $("test-cam").value, priority: $("test-prio").value }).catch(() => {});
+});
+$("copy-diag").addEventListener("click", async () => {
+  const t = translator(language($("language").value));
+  const r = await ask({ type: "diagnostics" });
+  try {
+    await navigator.clipboard.writeText(r.text || "");
+    $("copy-state").textContent = t("Diagnostics copied");
+  } catch (e) {
+    $("copy-state").textContent = "";
+  }
+  globalThis.camalertDiagnostics = r.text || ""; // for the end-to-end test (the clipboard is not readable there)
+});
 $("go2rtc-test").addEventListener("click", () => { checkGo2rtc().catch(() => {}); });
 ext.storage.onChanged.addListener((changes, area) => {
   const p = area === "local" && changes.player && changes.player.newValue;
   if (p && p.settings) follow(p.settings);
 });
-load();
+load().then(fillTestCameras).catch(() => {});
 setInterval(async () => { // the state follows the connection (connecting, connected, refused)
   const [r, st] = [await ask({ type: "get_settings" }), await ask({ type: "state" })];
   showState(translator(language(r.settings && r.settings.language)), r.ha.mode, st.state);

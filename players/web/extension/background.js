@@ -90,6 +90,14 @@ function inFront() {
 async function raise(id, front) {
   try {
     await ext.windows.update(id, front ? { focused: true, drawAttention: true } : { drawAttention: true });
+    if (!front) return;
+    // Windows' foreground lock: while another program is active, a window of the browser stays behind (only its
+    // taskbar button flashes). Minimising and restoring it is allowed and brings it to the front.
+    const w = await ext.windows.get(id);
+    if (!w.focused) {
+      await ext.windows.update(id, { state: "minimized" });
+      await ext.windows.update(id, { state: "normal", focused: true });
+    }
   } catch (e) {
     /* closed meanwhile */
   }

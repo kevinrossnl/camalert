@@ -98,8 +98,10 @@ test("alert window comes to the front for every priority (#138, #139)", async ()
     await fake.request("show", { cam: "garden", priority });
     const page = await popup;
     await expect(page.locator("camalert-layer .win")).toHaveAttribute("data-priority", priority);
-    // a create may be repeated without bounds (another monitor layout); then one update that raises the window
-    await expect.poll(() => sw.evaluate(() => calls.at(-1))).toEqual(["update", updated]);
+    // a create may be repeated without bounds (another monitor layout); then an update that raises the window
+    // (and, when it is still not focused, a minimise + restore); the window's own "place" update only moves it
+    await expect.poll(() => sw.evaluate(() => calls.filter((c) => c[0] === "update" && "drawAttention" in c[1])))
+      .toEqual([["update", updated]]);
     const calls = await sw.evaluate(() => calls);
     expect(calls.filter((c) => c[0] === "create").map((c) => c[1])).toContain(created);
     expect(calls.filter((c) => c[0] === "create" && c[1] !== created)).toEqual([]);

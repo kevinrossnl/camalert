@@ -10,6 +10,7 @@ import { pictureSources, urls } from "./pictures.js";
 
 const FRAME_EVERY_MS = 1000; // a new frame.jpeg while no warm feed exists
 const LIVE_TIMEOUT_MS = 6000; // WebRTC must show video by then, else MJPEG
+const STREAM_TIMEOUT_MS = 8000; // #138: an MJPEG stream must bring a complete frame by then, and then every so often
 const NOTICE_MS = 4000;
 
 /** The language of the player's texts: the setting, else the browser's, else English. */
@@ -94,6 +95,64 @@ const CSS = `
 .notice { left: 50%; bottom: 6vh; transform: translateX(-50%); padding: .6em 1.2em; border-radius: 6px; }
 `;
 
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function indexOf(buf, pat, from = 0) {
+  outer: for (let i = from; i <= buf.length - pat.length; i++) {
+    for (let j = 0; j < pat.length; j++) if (buf[i + j] !== pat[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+
+/** The boundary of a multipart Content-Type ("multipart/x-mixed-replace; boundary=frame" -> "frame"). */
+export function boundaryOf(contentType) {
+  const m = /boundary="?([^";]+)"?/i.exec(String(contentType || ""));
+  return m ? m[1].replace(/^--/, "") : "frame";
+}
+
+/** #138: splits a multipart/x-mixed-replace MJPEG stream into complete JPEG frames. push(bytes) returns the frames
+ *  that are complete so far; a part is complete at its Content-Length, or (without one) at the next boundary. Only
+ *  complete frames are drawn, so a stream that stops in the middle of a frame never shows half a picture. */
+export class MjpegParts {
+  constructor(boundary = "frame", maxBytes = 8 * 1024 * 1024) {
+    this.mark = enc.encode(`--${boundary}`);
+    this.max = maxBytes;
+    this.buf = new Uint8Array(0);
+  }
+
+  push(chunk) {
+    const joined = new Uint8Array(this.buf.length + chunk.length);
+    joined.set(this.buf);
+    joined.set(chunk, this.buf.length);
+    this.buf = joined;
+    const out = [];
+    for (;;) {
+      const start = indexOf(this.buf, this.mark);
+      if (start < 0) break;
+      const headEnd = indexOf(this.buf, enc.encode("\r\n\r\n"), start);
+      if (headEnd < 0) break;
+      const head = dec.decode(this.buf.subarray(start, headEnd));
+      const len = /content-length:\s*(\d+)/i.exec(head);
+      const body = headEnd + 4;
+      let end;
+      if (len) {
+        end = body + Number(len[1]);
+        if (this.buf.length < end) break;
+      } else {
+        end = indexOf(this.buf, this.mark, body);
+        if (end < 0) break;
+        while (end > body && (this.buf[end - 1] === 10 || this.buf[end - 1] === 13)) end -= 1;
+      }
+      out.push(this.buf.slice(body, end));
+      this.buf = this.buf.slice(end);
+    }
+    if (this.buf.length > this.max) throw new Error("frame too large");
+    return out;
+  }
+}
+
 class Tile {
   constructor(view, cam, el, live) {
     this.view = view;
@@ -105,6 +164,10 @@ class Tile {
     this.urlObj = null;
     this.pc = null;
     this.fails = 0;
+    this.abort = null; // the MJPEG fetch (#138)
+    this.watch = null;
+    this.streamImg = null;
+    this.fellBack = false;
     this.msg = document.createElement("div");
     this.msg.className = "msg";
     this.msg.textContent = view.tr("Loading picture...");
@@ -134,19 +197,72 @@ class Tile {
     else this._frames(src.first, src.next);
   }
 
+  /** #138: single frames when a stream brings no (more) complete frames, as the other players do. */
+  _fallback(why) {
+    if (this.stopped || this.fellBack) return;
+    this.fellBack = true;
+    this._stopStream();
+    this.view.player.log(`picture ${this.cam}: MJPEG ${why}, single frames instead`);
+    const at = source(this.view.player, this.cam);
+    const u = urls(at.base, this.cam, "", at.stream);
+    this._frames(u.cached, u.frame);
+  }
+
+  _stopStream() {
+    if (this.watch) clearTimeout(this.watch);
+    this.watch = null;
+    if (this.abort) this.abort.abort();
+    this.abort = null;
+    if (this.streamImg) {
+      this.streamImg.removeAttribute("src");
+      this.streamImg.remove();
+    }
+    this.streamImg = null;
+  }
+
+  /** An MJPEG stream (#138): read with fetch and drawn frame by frame, not as a multipart <img>. A browser draws a
+   *  multipart <img> as the bytes arrive (half a frame: a strip, then black when the stream stalls) and gives no
+   *  way to see that it stalled. Here only complete frames are drawn, and no complete frame for
+   *  STREAM_TIMEOUT_MS switches to single frames. */
   async _stream(url) {
     if (this.stopped) return;
     const img = document.createElement("img");
     img.alt = "";
-    img.onload = () => this.msg.remove();
-    img.onerror = () => { this.msg.textContent = this.view.tr("Camera not reachable"); };
-    if (this.view.link.direct) {
-      img.src = url; // straight from go2rtc (MQTT, #131): nothing to sign
-    } else {
-      const path = url.slice(url.indexOf("/api/"));
-      img.src = this.view.absolute(await this.view.link.sign(path));
-    }
+    this.streamImg = img;
     this.el.insertBefore(img, this.msg);
+    const ctrl = new AbortController();
+    this.abort = ctrl;
+    const watchdog = (why) => {
+      if (this.watch) clearTimeout(this.watch);
+      this.watch = setTimeout(() => this._fallback(why), STREAM_TIMEOUT_MS);
+    };
+    watchdog("brought no frame");
+    let shown = null;
+    img.onload = () => {
+      this.msg.remove();
+      watchdog("stalled");
+    };
+    try {
+      const r = await this.view.player.authFetch(url, { signal: ctrl.signal, cache: "no-store" });
+      if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
+      const parts = new MjpegParts(boundaryOf(r.headers.get("Content-Type")));
+      const reader = r.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done || this.stopped || this.abort !== ctrl) break;
+        const frames = parts.push(value);
+        if (!frames.length) continue;
+        const obj = URL.createObjectURL(new Blob([frames[frames.length - 1]], { type: "image/jpeg" }));
+        img.src = obj; // the old frame stays on screen until this one is decoded
+        if (shown) URL.revokeObjectURL(shown);
+        shown = obj;
+      }
+      if (!this.stopped && this.abort === ctrl) this._fallback("ended");
+    } catch (e) {
+      if (!this.stopped && this.abort === ctrl) this._fallback(`failed (${e.message})`);
+    } finally {
+      if (shown) setTimeout(() => URL.revokeObjectURL(shown), 1000);
+    }
   }
 
   _frames(first, next) {
@@ -218,6 +334,7 @@ class Tile {
 
   stop() {
     this.stopped = true;
+    this._stopStream();
     if (this.timer) clearTimeout(this.timer);
     if (this.urlObj) URL.revokeObjectURL(this.urlObj);
     if (this.pc) this.pc.close();
@@ -294,7 +411,7 @@ export class DomView {
   /**
    * @param {HTMLElement} host   element that gets the shadow root (appended to document.body when not attached)
    * @param {Player} player
-   * @param {object} deps        link (sign), chimeUrl, soundAllowed(), haUrl
+   * @param {object} deps        link ({direct}), chimeUrl, soundAllowed(), haUrl
    */
   constructor(host, player, deps) {
     this.player = player;
@@ -317,10 +434,6 @@ export class DomView {
 
   soundAllowed() {
     return this.deps.soundAllowed ? this.deps.soundAllowed() : false;
-  }
-
-  absolute(path) {
-    return /^https?:/.test(path) ? path : `${this.deps.haUrl.replace(/\/$/, "")}${path}`;
   }
 
   _clear() {

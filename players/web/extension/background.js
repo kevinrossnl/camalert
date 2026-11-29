@@ -59,14 +59,32 @@ async function openPopup(spec) {
     box = { left: screen.left + g.x, top: screen.top + g.y, width: g.w + 16, height: g.h + g.title + 48 };
   }
   await closePopup();
-  const base = { url: "alert.html", type: "popup", focused: spec.priority === "alarm" };
+  const front = inFront(spec.priority);
+  const base = { url: "alert.html", type: "popup", focused: front };
   let w;
   try {
     w = await ext.windows.create(Object.assign({}, base, box));
   } catch (e) { // bounds outside the visible screen (another monitor layout): let the browser place it
-    w = await ext.windows.create({ url: base.url, type: base.type, width: box.width, height: box.height });
+    w = await ext.windows.create({ url: base.url, type: base.type, focused: front, width: box.width,
+                                   height: box.height });
   }
   popup = { id: w.id, spec };
+  await raise(w.id, front);
+}
+
+/** #138: a doorbell (high) or an alarm comes to the front; a normal alert only asks for attention (taskbar). */
+function inFront(priority) {
+  return priority === "high" || priority === "alarm";
+}
+
+/** Windows may refuse focus to a window created from the background (it then opens behind the active window):
+ *  ask again with windows.update, which also works for a window that already exists. */
+async function raise(id, front) {
+  try {
+    await ext.windows.update(id, front ? { focused: true, drawAttention: true } : { drawAttention: true });
+  } catch (e) {
+    /* closed meanwhile */
+  }
 }
 
 function shown(p) {
@@ -161,10 +179,6 @@ ext.runtime.onMessage.addListener((msg, sender, reply) => {
       direct: mode() === "mqtt",
     } : null);
     return false;
-  }
-  if (msg.type === "sign") {
-    link.sign(msg.path).then((p) => reply({ path: p }), (e) => reply({ error: e.message }));
-    return true;
   }
   if (msg.type === "hide") {
     player.controller.hide();

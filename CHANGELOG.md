@@ -7,6 +7,14 @@ actions and blueprint inputs stay backwards compatible.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Browser extension:** the alert window of a doorbell (`high`) or an alarm now comes to the front, also on
+  Windows where it opened behind the active window; a `normal` alert flashes its taskbar button (#138).
+- **Web player and browser extension:** a camera with *Keep cameras ready* no longer shows a black picture with
+  only a strip of the camera picture. The MJPEG stream is now read frame by frame and only complete frames are
+  drawn; a stream that brings no frame for 8 seconds switches to single frames, like the other players (#138).
+
 ## [1.4.0] - 2026-11-28
 
 ### Added

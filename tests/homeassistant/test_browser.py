@@ -277,6 +277,52 @@ async def test_go2rtc_view_and_static_files(hass, hass_ws_client, hass_client, s
     await b2.close()
 
 
+async def test_go2rtc_view_streams_mjpeg_part_by_part(hass, hass_ws_client, hass_client, socket_enabled):
+    """#138: the MJPEG stream is passed on as it comes (no buffering, no total timeout), with its boundary."""
+    await _ha(hass)
+    got_first, closed = asyncio.Event(), asyncio.Event()
+    part = b"--cam\r\nContent-Type: image/jpeg\r\nContent-Length: 4\r\n\r\n\xff\xd8%c\xd9\r\n"
+
+    async def mjpeg(request):
+        resp = web.StreamResponse(headers={"Content-Type": "multipart/x-mixed-replace; boundary=cam"})
+        await resp.prepare(request)
+        await resp.write(part % 1)
+        await got_first.wait()  # the second part only after the client has the first one
+        await asyncio.sleep(1.5)  # a quiet camera: the stream stays open
+        try:
+            for n in range(2, 200):  # 5 frames a second until the proxy lets go
+                await resp.write(part % n)
+                await asyncio.sleep(0.2)
+        except (asyncio.CancelledError, ConnectionResetError):
+            closed.set()
+            raise
+        return resp
+
+    app = web.Application()
+    app.router.add_get("/api/stream.mjpeg", mjpeg)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    url = "http://127.0.0.1:%d" % site._server.sockets[0].getsockname()[1]
+    browser_entry().add_to_hass(hass)
+    b = await FakeBrowser(await hass_ws_client(hass), server=url).connect()
+    client = await hass_client()
+    r = await client.get("/api/camalert/go2rtc/%s/api/stream.mjpeg?src=front_door_jpeg" % BID)
+    assert r.status == 200
+    assert r.headers["Content-Type"] == "multipart/x-mixed-replace; boundary=cam"
+    assert r.headers["Cache-Control"] == "no-store" and "Content-Length" not in r.headers
+    first = await asyncio.wait_for(r.content.readexactly(len(part % 1)), 5)
+    assert first == part % 1
+    got_first.set()
+    second = await asyncio.wait_for(r.content.readexactly(len(part % 2)), 10)
+    assert second == part % 2
+    r.close()  # the browser closes the window: the proxy stops reading go2rtc's stream at its next frame
+    await asyncio.wait_for(closed.wait(), 10)
+    await b.close()
+    await runner.cleanup()
+
+
 async def test_go2rtc_view_with_several_servers(hass, hass_ws_client, hass_client, socket_enabled):
     """#131: /s<n>/ goes to the n-th go2rtc server of the player's hello (s1 = server, s2... = more_servers)."""
     await _ha(hass)

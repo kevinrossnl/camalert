@@ -3,7 +3,8 @@
 //
 // Fake Home Assistant for the web player tests (#92, #127), no dependencies: the WebSocket API (auth, the
 // camalert/browser/* commands, auth/sign_path), the integration's static files (/camalert_static/ = www/), the
-// go2rtc view (/api/camalert/go2rtc/<id>/...: fake streams, frames, MJPEG; WebRTC refused so the MJPEG fallback runs)
+// go2rtc view (/api/camalert/go2rtc/<id>/...: fake streams, frames, MJPEG (or one that stalls, #138); WebRTC refused
+// so the MJPEG fallback runs)
 // and /auth/token. Tests call fake.request(action, params) and get the browser's answer.
 // #131: a second go2rtc server behind the view (/api/camalert/go2rtc/<id>/s2/...: STREAMS2), go2rtc itself without
 // Home Assistant (/api/streams, /api/frame.jpeg: the pictures of an MQTT player) and an MQTT broker over WebSocket
@@ -85,6 +86,7 @@ export class FakeHA {
     this.hellos = [];
     this.go2rtcRequests = [];
     this.webrtc = 500;
+    this.mjpeg = "ok"; // "stall": the MJPEG stream stops in the middle of its first frame (#138)
     this.acceptToken = TOKEN;
     this.mqtt = { socks: new Set(), published: [], connects: [] };
   }
@@ -270,6 +272,11 @@ export class FakeHA {
         res.writeHead(200, { "Content-Type": "image/jpeg" }).end(JPEG);
       } else if (m[2] === "api/stream.mjpeg") {
         res.writeHead(200, { "Content-Type": "multipart/x-mixed-replace; boundary=frame" });
+        if (this.mjpeg === "stall") { // #138: the first part of a frame, then nothing (the connection stays open)
+          res.write(Buffer.concat([Buffer.from(`--frame\r\nContent-Type: image/jpeg\r\nContent-Length: ${JPEG.length}\r\n\r\n`),
+                                   JPEG.subarray(0, 200)]));
+          return;
+        }
         const part = () => res.write(Buffer.concat([
           Buffer.from(`--frame\r\nContent-Type: image/jpeg\r\nContent-Length: ${JPEG.length}\r\n\r\n`), JPEG, Buffer.from("\r\n")]));
         part();

@@ -27,11 +27,7 @@ async function main() {
     overview: async () => r.spec.cams || [],
     controller: { hide: () => ask({ type: "hide" }) },
   };
-  const link = { direct: !!r.direct, sign: async (path) => {
-    const s = await ask({ type: "sign", path });
-    if (!s || s.error) throw new Error((s && s.error) || "sign failed");
-    return s.path;
-  } };
+  const link = { direct: !!r.direct }; // pictures come with authFetch (Bearer token), nothing to sign (#138)
   const view = new DomView(document.body.appendChild(document.createElement("camalert-layer")), shim, {
     link, haUrl: r.haUrl, fill: true, soundAllowed: () => true,
   });

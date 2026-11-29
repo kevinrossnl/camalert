@@ -64,6 +64,79 @@ test("the extension connects, opens an alert window and closes it", async () => 
   await fake.request("hide");
 });
 
+/** Share of the tile's pixels that are not black (screenshot decoded in the page). */
+async function painted(page) {
+  const shot = await page.locator("camalert-layer .win .tile").screenshot();
+  return page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${b64}`;
+    await im.decode();
+    const c = new OffscreenCanvas(im.width, im.height);
+    const g = c.getContext("2d");
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, im.width, im.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 60) n += 1;
+    return n / (d.length / 4);
+  }, shot.toString("base64"));
+}
+
+test("alert window comes to the front for high and alarm, asks for attention for normal (#138)", async () => {
+  await sw.evaluate(() => {
+    globalThis.calls = [];
+    const { create, update } = chrome.windows;
+    chrome.windows.create = (o) => { calls.push(["create", o.focused]); return create.call(chrome.windows, o); };
+    chrome.windows.update = (id, o) => { calls.push(["update", o]); return update.call(chrome.windows, id, o); };
+  });
+  for (const [priority, created, updated] of [
+    ["normal", false, { drawAttention: true }],
+    ["high", true, { focused: true, drawAttention: true }],
+    ["alarm", true, { focused: true, drawAttention: true }],
+  ]) {
+    await sw.evaluate(() => { calls.length = 0; });
+    const popup = ctx.waitForEvent("page");
+    await fake.request("show", { cam: "garden", priority });
+    const page = await popup;
+    await expect(page.locator("camalert-layer .win")).toHaveAttribute("data-priority", priority);
+    // a create may be repeated without bounds (another monitor layout); then one update that raises the window
+    await expect.poll(() => sw.evaluate(() => calls.at(-1))).toEqual(["update", updated]);
+    const calls = await sw.evaluate(() => calls);
+    expect(calls.filter((c) => c[0] === "create").map((c) => c[1])).toContain(created);
+    expect(calls.filter((c) => c[0] === "create" && c[1] !== created)).toEqual([]);
+    const closed = page.waitForEvent("close");
+    await fake.request("hide");
+    await closed;
+  }
+});
+
+test("alert window paints the MJPEG picture of a ready camera, and single frames when it stalls (#138)", async () => {
+  await sw.evaluate(() => camalert.player.set({ ready_cameras: "front_door=front_door_jpeg" }));
+  await expect.poll(() => sw.evaluate(() => camalert.player.settings().ready_cameras)).toBe("front_door=front_door_jpeg");
+  for (const mode of ["ok", "stall"]) {
+    fake.mjpeg = mode;
+    fake.go2rtcRequests.length = 0;
+    const popup = ctx.waitForEvent("page");
+    await fake.request("show", { cam: "front_door", priority: "high" });
+    const page = await popup;
+    const img = page.locator("camalert-layer .win .tile img");
+    await expect(img).toHaveAttribute("src", /^blob:/, { timeout: 20000 });
+    await expect.poll(() => painted(page), { timeout: 20000 }).toBeGreaterThan(0.9);
+    expect(fake.go2rtcRequests[0]).toBe("GET api/stream.mjpeg?src=front_door_jpeg");
+    const frames = fake.go2rtcRequests.filter((x) => x.includes("frame.jpeg"));
+    if (mode === "ok") {
+      expect(frames).toEqual([]);
+      await page.waitForTimeout(2000); // still moving: no switch to single frames
+      expect(fake.go2rtcRequests.filter((x) => x.includes("frame.jpeg"))).toEqual([]);
+    } else {
+      expect(frames[0]).toBe("GET api/frame.jpeg?src=front_door&cache=10s");
+    }
+    const closed = page.waitForEvent("close");
+    await fake.request("hide");
+    await closed;
+  }
+  fake.mjpeg = "ok";
+});
+
 test("options page saves the player settings", async () => {
   const id = sw.url().split("/")[2];
   const page = await ctx.newPage();

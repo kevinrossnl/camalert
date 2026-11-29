@@ -69,3 +69,35 @@ test("talk-back (#98): microphone to go2rtc's talk stream over WebRTC, stops by 
   await assert.rejects(bad.start(), /403/);
   assert.equal(bad.on, false);
 });
+
+test("MJPEG parts (#138): only complete frames, with or without Content-Length, split anywhere", async () => {
+  const { MjpegParts, boundaryOf } = await import("../../core/ui.js");
+  assert.equal(boundaryOf("multipart/x-mixed-replace; boundary=frame"), "frame");
+  assert.equal(boundaryOf('multipart/x-mixed-replace;boundary="--myboundary"'), "myboundary");
+  assert.equal(boundaryOf(null), "frame");
+  const jpeg = (n) => new Uint8Array([0xff, 0xd8, n, 0x0d, 0x0a, n, 0xff, 0xd9]);
+  const te = new TextEncoder();
+  const part = (n, withLength = true) => {
+    const head = te.encode(`--frame\r\nContent-Type: image/jpeg\r\n${withLength ? "Content-Length: 8\r\n" : ""}\r\n`);
+    return new Uint8Array([...head, ...jpeg(n), 13, 10]);
+  };
+  const stream = new Uint8Array([...part(1), ...part(2), ...part(3)]);
+  for (const size of [1, 7, 64, stream.length]) { // every way the network may cut it
+    const p = new MjpegParts("frame");
+    const got = [];
+    for (let i = 0; i < stream.length; i += size) got.push(...p.push(stream.subarray(i, i + size)));
+    assert.deepEqual(got.map((f) => [...f]), [[...jpeg(1)], [...jpeg(2)], [...jpeg(3)]], `chunks of ${size}`);
+  }
+  // half a frame (a stalled stream): nothing to draw yet
+  const half = new MjpegParts("frame");
+  assert.deepEqual(half.push(part(1).subarray(0, 60)), []);
+  // no Content-Length: a frame ends at the next boundary (the last one waits for it)
+  const nolen = new MjpegParts("frame");
+  const got = nolen.push(new Uint8Array([...part(4, false), ...part(5, false)]));
+  assert.deepEqual(got.map((f) => [...f]), [[...jpeg(4)]]);
+  assert.deepEqual(nolen.push(te.encode("--frame\r\n")).map((f) => [...f]), [[...jpeg(5)]]);
+  // a part that never ends is not kept for ever
+  const big = new MjpegParts("frame", 100);
+  assert.throws(() => big.push(new Uint8Array([...te.encode("--frame\r\nContent-Length: 999\r\n\r\n"), ...new Uint8Array(200)])),
+                /too large/);
+});

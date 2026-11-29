@@ -70,7 +70,8 @@ motion or with its own Home Assistant integration). Smart-TV browsers without We
    extension access to that address when Chrome asks.
 4. Add the player in Home Assistant as above.
 
-An alert opens a small window in the corner of the screen (alarm: in front of everything). A mosaic fills the
+An alert opens a small window in the corner of the screen (doorbell and alarm: in front of the other windows; a
+normal alert flashes its taskbar button, #138). A mosaic fills the
 screen. The chime plays from the extension itself. The token stays in the browser's local extension storage; it is
 never synced and never logged.
 

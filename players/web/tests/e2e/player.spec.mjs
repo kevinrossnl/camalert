@@ -38,7 +38,9 @@ test("connects, shows a photo window, a live window, a mosaic and hides", async 
 
   r = await fake.request("show", { cam: "front_door", mode: "live" });
   await expect(win).toHaveAttribute("data-screen", "live");
-  await expect(win.locator("img")).toHaveAttribute("src", /stream\.mjpeg\?src=front_door.*authSig=fake/, { timeout: 15000 });
+  // MJPEG read with fetch and drawn frame by frame (#138): the HA token in the header, no signed path
+  await expect(win.locator("img")).toHaveAttribute("src", /^blob:/, { timeout: 15000 });
+  expect(fake.go2rtcRequests).toContain("GET api/stream.mjpeg?src=front_door");
 
   await fake.request("mosaic", {});
   const tiles = page.locator("camalert-layer .mosaic .tile");
@@ -75,7 +77,8 @@ test("warm feed, notification, settings and setup from Home Assistant", async ({
   await fake.connected();
 
   await fake.request("show", {});
-  await expect(page.locator("camalert-layer .win img")).toHaveAttribute("src", /stream\.mjpeg\?src=front_door_jpeg/);
+  await expect(page.locator("camalert-layer .win img")).toHaveAttribute("src", /^blob:/);
+  expect(fake.go2rtcRequests).toContain("GET api/stream.mjpeg?src=front_door_jpeg");
   r = await fake.request("settings", { position: "bottom_left", size: "small" });
   expect(r.body).toEqual({ result: true, position: "bottom_left", size: "small" });
   await fake.request("show", { cam: "garden", mode: "notify" });

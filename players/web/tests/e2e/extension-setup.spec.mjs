@@ -92,7 +92,7 @@ async function readable(page, text, hint) {
   expect(st).toMatchObject({ color: "rgb(255, 255, 255)", visible: "visible", opacity: "1", inside: true });
   expect(st.size).toBeGreaterThanOrEqual(14);
   // white text on black: some pixels of the tile must be light (a black window has none)
-  await expect.poll(() => bright(page, 600)).toBeGreaterThan(0.003);
+  await expect.poll(() => bright(page, 600)).toBeGreaterThan(0.001); // the tile fills the window (#139): a smaller share
 }
 
 test("a new player: readable 'not set' message, then the go2rtc address of Home Assistant's setup step persists and shows the picture", async () => {

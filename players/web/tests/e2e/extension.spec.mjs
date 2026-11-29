@@ -120,7 +120,7 @@ test("alert window paints the MJPEG picture of a ready camera, and single frames
     const popup = ctx.waitForEvent("page");
     await fake.request("show", { cam: "front_door", priority: "high" });
     const page = await popup;
-    const img = page.locator("camalert-layer .win .tile img");
+    const img = page.locator("camalert-layer .win .tile img[src^=\"blob:\"]").first(); // a single frame may stand in until the feed's first frame (#139)
     await expect(img).toHaveAttribute("src", /^blob:/, { timeout: 20000 });
     await expect.poll(() => painted(page), { timeout: 20000 }).toBeGreaterThan(0.9);
     expect(fake.go2rtcRequests[0]).toBe("GET api/stream.mjpeg?src=front_door_jpeg");

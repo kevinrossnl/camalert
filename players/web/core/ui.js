@@ -12,6 +12,7 @@ const FRAME_EVERY_MS = 1000; // a new frame.jpeg while no warm feed exists
 const LIVE_TIMEOUT_MS = 6000; // WebRTC must show video by then, else MJPEG
 const STREAM_TIMEOUT_MS = 8000; // #138: an MJPEG stream must bring a complete frame every so often
 const FIRST_FRAME_MS = 8000; // a warm feed (<camera>_jpeg: ffmpeg waits for a keyframe) brings its first frame within a few s
+const PLACEHOLDER_MS = 1000; // no frame of the warm feed by then: one single frame until it comes
 const PROBE_MS = 1500; // the camera's own stream.mjpeg (no warm feed): an H264 camera brings none, so short
 const DIAG_MS = 500; // the diagnostics overlay is drawn again this often
 const NOTICE_MS = 4000;
@@ -282,7 +283,9 @@ class Tile {
     if (this.view.streamless.has(this.cam)) return this._frames(u.cached, u.frame);
     const ready = parseReady(p.readyText ? p.readyText() : p.settings().ready_cameras)[this.cam];
     this.d.method = ready && ready !== this.cam ? `helper:${ready}` : "mjpeg";
-    if (ready) this._placeholder(u.frame); // a warm feed may need a few s (ffmpeg waits for a keyframe)
+    // a warm feed may need a few s (ffmpeg waits for a keyframe): one single frame meanwhile, only when its
+    // first frame is late (a single frame of an H264 camera costs go2rtc an ffmpeg run too)
+    if (ready) setTimeout(() => this._placeholder(u.cached), PLACEHOLDER_MS);
     await this._stream(ready ? u.warm : u.mjpeg, ready ? FIRST_FRAME_MS : PROBE_MS);
   }
 
@@ -311,6 +314,7 @@ class Tile {
 
   /** One single frame on screen while a warm feed starts; the first frame of the stream replaces it. */
   async _placeholder(url) {
+    if (this.stopped || this.refused || this.fellBack || this.d.frames > 0) return;
     try {
       const r = await this.view.player.authFetch(url);
       if (!r.ok) return;

@@ -275,6 +275,8 @@ class Tile {
     }
     // the order of the photo window: the warm feed (Keep cameras ready, or the <camera>_jpeg helper), else the
     // camera's own MJPEG, else single frames; a camera whose stream brought nothing goes to single frames at once
+    if (p.ensureStreamInfo) await p.ensureStreamInfo();
+    if (this.stopped) return;
     const at = source(p, this.cam);
     const u = urls(at.base, this.cam, p.readyText ? p.readyText() : p.settings().ready_cameras, at.stream);
     if (this.view.streamless.has(this.cam)) return this._frames(u.cached, u.frame);

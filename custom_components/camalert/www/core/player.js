@@ -174,6 +174,15 @@ export class Player {
     return info;
   }
 
+  /** The stream list once per session before the first picture (#139): without it readyText() knows no
+   *  <camera>_jpeg helper (a fresh alert window) and an H264 camera falls to single frames. Waits at most ms. */
+  async ensureStreamInfo(ms = 2000) {
+    if (this._info || !this.configured()) return;
+    let timer;
+    await Promise.race([this.streamInfo().catch(() => {}), new Promise((r) => { timer = setTimeout(r, ms); })]);
+    clearTimeout(timer);
+  }
+
   /** Keep cameras ready plus the <camera>_jpeg helpers of the last stream list: which camera has a moving
    *  picture (MJPEG) to show first. The stream list is kept for the session (refreshed with every camera list). */
   readyText() {
@@ -210,7 +219,8 @@ export class Player {
 
   /**
    * Checks go2rtc for the options page: {state, cameras, camera, found, method}. state: "ok", "not_set",
-   * "refused" (Home Assistant refused the token), "forbidden" (Home Assistant does not pass this go2rtc on: not set
+   * "refused" (Home Assistant refused the token), "not_added" (Home Assistant does not know this
+   * browser player yet: add it under Settings › Devices & services), "forbidden" (Home Assistant does not pass this go2rtc on: not set
    * or not in the local network), "unreachable". method of the default camera: "mjpeg" (moving picture),
    * "frames" (single frames only, e.g. an H264 stream without MJPEG) or "none".
    */
@@ -220,7 +230,8 @@ export class Player {
     try {
       info = await this.streamInfo();
     } catch (e) {
-      const state = e.status === 401 ? "refused" : e.status === 403 ? "forbidden" : "unreachable";
+      const state = e.status === 401 ? "refused" : e.status === 403 ? "forbidden"
+        : e.status === 404 && !this.o.direct ? "not_added" : "unreachable";
       return { state, cameras: [] };
     }
     const s = this.store.settings();

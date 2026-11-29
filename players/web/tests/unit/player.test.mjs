@@ -65,7 +65,7 @@ test("checkGo2rtc: reachable with the cameras, missing camera, MJPEG or single f
   const part = new Uint8Array([...new TextEncoder().encode(`--frame\r\nContent-Length: ${jpeg.length}\r\n\r\n`), ...jpeg, 13, 10]);
   let mode = "ok";
   const fetch = async (url) => {
-    if (mode === "401" || mode === "403" || mode === "502") return new Response("", { status: Number(mode) });
+    if (mode === "401" || mode === "403" || mode === "404" || mode === "502") return new Response("", { status: Number(mode) });
     if (mode === "down") throw new TypeError("Failed to fetch");
     if (url.includes("/api/streams")) return Response.json({ front_door: { producers: [] }, garden: { producers: [] } });
     if (url.includes("stream.mjpeg")) {
@@ -87,7 +87,7 @@ test("checkGo2rtc: reachable with the cameras, missing camera, MJPEG or single f
   store.set({ camera: "back_yard" });
   assert.deepEqual(await p.checkGo2rtc(), { state: "ok", cameras: ["front_door", "garden"], camera: "back_yard",
                                             found: false, method: null });
-  for (const [m, state] of [["401", "refused"], ["403", "forbidden"], ["502", "unreachable"], ["down", "unreachable"]]) {
+  for (const [m, state] of [["401", "refused"], ["403", "forbidden"], ["404", "not_added"], ["502", "unreachable"], ["down", "unreachable"]]) {
     mode = m;
     assert.equal((await p.checkGo2rtc()).state, state, m);
   }
@@ -108,6 +108,25 @@ test("<camera>_jpeg helpers: found, hidden from the camera list, used first; Kee
                          token: async () => "t", fetch });
   assert.deepEqual((await p.cameras()).map((c) => c.name), ["front_door", "garden"]);
   assert.equal(p.readyText(), "front_door=front_door_jpeg");
+});
+
+test("a fresh alert window loads the stream list before the first picture, so the <camera>_jpeg helper is used", async () => {
+  let calls = 0;
+  const fetch = async () => { calls += 1; return Response.json({ front_door: {}, front_door_jpeg: {} }); };
+  const store = new Store(backend());
+  store.set({ server: "http://192.168.1.10:1984" });
+  const p = new Player({ store, link: { start() {}, stop() {}, restart() {} }, haUrl: "http://192.168.1.20:8123",
+                         token: async () => "t", fetch });
+  assert.equal(p.readyText(), "");
+  await p.ensureStreamInfo();
+  assert.equal(p.readyText(), "front_door=front_door_jpeg");
+  await p.ensureStreamInfo();
+  assert.equal(calls, 1, "once per session");
+  const slow = new Player({ store, link: { start() {}, stop() {}, restart() {} }, haUrl: "http://192.168.1.20:8123",
+                            token: async () => "t", fetch: () => new Promise(() => {}) });
+  const t0 = Date.now();
+  await slow.ensureStreamInfo(50);
+  assert.ok(Date.now() - t0 < 1000, "never waits long for a hanging go2rtc");
 });
 
 test("diagnostics text and picture sources never carry the token, a password or a host", async () => {

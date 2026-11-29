@@ -175,6 +175,7 @@ const GO2RTC = {
   not_set: ["bad", "go2rtc address not set"],
   refused: ["bad", "Home Assistant refused the access token"],
   forbidden: ["bad", "Home Assistant does not pass this go2rtc on: the address is not in the local network"],
+  not_added: ["warn", "Add this player in Home Assistant first (Settings › Devices & services), then test again"],
   unreachable: ["bad", "go2rtc not reachable"],
 };
 const METHODS = {

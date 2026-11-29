@@ -2697,6 +2697,10 @@ msgid "go2rtc not reachable"
 msgstr "go2rtc niet bereikbaar"
 
 #: web
+msgid "Add this player in Home Assistant first (Settings › Devices & services), then test again"
+msgstr "Voeg deze speler eerst toe in Home Assistant (Instellingen › Apparaten & diensten) en test daarna opnieuw"
+
+#: web
 msgid "Home Assistant does not pass this go2rtc on: the address is not in the local network"
 msgstr "Home Assistant geeft deze go2rtc niet door: het adres ligt niet in het lokale netwerk"
 

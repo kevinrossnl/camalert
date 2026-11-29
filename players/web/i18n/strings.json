@@ -69,6 +69,7 @@
   "Checking go2rtc...",
   "go2rtc reachable: {count} cameras",
   "go2rtc not reachable",
+  "Add this player in Home Assistant first (Settings › Devices & services), then test again",
   "Home Assistant does not pass this go2rtc on: the address is not in the local network",
   "Camera {name} not found",
   "Pictures: moving (MJPEG)",

@@ -101,3 +101,40 @@ test("MJPEG parts (#138): only complete frames, with or without Content-Length, 
   assert.throws(() => big.push(new Uint8Array([...te.encode("--frame\r\nContent-Length: 999\r\n\r\n"), ...new Uint8Array(200)])),
                 /too large/);
 });
+
+test("MJPEG parts: every frame byte for byte, at random chunk boundaries; only whole JPEGs count", async () => {
+  const { MjpegParts, completeJpeg } = await import("../../core/ui.js");
+  const te = new TextEncoder();
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const frames = [];
+  for (let n = 0; n < 12; n++) { // real sizes: 20-120 kB, bytes like CR LF and "--" inside the picture data
+    const body = new Uint8Array(20000 + Math.floor(rnd() * 100000));
+    for (let i = 0; i < body.length; i++) body[i] = Math.floor(rnd() * 256);
+    body.set([0x0d, 0x0a, 0x2d, 0x2d], 100);
+    body.set([0xff, 0xd8], 0);
+    body.set([0xff, 0xd9], body.length - 2);
+    frames.push(body);
+  }
+  const chunks = [];
+  for (const f of frames) {
+    chunks.push(te.encode(`--frame\r\nContent-Type: image/jpeg\r\nContent-Length: ${f.length}\r\n\r\n`), f, te.encode("\r\n"));
+  }
+  const stream = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  let at = 0;
+  for (const c of chunks) { stream.set(c, at); at += c.length; }
+  for (let round = 0; round < 5; round++) {
+    const p = new MjpegParts("frame");
+    const got = [];
+    for (let i = 0; i < stream.length;) {
+      const size = 1 + Math.floor(rnd() * (round === 0 ? 50 : 70000));
+      got.push(...p.push(stream.subarray(i, i + size)));
+      i += size;
+    }
+    assert.equal(got.length, frames.length);
+    got.forEach((g, i) => assert.ok(Buffer.from(g).equals(Buffer.from(frames[i])), `frame ${i}, round ${round}`));
+    assert.ok(got.every(completeJpeg));
+  }
+  assert.equal(completeJpeg(frames[0].subarray(0, 5000)), false); // cut off: never drawn
+  assert.equal(completeJpeg(new Uint8Array([0xff, 0xd9])), false);
+});

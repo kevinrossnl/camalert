@@ -86,8 +86,10 @@ export class FakeHA {
     this.hellos = [];
     this.go2rtcRequests = [];
     this.webrtc = 500;
-    this.mjpeg = "ok"; // "stall": the MJPEG stream stops in the middle of its first frame (#138)
+    this.mjpeg = "ok"; // "stall": stops in the middle of its first frame (#138); "empty": 200 and nothing
     this.acceptToken = TOKEN;
+    this.authAttempts = 0; // logins over the WebSocket (with ip_ban_enabled each refused one counts)
+    this.go2rtcStatus = null; // e.g. 401: every go2rtc request through the view is refused with it
     this.mqtt = { socks: new Set(), published: [], connects: [] };
   }
 
@@ -172,8 +174,10 @@ export class FakeHA {
       for (const t of texts) {
         const msg = JSON.parse(t);
         if (msg.type === "auth") {
+          this.authAttempts += 1;
           authed = msg.access_token === this.acceptToken;
           this._send(sock, { type: authed ? "auth_ok" : "auth_invalid" });
+          if (!authed) sock.end(); // Home Assistant closes the connection after auth_invalid
           continue;
         }
         if (!authed) continue;
@@ -263,6 +267,18 @@ export class FakeHA {
         res.writeHead(400).end();
         return;
       }
+      if (!direct && this.go2rtcStatus) {
+        this.go2rtcRequests.push(`${req.method} refused ${m[2]}`);
+        res.writeHead(this.go2rtcStatus).end();
+        return;
+      }
+      // like Home Assistant's view: the go2rtc address comes from the player's hello, none = 403
+      const sub = !direct && this.subs.get(m[1]);
+      if (!direct && !(sub && sub.hello.server)) {
+        this.go2rtcRequests.push(`${req.method} no server ${m[2]}`);
+        res.writeHead(403).end("go2rtc address not set or not in the local network");
+        return;
+      }
       this.go2rtcRequests.push(`${req.method} ${direct ? "direct " : ""}${m[2]}?${u.searchParams.toString()}`);
       const second = /^s2\//.test(m[2]);
       if (second) m[2] = m[2].slice(3);
@@ -272,6 +288,10 @@ export class FakeHA {
         res.writeHead(200, { "Content-Type": "image/jpeg" }).end(JPEG);
       } else if (m[2] === "api/stream.mjpeg") {
         res.writeHead(200, { "Content-Type": "multipart/x-mixed-replace; boundary=frame" });
+        if (this.mjpeg === "empty") { // go2rtc for an H264 stream without MJPEG: 200, no bytes, the end
+          res.end();
+          return;
+        }
         if (this.mjpeg === "stall") { // #138: the first part of a frame, then nothing (the connection stays open)
           res.write(Buffer.concat([Buffer.from(`--frame\r\nContent-Type: image/jpeg\r\nContent-Length: ${JPEG.length}\r\n\r\n`),
                                    JPEG.subarray(0, 200)]));

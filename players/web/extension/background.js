@@ -9,7 +9,7 @@
 import { DATA } from "./core/generated.js";
 import { ext } from "./ext.js";
 import { Player } from "./core/player.js";
-import { Store } from "./core/store.js";
+import { Store, clean, defaults } from "./core/store.js";
 import { MqttLink } from "./core/mqtt.js";
 import { HaSocket } from "./core/transport.js";
 import { windowGeometry } from "./core/ui.js";
@@ -23,6 +23,9 @@ let player = null;
 let link = null;
 let popup = null; // {id, spec}
 let state = "closed";
+let startedAt = 0;
+const streamless = new Set(); // cameras whose MJPEG stream brought nothing: single frames (while the worker runs)
+let ready = null; // start() running: messages wait for it (a woken service worker gets the message first)
 
 async function ensureOffscreen() {
   if (await ext.offscreen.hasDocument()) return;
@@ -119,11 +122,26 @@ function mode() {
   return ha.mode === "mqtt" ? "mqtt" : "ha";
 }
 
-async function start() {
+/** (Re)connects with the stored connection. Runs one at a time (wake-up, storage change, alarm and the options
+ *  page may ask at once). An unchanged connection that works is left alone; the options page forces a new attempt
+ *  when it is not connected, so saving the same token again also retries after Home Assistant refused it. */
+function start(force = false) {
+  ready = Promise.resolve(ready).catch(() => {}).then(() => begin(force));
+  return ready;
+}
+
+async function begin(force) {
   const got = await ext.storage.local.get([KEY, HA_KEY]);
+  const next = got[HA_KEY] || {};
+  const same = JSON.stringify(next) === JSON.stringify(ha);
+  const fresh = Date.now() - startedAt < 3000; // just (re)connected for the same change (storage event)
+  // forced (options page saved): only when it is not connected; a working connection with the same values stays
+  if (same && link && !link.stopped && !link.refused && (!force || fresh || state === "connected")) return;
+  startedAt = Date.now();
   cache = got[KEY] || null;
-  ha = got[HA_KEY] || {};
+  ha = next;
   if (link) link.stop();
+  link = null;
   const mq = ha.mqtt || {};
   if (mode() === "mqtt" ? !mq.url : !ha.url || !ha.token) {
     state = "not_set";
@@ -132,20 +150,24 @@ async function start() {
   const store = new Store({ load: () => cache, save: (obj) => { cache = obj; ext.storage.local.set({ [KEY]: obj }); } });
   const haUrl = (ha.url || "").replace(/\/$/, "");
   const log = (m, l) => player && player.log(m, l);
-  const onState = (s) => { state = s; };
+  let mine = null;
+  const onState = (s) => { if (link === mine) state = s; }; // a stopped old link does not change the state
   if (mode() === "mqtt") {
-    link = new MqttLink({
+    link = mine = new MqttLink({
       url: mq.url, user: mq.user || "", password: async () => mq.password || "", WebSocket, log, onState,
       cameras: async () => (await player.cameras()).map((c) => [c.name, c.title]),
       screen: () => { const st = player.controller.status(); return st.window || st.live || "none"; },
       dnd: () => !!player.settings().dnd,
     });
   } else {
-    link = new HaSocket({ url: haUrl.replace(/^http/, "ws") + "/api/websocket", token: async () => ha.token, WebSocket,
+    link = mine = new HaSocket({ url: haUrl.replace(/^http/, "ws") + "/api/websocket", token: async () => ha.token, WebSocket,
                           log, onState });
   }
   player = new Player({ store, link, haUrl, token: async () => ha.token, direct: mode() === "mqtt" });
   player.setView(view);
+  player.store.onChange((keys) => { // another go2rtc or other warm feeds: try their streams again
+    if (["server", "more_servers", "ready_cameras"].some((k) => keys.includes(k))) streamless.clear();
+  });
   player.start();
 }
 
@@ -172,41 +194,76 @@ function sources(names) {
 
 ext.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.target !== "background") return false;
+  // the options page or the popup may wake the service worker: answer only with the stored settings loaded,
+  // or the options page shows (and saves) the defaults over them
+  Promise.resolve(ready).catch(() => {}).then(() => answer(msg, sender, reply));
+  return true;
+});
+
+/** Merges settings from the options page into the stored ones (also without a running player). */
+function saveSettings(name, settings) {
+  if (player) {
+    if (typeof name === "string" && name !== player.store.name) player.store.setName(name);
+    player.set(settings || {});
+    if (link && link.announce) setTimeout(() => link.announce(), 1000); // MQTT discovery of the cameras (#131)
+    return;
+  }
+  const old = cache || {};
+  cache = Object.assign({}, old, { settings: Object.assign({}, old.settings || {}, settings || {}) });
+  if (typeof name === "string") cache.name = name;
+  ext.storage.local.set({ [KEY]: cache });
+}
+
+function answer(msg, sender, reply) {
   if (msg.type === "screen") {
     reply(popup && sender.tab && sender.tab.windowId === popup.id ? {
       spec: popup.spec, settings: player.settings(), titles: Object.fromEntries(cams(popup.spec).map((c) => [c, player.title(c)])),
       sources: sources(cams(popup.spec)), base: player.base(), haUrl: ha.url, token: mode() === "mqtt" ? "" : ha.token,
-      direct: mode() === "mqtt",
+      direct: mode() === "mqtt", streamless: [...streamless],
     } : null);
-    return false;
+    return;
   }
   if (msg.type === "hide") {
-    player.controller.hide();
-    return false;
+    if (player) player.controller.hide();
+    reply(null);
+    return;
   }
   if (msg.type === "get_settings") {
     const conn = { mode: mode(), url: ha.url || "", mqtt: { url: (ha.mqtt || {}).url || "", user: (ha.mqtt || {}).user || "" } };
-    reply(player ? { settings: player.settings(), name: player.store.name, ha: conn } : { settings: null, name: "", ha: conn });
-    return false;
+    const stored = Object.assign(defaults(), clean((cache || {}).settings));
+    reply(player ? { settings: player.settings(), name: player.store.name, ha: conn }
+      : { settings: stored, name: (cache || {}).name || "", ha: conn });
+    return;
   }
   if (msg.type === "set_settings") {
-    if (player) {
-      if (typeof msg.name === "string" && msg.name !== player.store.name) player.store.setName(msg.name);
-      player.set(msg.settings || {});
-      if (link && link.announce) setTimeout(() => link.announce(), 1000); // MQTT discovery of the cameras (#131)
-    } else {
-      cache = Object.assign({}, cache || {}, { name: msg.name || "", settings: msg.settings || {} });
-      ext.storage.local.set({ [KEY]: cache });
-    }
+    saveSettings(msg.name, msg.settings);
     reply({ ok: true });
-    return false;
+    return;
+  }
+  if (msg.type === "check_go2rtc") { // the options page: go2rtc, the default camera and its picture
+    if (!player) {
+      reply({ state: "not_set", cameras: [] });
+      return;
+    }
+    player.checkGo2rtc().then(reply, () => reply({ state: "unreachable", cameras: [] }));
+    return;
+  }
+  if (msg.type === "no_stream") {
+    if (typeof msg.cam === "string" && msg.cam.length <= 64) streamless.add(msg.cam);
+    reply(null);
+    return;
+  }
+  if (msg.type === "connect") { // the options page saved the connection
+    start(true).then(() => reply({ ok: true }), () => reply({ ok: false }));
+    return;
   }
   if (msg.type === "state") {
-    reply({ state, name: player ? player.node()[1] : "", version: DATA.version });
-    return false;
+    // "refused": Home Assistant refused the token; the link waits for a new one (no retry loop, ip_ban_enabled)
+    reply({ state: link && link.refused ? "refused" : state, name: player ? player.node()[1] : "", version: DATA.version });
+    return;
   }
-  return false;
-});
+  reply(null);
+}
 
 ext.windows.onRemoved.addListener((id) => {
   if (popup && popup.id === id) {

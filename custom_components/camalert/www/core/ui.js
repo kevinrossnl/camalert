@@ -10,7 +10,8 @@ import { pictureSources, urls } from "./pictures.js";
 
 const FRAME_EVERY_MS = 1000; // a new frame.jpeg while no warm feed exists
 const LIVE_TIMEOUT_MS = 6000; // WebRTC must show video by then, else MJPEG
-const STREAM_TIMEOUT_MS = 8000; // #138: an MJPEG stream must bring a complete frame by then, and then every so often
+const STREAM_TIMEOUT_MS = 8000; // #138: an MJPEG stream must bring a complete frame every so often
+const FIRST_FRAME_MS = 3000; // a warm feed brings its first frame quickly; none by then: single frames at once
 const NOTICE_MS = 4000;
 
 /** The language of the player's texts: the setting, else the browser's, else English. */
@@ -82,8 +83,11 @@ const CSS = `
 .body { position: relative; display: grid; gap: 2px; background: #000; }
 .tile { position: relative; background: #000; overflow: hidden; }
 .tile img, .tile video { width: 100%; height: 100%; object-fit: contain; display: block; }
-.tile .msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  color: #ccc; font-size: 1.1em; text-align: center; padding: .5em; }
+.tile .msg { position: absolute; inset: 0; z-index: 2; box-sizing: border-box; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: .4em; padding: .5em; text-align: center; line-height: 1.3;
+  color: ${DATA.textColour}; font-size: clamp(14px, 5vmin, 28px); background: rgba(0,0,0,.55);
+  text-shadow: 0 1px 2px #000; }
+.tile .msg .hint { font-size: .7em; color: #ddd; }
 .tile .name { position: absolute; left: 0; right: 0; bottom: 0; padding: .2em .5em; background: rgba(0,0,0,.55); }
 .mosaic { inset: 0; background: #000; }
 .note { right: 2vw; bottom: 3vh; width: 28vw; min-width: 260px; border-radius: 6px; padding: .5em;
@@ -153,6 +157,22 @@ export class MjpegParts {
   }
 }
 
+/** A whole JPEG: starts with SOI (FF D8) and ends with EOI (FF D9). A cut-off picture still has its full size in the
+ *  header, and a browser draws the missing part black: such a frame is never shown (#138 follow-up). */
+export function completeJpeg(bytes) {
+  const n = bytes.length;
+  return n >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[n - 2] === 0xff && bytes[n - 1] === 0xd9;
+}
+
+/** Decodes a picture off screen first, so the visible one is only swapped for a picture that is ready (the old
+ *  frame stays on screen meanwhile, never an empty or half-decoded image). */
+async function decoded(url) {
+  if (typeof Image !== "function") return;
+  const im = new Image();
+  im.src = url;
+  if (im.decode) await im.decode();
+}
+
 class Tile {
   constructor(view, cam, el, live) {
     this.view = view;
@@ -168,16 +188,53 @@ class Tile {
     this.watch = null;
     this.streamImg = null;
     this.fellBack = false;
+    this.refused = false;
     this.msg = document.createElement("div");
     this.msg.className = "msg";
-    this.msg.textContent = view.tr("Loading picture...");
-    el.appendChild(this.msg);
+    this._say("Loading picture...");
+  }
+
+  /** A message over the tile, readable on any picture; shown again when a picture was there before. */
+  _say(msgid, hint = null) {
+    const tr = this.view.tr;
+    this.msg.textContent = "";
+    const text = document.createElement("div");
+    text.className = "text";
+    text.textContent = tr(msgid);
+    this.msg.appendChild(text);
+    if (hint) {
+      const h = document.createElement("div");
+      h.className = "hint";
+      h.textContent = tr(hint);
+      this.msg.appendChild(h);
+    }
+    if (this.msg.parentNode !== this.el) this.el.appendChild(this.msg);
+  }
+
+  /** Adds a picture element under the message (the message may already be gone). */
+  _add(node) {
+    if (this.msg.parentNode === this.el) this.el.insertBefore(node, this.msg);
+    else this.el.appendChild(node);
+  }
+
+  /** Home Assistant refused the token (401/403): no more requests from this window. With ip_ban_enabled every
+   *  refused request counts as a failed login, so polling on would get the computer banned. */
+  _refuse(status) {
+    if (this.refused) return;
+    this.refused = true;
+    this._stopStream();
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    if (this.pc) this.pc.close();
+    this.pc = null;
+    this.view.player.log(`picture ${this.cam}: Home Assistant refused the access token (HTTP ${status})`, "error");
+    this._say("Home Assistant refused the access token", (this.view.deps.hints || {}).refused);
   }
 
   async start() {
     const p = this.view.player;
     if (!p.configured()) {
-      this.msg.textContent = this.view.tr("go2rtc address not set");
+      this._say("go2rtc address not set", (this.view.deps.hints || {}).not_set);
       return;
     }
     if (this.live) {
@@ -185,6 +242,7 @@ class Tile {
         await this._webrtc();
         return;
       } catch (e) {
+        if (e.status === 401 || e.status === 403) return this._refuse(e.status);
         p.log(`live ${this.cam}: WebRTC failed (${e.message}), MJPEG instead`);
       }
       const at = source(p, this.cam);
@@ -193,14 +251,16 @@ class Tile {
     }
     const at = source(p, this.cam);
     const src = pictureSources(at.base, this.cam, p.settings().ready_cameras, at.stream);
-    if (src.stream) await this._stream(src.stream);
+    if (src.stream && !this.view.streamless.has(this.cam)) await this._stream(src.stream);
+    else if (src.stream) this._frames(urls(at.base, this.cam, "", at.stream).cached, urls(at.base, this.cam, "", at.stream).frame);
     else this._frames(src.first, src.next);
   }
 
   /** #138: single frames when a stream brings no (more) complete frames, as the other players do. */
   _fallback(why) {
-    if (this.stopped || this.fellBack) return;
+    if (this.stopped || this.fellBack || this.refused) return;
     this.fellBack = true;
+    if (!this.live) this.view.noStream(this.cam); // its warm feed did not work: single frames from now on
     this._stopStream();
     this.view.player.log(`picture ${this.cam}: MJPEG ${why}, single frames instead`);
     const at = source(this.view.player, this.cam);
@@ -229,33 +289,39 @@ class Tile {
     const img = document.createElement("img");
     img.alt = "";
     this.streamImg = img;
-    this.el.insertBefore(img, this.msg);
+    this._add(img);
     const ctrl = new AbortController();
     this.abort = ctrl;
-    const watchdog = (why) => {
+    const watchdog = (why, ms = STREAM_TIMEOUT_MS) => {
       if (this.watch) clearTimeout(this.watch);
-      this.watch = setTimeout(() => this._fallback(why), STREAM_TIMEOUT_MS);
+      this.watch = setTimeout(() => this._fallback(why), ms);
     };
-    watchdog("brought no frame");
+    watchdog("brought no frame", FIRST_FRAME_MS);
     let shown = null;
+    let drawing = false;
     img.onload = () => {
       this.msg.remove();
       watchdog("stalled");
     };
     try {
       const r = await this.view.player.authFetch(url, { signal: ctrl.signal, cache: "no-store" });
+      if (r.status === 401 || r.status === 403) return this._refuse(r.status);
       if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
       const parts = new MjpegParts(boundaryOf(r.headers.get("Content-Type")));
       const reader = r.body.getReader();
       for (;;) {
         const { done, value } = await reader.read();
         if (done || this.stopped || this.abort !== ctrl) break;
-        const frames = parts.push(value);
-        if (!frames.length) continue;
+        const frames = parts.push(value).filter(completeJpeg);
+        if (!frames.length || drawing) continue; // still decoding the last one: skip to the newest next time
         const obj = URL.createObjectURL(new Blob([frames[frames.length - 1]], { type: "image/jpeg" }));
-        img.src = obj; // the old frame stays on screen until this one is decoded
-        if (shown) URL.revokeObjectURL(shown);
-        shown = obj;
+        drawing = true;
+        decoded(obj).then(() => {
+          if (this.stopped || this.abort !== ctrl) return URL.revokeObjectURL(obj);
+          img.src = obj; // decoded already: the old frame is replaced at once
+          if (shown) URL.revokeObjectURL(shown);
+          shown = obj;
+        }, () => URL.revokeObjectURL(obj)).finally(() => { drawing = false; });
       }
       if (!this.stopped && this.abort === ctrl) this._fallback("ended");
     } catch (e) {
@@ -268,16 +334,25 @@ class Tile {
   _frames(first, next) {
     const img = document.createElement("img");
     img.alt = "";
-    this.el.insertBefore(img, this.msg);
+    this._add(img);
     const load = async (url) => {
-      if (this.stopped) return;
+      if (this.stopped || this.refused) return;
       const t0 = Date.now();
       try {
         const r = await this.view.player.authFetch(url);
+        if (r.status === 401 || r.status === 403) return this._refuse(r.status);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const blob = await r.blob();
+        const bytes = new Uint8Array(await r.arrayBuffer());
         if (this.stopped) return;
-        const obj = URL.createObjectURL(blob);
+        if (!completeJpeg(bytes)) throw new Error(`incomplete picture (${bytes.length} bytes)`);
+        const obj = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
+        try {
+          await decoded(obj); // a broken picture counts as a failure, not as shown
+        } catch (err) {
+          URL.revokeObjectURL(obj);
+          throw err;
+        }
+        if (this.stopped) return URL.revokeObjectURL(obj);
         img.src = obj;
         if (this.urlObj) URL.revokeObjectURL(this.urlObj);
         this.urlObj = obj;
@@ -285,9 +360,10 @@ class Tile {
         this.msg.remove();
       } catch (e) {
         this.fails += 1;
-        if (this.fails === 2) this.msg.textContent = this.view.tr("Camera not reachable");
+        if (this.fails === 1) this.view.player.log(`picture ${this.cam}: ${e.message}`, "error");
+        if (this.fails >= 2) this._say("Camera not reachable");
       }
-      if (!this.stopped) this.timer = setTimeout(() => load(next), Math.max(50, FRAME_EVERY_MS - (Date.now() - t0)));
+      if (!this.stopped && !this.refused) this.timer = setTimeout(() => load(next), Math.max(50, FRAME_EVERY_MS - (Date.now() - t0)));
     };
     load(first);
   }
@@ -318,9 +394,9 @@ class Tile {
     const r = await this.view.player.authFetch(urls(at.base, this.cam, "", at.stream).webrtc, {
       method: "POST", headers: { "Content-Type": "application/sdp" }, body: pc.localDescription.sdp,
     });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
     await pc.setRemoteDescription({ type: "answer", sdp: await r.text() });
-    this.el.insertBefore(video, this.msg);
+    this._add(video);
     try {
       await shown;
       this.msg.remove();
@@ -411,7 +487,8 @@ export class DomView {
   /**
    * @param {HTMLElement} host   element that gets the shadow root (appended to document.body when not attached)
    * @param {Player} player
-   * @param {object} deps        link ({direct}), chimeUrl, soundAllowed(), haUrl
+   * @param {object} deps        link ({direct}), chimeUrl, soundAllowed(), haUrl, hints ({not_set, refused}: an
+   *                             extra line under those messages that says where to fix it)
    */
   constructor(host, player, deps) {
     this.player = player;
@@ -426,6 +503,13 @@ export class DomView {
     this.tiles = [];
     this.current = null;
     this.noteTimer = null;
+    this.streamless = new Set(deps.streamless || []); // cameras whose MJPEG stream failed in this session
+  }
+
+  /** A camera's MJPEG stream brought nothing: remember it (the extension keeps it for every alert window). */
+  noStream(cam) {
+    this.streamless.add(cam);
+    if (this.deps.onNoStream) this.deps.onNoStream(cam);
   }
 
   get tr() {

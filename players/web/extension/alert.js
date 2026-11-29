@@ -30,6 +30,9 @@ async function main() {
   const link = { direct: !!r.direct }; // pictures come with authFetch (Bearer token), nothing to sign (#138)
   const view = new DomView(document.body.appendChild(document.createElement("camalert-layer")), shim, {
     link, haUrl: r.haUrl, fill: true, soundAllowed: () => true,
+    streamless: r.streamless || [], onNoStream: (cam) => ask({ type: "no_stream", cam }),
+    hints: { not_set: "Set the go2rtc address in the extension options.",
+             refused: "Check the access token in the extension options." },
   });
   const spec = r.spec;
   if (spec.kind === "mosaic") view.mosaic(spec.cams, spec.seconds);

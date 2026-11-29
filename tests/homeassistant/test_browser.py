@@ -111,6 +111,82 @@ async def test_a_new_browser_is_discovered_and_added(hass, hass_ws_client):
     await b2.close()
 
 
+async def test_setup_step_and_options_send_the_go2rtc_address_to_a_browser(hass, hass_ws_client):
+    """#122 for a browser player: the setup step after the discovery flow sends the go2rtc address and the default
+    camera to the browser (request "setup"), and so do the options later (a local address)."""
+    await _ha(hass)
+    b = FakeBrowser(await hass_ws_client(hass), server="")
+    settings = {}
+
+    def answer(action, params):
+        if action == "status":
+            code, body = b._default(action, params)
+            return code, dict(body, configured=bool(settings.get("server")))
+        if action == "setup":
+            settings.update(server=params["server"], camera=params.get("camera", ""))
+            return 200, {"result": True}
+        return None
+    b.answer = answer
+    await b.connect()
+    await hass.async_block_till_done()
+    flow = [f for f in hass.config_entries.flow.async_progress() if f["handler"] == DOMAIN][0]
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "setup"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"go2rtc_server": "http://192.168.1.10:1984", "camera": "front_door"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert ("setup", {"server": "http://192.168.1.10:1984", "camera": "front_door"}) in b.requests
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    assert {"go2rtc_server", "camera"} <= {str(k) for k in flow["data_schema"].schema}
+    result = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"parent_device": "auto", "go2rtc_server": "http://192.168.1.20:1984", "camera": "garden"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert settings == {"server": "http://192.168.1.20:1984", "camera": "garden"}
+    await hass.async_block_till_done()
+    await b.close()
+
+
+async def test_a_deleted_browser_player_is_offered_again(hass, hass_ws_client):
+    """After the player was deleted in Home Assistant the browser is offered again: at once while it is connected,
+    and on its next connect (not only once per Home Assistant run). An ignored one is not offered."""
+    await _ha(hass)
+    b = await FakeBrowser(await hass_ws_client(hass)).connect()
+    await hass.async_block_till_done()
+
+    def offers():
+        return [f for f in hass.config_entries.flow.async_progress() if f["handler"] == DOMAIN]
+    assert len(offers()) == 1
+    await hass.config_entries.flow.async_configure(offers()[0]["flow_id"], {})
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    assert not offers()
+    assert (await hass.config_entries.async_remove(entry.entry_id))["require_restart"] is False
+    await hass.async_block_till_done()
+    assert len(offers()) == 1  # still connected: offered again at once
+    # a reconnect while the offer is open: no second one
+    await b.close()
+    b = await FakeBrowser(await hass_ws_client(hass)).connect()
+    await hass.async_block_till_done()
+    assert len(offers()) == 1
+    # the offer dismissed (flow aborted), then the next connect offers it again
+    hass.config_entries.flow.async_abort(offers()[0]["flow_id"])
+    await b.close()
+    b = await FakeBrowser(await hass_ws_client(hass)).connect()
+    await hass.async_block_till_done()
+    assert len(offers()) == 1
+    # ignored: never offered again
+    await hass.config_entries.flow.async_init(DOMAIN, context={"source": "ignore"},
+                                             data={"unique_id": BID, "title": "Wall tablet"})
+    await hass.async_block_till_done()
+    await b.close()
+    b = await FakeBrowser(await hass_ws_client(hass)).connect()
+    await hass.async_block_till_done()
+    assert not offers()
+    await b.close()
+
+
 async def test_confirm_fails_while_the_browser_is_gone(hass, hass_ws_client):
     await _ha(hass)
     b = await FakeBrowser(await hass_ws_client(hass), bid="webgone0000001", name="").connect()
@@ -319,6 +395,77 @@ async def test_go2rtc_view_streams_mjpeg_part_by_part(hass, hass_ws_client, hass
     assert second == part % 2
     r.close()  # the browser closes the window: the proxy stops reading go2rtc's stream at its next frame
     await asyncio.wait_for(closed.wait(), 10)
+    await b.close()
+    await runner.cleanup()
+
+
+async def test_go2rtc_view_passes_a_frame_on_whole(hass, hass_ws_client, hass_client, socket_enabled):
+    """A camera picture arrives in many network chunks (a real 1280x720 frame.jpeg is 100-300 kB): the view passes
+    on every byte, with and without Content-Length (go2rtc sends chunked), also a large stream list. Reading only
+    the first chunk gave the browser a JPEG with the right size but black or half pictures."""
+    await _ha(hass)
+    import os as _os
+    picture = b"\xff\xd8" + _os.urandom(300 * 1024) + b"\xff\xd9"
+    listing = {"cam%03d" % n: {"producers": [{"url": "rtsp://192.0.2.1/%d" % n}]} for n in range(400)}
+
+    async def slow(request, body, content_type):
+        headers = {"Content-Type": content_type}
+        if request.query.get("length") == "1":
+            headers["Content-Length"] = str(len(body))
+        resp = web.StreamResponse(headers=headers)
+        await resp.prepare(request)
+        for i in range(0, len(body), 7000):  # many small writes with pauses: many chunks on the way
+            await resp.write(body[i:i + 7000])
+            await asyncio.sleep(0.002)
+        await resp.write_eof()
+        return resp
+
+    async def frame(request):
+        return await slow(request, picture, "image/jpeg")
+
+    async def streams(request):
+        import json as _json
+        return await slow(request, _json.dumps(listing).encode(), "application/json")
+
+    parts = b"".join(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n%s\r\n" % (len(picture), picture)
+                     for _ in range(3))
+
+    async def mjpeg(request):
+        resp = web.StreamResponse(headers={"Content-Type": "multipart/x-mixed-replace; boundary=frame"})
+        await resp.prepare(request)
+        for i in range(0, len(parts), 7000):
+            await resp.write(parts[i:i + 7000])
+            await asyncio.sleep(0.001)
+        await asyncio.sleep(30)  # the stream stays open
+        return resp
+
+    app = web.Application()
+    app.router.add_get("/api/frame.jpeg", frame)
+    app.router.add_get("/api/stream.mjpeg", mjpeg)
+    app.router.add_get("/api/streams", streams)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    url = "http://127.0.0.1:%d" % site._server.sockets[0].getsockname()[1]
+    browser_entry().add_to_hass(hass)
+    b = await FakeBrowser(await hass_ws_client(hass), server=url).connect()
+    client = await hass_client()
+    for length in ("0", "1"):
+        r = await client.get("/api/camalert/go2rtc/%s/api/frame.jpeg?src=front_door&length=%s" % (BID, length))
+        assert r.status == 200 and r.headers["Content-Type"] == "image/jpeg"
+        body = await r.read()
+        assert len(body) == len(picture) and body == picture
+        r = await client.get("/api/camalert/go2rtc/%s/api/streams?length=%s" % (BID, length))
+        assert (await r.json()) == listing
+    # the MJPEG stream: the same bytes, unchanged, as they come
+    r = await client.get("/api/camalert/go2rtc/%s/api/stream.mjpeg?src=front_door" % BID)
+    assert await asyncio.wait_for(r.content.readexactly(len(parts)), 20) == parts
+    r.close()
+    # too large: refused, not cut off
+    picture = b"\xff\xd8" + b"\0" * (8 * 1024 * 1024 + 10)
+    r = await client.get("/api/camalert/go2rtc/%s/api/frame.jpeg?src=front_door" % BID)
+    assert r.status == 502
     await b.close()
     await runner.cleanup()
 

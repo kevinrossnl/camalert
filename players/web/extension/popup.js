@@ -4,7 +4,8 @@ import { language, translator } from "./core/ui.js";
 import { ext } from "./ext.js";
 
 const STATES = { connecting: "Connecting to Home Assistant...", connected: "Connected to Home Assistant",
-                 auth_failed: "Sign in to Home Assistant", closed: "Not connected", not_set: "Not connected" };
+                 auth_failed: "Sign in to Home Assistant", closed: "Not connected", not_set: "Not connected",
+                 refused: "Home Assistant refused the access token" };
 const MQTT_STATES = { connecting: "Connecting to the MQTT broker...", connected: "Connected to the MQTT broker" };
 const ask = (msg) => ext.runtime.sendMessage(Object.assign({ target: "background" }, msg));
 const r = await ask({ type: "get_settings" });

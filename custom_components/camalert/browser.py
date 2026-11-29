@@ -78,6 +78,19 @@ async def lan_server(hass, server: str) -> str | None:
     return "%s://%s" % (p.scheme, p.netloc) if ok else None
 
 
+async def read_all(content, limit: int = FRAME_MAX) -> bytes:
+    """The whole answer of go2rtc, at most `limit` bytes (HTTPBadGateway when larger). StreamReader.read(n) returns
+    only what has arrived so far (often one network chunk): a frame cut off there still has the right picture size
+    in its header, so the browser showed a black or half picture."""
+    from aiohttp import web
+    body = bytearray()
+    async for chunk in content.iter_chunked(65536):
+        body += chunk
+        if len(body) > limit:
+            raise web.HTTPBadGateway(text="answer too large")
+    return bytes(body)
+
+
 def server_of(hello: dict, n) -> str:
     """The go2rtc address a browser player asked for: "server" (s1), or n >= 2 for the (n-1)-th entry of its
     "more_servers" (#131: the player sends them in the order of their ids, comma separated)."""
@@ -102,7 +115,6 @@ class BrowserHub:
         self.conns: dict[str, _Conn] = {}
         self.pending: dict[int, tuple[asyncio.Future, object]] = {}
         self.ids = itertools.count(1)
-        self.discovered: set[str] = set()
 
     def connected(self, browser_id: str) -> bool:
         return browser_id in self.conns
@@ -129,14 +141,15 @@ class BrowserHub:
         return unsub
 
     def discover(self, hello: dict) -> None:
-        """A browser that is not a player yet: offer it once per Home Assistant run (discovery flow)."""
+        """A browser that is not a player (nor ignored): offer it (discovery flow), unless that offer is open
+        already. Not "once per run": after the player was deleted, its next connect offers it again."""
         bid = hello[CONF_BROWSER_ID]
-        if bid in self.discovered:
-            return
-        for entry in self.hass.config_entries.async_entries(DOMAIN):
+        for entry in self.hass.config_entries.async_entries(DOMAIN):  # ignored and disabled ones included
             if entry.unique_id == bid:
                 return
-        self.discovered.add(bid)
+        for flow in self.hass.config_entries.flow.async_progress_by_handler(DOMAIN):
+            if flow["context"].get("unique_id") == bid:
+                return
         self.hass.async_create_task(self.hass.config_entries.flow.async_init(
             DOMAIN, context={"source": BROWSER}, data={CONF_BROWSER_ID: bid, "name": hello.get("name") or ""}))
 
@@ -284,9 +297,7 @@ def _view_class():
                         upstream.release()
                     return resp
                 async with session.get(url, params=request.query, timeout=aiohttp.ClientTimeout(total=15)) as r:
-                    body = await r.content.read(FRAME_MAX + 1)
-                    if len(body) > FRAME_MAX:
-                        raise web.HTTPBadGateway(text="answer too large")
+                    body = await read_all(r.content)
                     return web.Response(status=r.status, body=body, headers={
                         "Content-Type": r.headers.get("Content-Type", "application/octet-stream"),
                         "Cache-Control": "no-store"})

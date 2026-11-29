@@ -56,6 +56,14 @@ test("a refused token is auth_failed, not a reconnect loop", { skip: !haveWs && 
   link.start(() => ({ browser_id: "web000000000001" }), async () => ({ code: 200, body: {} }));
   for (let i = 0; i < 100 && !states.includes("auth_failed"); i++) await new Promise((res) => setTimeout(res, 50));
   assert.ok(states.includes("auth_failed"));
+  // Home Assistant closed the connection: no new login with the refused token (ip_ban_enabled counts each one)
+  const tries = fake.authAttempts;
+  await new Promise((res) => setTimeout(res, 3500));
+  assert.equal(fake.authAttempts, tries);
+  assert.equal(link.refused, true);
+  link.restart(); // a new hello does not retry either; only start() (a new token) does
+  await new Promise((res) => setTimeout(res, 300));
+  assert.equal(fake.authAttempts, tries);
   link.stop();
   const none = new HaSocket({ url: fake.url.replace("http", "ws") + "/api/websocket", token: async () => null,
                               WebSocket, onState: (s) => states.push(s) });

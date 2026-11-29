@@ -2659,3 +2659,59 @@ msgstr "Connessione al broker MQTT..."
 #: web
 msgid "Connected to the MQTT broker"
 msgstr "Collegato al broker MQTT"
+
+#: web
+msgid "Set the go2rtc address in the extension options."
+msgstr "Impostare l'indirizzo go2rtc nelle opzioni dell'estensione."
+
+#: web
+msgid "Home Assistant refused the access token"
+msgstr "Home Assistant ha rifiutato il token di accesso"
+
+#: web
+msgid "Check the access token in the extension options."
+msgstr "Controllare il token di accesso nelle opzioni dell'estensione."
+
+#: web
+msgid "A token is saved. Leave the field empty to keep it."
+msgstr "Un token è salvato. Lasciare il campo vuoto per mantenerlo."
+
+#: web
+msgid "Remove token"
+msgstr "Rimuovi il token"
+
+#: web
+msgid "Test go2rtc"
+msgstr "Prova go2rtc"
+
+#: web
+msgid "Checking go2rtc..."
+msgstr "Verifica di go2rtc..."
+
+#: web
+msgid "go2rtc reachable: {count} cameras"
+msgstr "go2rtc raggiungibile: {count} telecamere"
+
+#: web
+msgid "go2rtc not reachable"
+msgstr "go2rtc non raggiungibile"
+
+#: web
+msgid "Home Assistant does not pass this go2rtc on: the address is not in the local network"
+msgstr "Home Assistant non inoltra questo go2rtc: l'indirizzo non è nella rete locale"
+
+#: web
+msgid "Camera {name} not found"
+msgstr "Telecamera {name} non trovata"
+
+#: web
+msgid "Pictures: moving (MJPEG)"
+msgstr "Immagine: in movimento (MJPEG)"
+
+#: web
+msgid "Pictures: single frames (this camera has no MJPEG, for example an H264 stream)"
+msgstr "Immagine: singoli fotogrammi (questa telecamera non ha MJPEG, per esempio un flusso H264)"
+
+#: web
+msgid "No picture from this camera"
+msgstr "Nessuna immagine da questa telecamera"

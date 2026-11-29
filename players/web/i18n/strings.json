@@ -59,5 +59,19 @@
   "More go2rtc servers",
   "Other go2rtc servers, separated by commas, each with an optional prefix: garden=http://192.168.1.20:1984. Their cameras are called garden.<name>; without a prefix they keep their names (s2.<name> if the main server has the same name).",
   "Connecting to the MQTT broker...",
-  "Connected to the MQTT broker"
+  "Connected to the MQTT broker",
+  "Set the go2rtc address in the extension options.",
+  "Home Assistant refused the access token",
+  "Check the access token in the extension options.",
+  "A token is saved. Leave the field empty to keep it.",
+  "Remove token",
+  "Test go2rtc",
+  "Checking go2rtc...",
+  "go2rtc reachable: {count} cameras",
+  "go2rtc not reachable",
+  "Home Assistant does not pass this go2rtc on: the address is not in the local network",
+  "Camera {name} not found",
+  "Pictures: moving (MJPEG)",
+  "Pictures: single frames (this camera has no MJPEG, for example an H264 stream)",
+  "No picture from this camera"
 ]

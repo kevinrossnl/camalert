@@ -16,12 +16,14 @@ const LABELS = {
   chime: { off: "Off", high: "Doorbell and alarm", all: "Every request" },
 };
 const STATES = { connecting: "Connecting to Home Assistant...", connected: "Connected to Home Assistant",
-                 auth_failed: "Sign in to Home Assistant", closed: "Not connected", not_set: "Not connected" };
+                 auth_failed: "Sign in to Home Assistant", closed: "Not connected", not_set: "Not connected",
+                 refused: "Home Assistant refused the access token" };
 const MQTT_STATES = { connecting: "Connecting to the MQTT broker...", connected: "Connected to the MQTT broker",
                       auth_failed: "Not connected", closed: "Not connected", not_set: "Not connected" };
 const FIELDS = ["server", "more_servers", "camera", "duration", "position", "size", "text_size", "chime", "language"];
 
 let saved = {}; // the stored connection, read when the page loads
+let shown = {}; // the player settings as the form showed them: only fields the user changed are saved
 
 function showMode() {
   $("ha-box").hidden = $("mode").value !== "ha";
@@ -39,6 +41,31 @@ function fill(t, s) {
   }
   for (const key of FIELDS) $(key).value = s[key] ?? "";
   $("dnd").checked = !!s.dnd;
+  shown = formValues();
+}
+
+function formValues() {
+  const out = Object.fromEntries(FIELDS.map((k) => [k, String($(k).value)]));
+  out.dnd = $("dnd").checked;
+  return out;
+}
+
+/** The fields the user changed since the form was filled. Home Assistant may have sent other settings meanwhile
+ *  (the go2rtc address of the setup step): an untouched field never writes its old value over them. */
+function changedSettings() {
+  const now = formValues();
+  return Object.fromEntries(Object.entries(now).filter(([k, v]) => v !== shown[k]));
+}
+
+/** Settings changed elsewhere (Home Assistant, another options page): untouched fields follow. */
+function follow(s) {
+  const now = formValues();
+  for (const key of FIELDS) {
+    if (now[key] === shown[key] && s[key] !== undefined) $(key).value = s[key] ?? "";
+  }
+  if (now.dnd === shown.dnd && s.dnd !== undefined) $("dnd").checked = !!s.dnd;
+  shown = Object.assign({}, shown, Object.fromEntries(FIELDS.filter((k) => s[k] !== undefined).map((k) => [k, String(s[k] ?? "")])),
+                        s.dnd !== undefined ? { dnd: !!s.dnd } : {});
 }
 
 async function load() {
@@ -50,12 +77,24 @@ async function load() {
   $("name").value = r.name || "";
   $("url").value = r.ha.url || "";
   saved = (await ext.storage.local.get("ha")).ha || {};
+  $("token").placeholder = saved.token ? "••••••••" : ""; // a stored token stays when the field is left empty
+  $("token-row").hidden = !saved.token; // never the token itself, only that one is saved
   $("mode").value = r.ha.mode || "ha";
   $("mqtt_url").value = (r.ha.mqtt && r.ha.mqtt.url) || "";
   $("mqtt_user").value = (r.ha.mqtt && r.ha.mqtt.user) || "";
   showMode();
   const st = await ask({ type: "state" });
-  $("state").textContent = t(((r.ha.mode === "mqtt" ? MQTT_STATES : STATES)[st.state]) || STATES.closed);
+  $("name").placeholder = st.name || ""; // the name Home Assistant gets while the field is empty
+  showState(t, r.ha.mode, st.state);
+}
+
+/** The connection state at the top (green when connected, red when refused) and next to Save. */
+function showState(t, mode, state) {
+  const text = t(((mode === "mqtt" ? MQTT_STATES : STATES)[state]) || STATES.closed);
+  $("state").textContent = text;
+  $("state").classList.toggle("ok", state === "connected");
+  $("state").classList.toggle("bad", ["refused", "auth_failed"].includes(state));
+  $("save-state").textContent = text;
 }
 
 /** The origin of an address ("ws://host:1884/mqtt" -> "http://host:1884" for the permission), or null. */
@@ -92,16 +131,79 @@ $("f").addEventListener("submit", async (ev) => {
       if (addr.trim() && o) origins.push(`${o}/*`);
     }
   }
-  if (!(await ext.permissions.request({ origins }))) return;
+  if (!(await ext.permissions.request({ origins }))) { // not allowed: nothing saved, and say so
+    $("state").textContent = translator(language($("language").value))("Allow access to this Home Assistant");
+    return;
+  }
   const old = (await ext.storage.local.get("ha")).ha || {};
-  const settings = Object.fromEntries(FIELDS.map((k) => [k, $(k).value]));
-  settings.dnd = $("dnd").checked;
-  await ask({ type: "set_settings", name: $("name").value.trim(), settings });
+  await ask({ type: "set_settings", name: $("name").value.trim(), settings: changedSettings() });
+  shown = formValues();
   const mqtt = { url: mqttUrl, user: $("mqtt_user").value.trim(),
                  password: $("mqtt_password").value || (old.mqtt && old.mqtt.password) || "" };
   await ext.storage.local.set({ ha: { mode, url: url || old.url || "", token: token || old.token || "", mqtt } });
+  await ask({ type: "connect" }); // reconnect now with these values, also when they did not change
   $("token").value = "";
   $("mqtt_password").value = "";
   setTimeout(load, 1500);
+  setTimeout(() => { checkGo2rtc().catch(() => {}); }, 2000); // after the new hello reached Home Assistant
+});
+$("token-remove").addEventListener("click", async () => {
+  const old = (await ext.storage.local.get("ha")).ha || {};
+  await ext.storage.local.set({ ha: Object.assign({}, old, { token: "" }) });
+  await ask({ type: "connect" });
+  await load();
+});
+const GO2RTC = {
+  not_set: ["bad", "go2rtc address not set"],
+  refused: ["bad", "Home Assistant refused the access token"],
+  forbidden: ["bad", "Home Assistant does not pass this go2rtc on: the address is not in the local network"],
+  unreachable: ["bad", "go2rtc not reachable"],
+};
+const METHODS = {
+  mjpeg: "Pictures: moving (MJPEG)",
+  frames: "Pictures: single frames (this camera has no MJPEG, for example an H264 stream)",
+  none: "No picture from this camera",
+};
+
+/** go2rtc on the options page: reachable (how many cameras), the default camera there, and how its picture
+ *  comes (the same way the alert window gets it: through Home Assistant, or straight with MQTT). */
+async function checkGo2rtc() {
+  const t = translator(language($("language").value));
+  const box = $("go2rtc-state");
+  box.hidden = false;
+  box.className = "state";
+  box.textContent = t("Checking go2rtc...");
+  const r = await ask({ type: "check_go2rtc" });
+  const lines = [];
+  let level = "ok";
+  if (r.state !== "ok") {
+    [level] = GO2RTC[r.state] || GO2RTC.unreachable;
+    lines.push(t((GO2RTC[r.state] || GO2RTC.unreachable)[1]));
+  } else {
+    lines.push(t("go2rtc reachable: {count} cameras").replace("{count}", String(r.cameras.length)));
+    if (r.camera && !r.found) {
+      level = "warn";
+      lines.push(t("Camera {name} not found").replace("{name}", r.camera));
+    } else if (r.method) {
+      if (r.method === "none") level = "warn";
+      lines.push(t(METHODS[r.method]));
+    }
+  }
+  $("cams").textContent = "";
+  for (const name of r.cameras || []) $("cams").append(new Option(name, name));
+  box.textContent = "";
+  for (const l of lines) box.append(Object.assign(document.createElement("div"), { textContent: l }));
+  box.classList.add(level);
+  box.dataset.state = r.state === "ok" ? (r.camera && !r.found ? "camera_missing" : r.method || "ok") : r.state;
+}
+
+$("go2rtc-test").addEventListener("click", () => { checkGo2rtc().catch(() => {}); });
+ext.storage.onChanged.addListener((changes, area) => {
+  const p = area === "local" && changes.player && changes.player.newValue;
+  if (p && p.settings) follow(p.settings);
 });
 load();
+setInterval(async () => { // the state follows the connection (connecting, connected, refused)
+  const [r, st] = [await ask({ type: "get_settings" }), await ask({ type: "state" })];
+  showState(translator(language(r.settings && r.settings.language)), r.ha.mode, st.state);
+}, 2000);

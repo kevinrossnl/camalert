@@ -6,7 +6,8 @@
 import { handle } from "./api.js";
 import { Controller } from "./controller.js";
 import { DATA } from "./generated.js";
-import { overviewCameras, parseReady, streamInfo, titleFor, parseTitles } from "./pictures.js";
+import { overviewCameras, parseReady, streamInfo, titleFor, parseTitles, urls } from "./pictures.js";
+import { MjpegParts, boundaryOf, completeJpeg } from "./ui.js";
 import { combine, resolve, serverList } from "./servers.js";
 
 const LOG_MAX = 500;
@@ -131,7 +132,7 @@ export class Player {
 
   async _streams(srv) {
     const r = await this.authFetch(`${this._base(srv)}/api/streams`);
-    if (!r.ok) throw new Error(`go2rtc: HTTP ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error(`go2rtc: HTTP ${r.status}`), { status: r.status });
     return r.json();
   }
 
@@ -187,6 +188,64 @@ export class Player {
   /** The cameras of a mosaic without an explicit list (#125: no composite streams). */
   async overview() {
     return overviewCameras(await this.streamInfo());
+  }
+
+  /**
+   * Checks go2rtc for the options page: {state, cameras, camera, found, method}. state: "ok", "not_set",
+   * "refused" (Home Assistant refused the token), "forbidden" (Home Assistant does not pass this go2rtc on: not set
+   * or not in the local network), "unreachable". method of the default camera: "mjpeg" (moving picture),
+   * "frames" (single frames only, e.g. an H264 stream without MJPEG) or "none".
+   */
+  async checkGo2rtc(timeoutMs = 4000) {
+    if (!this.configured()) return { state: "not_set", cameras: [] };
+    let info;
+    try {
+      info = await this.streamInfo();
+    } catch (e) {
+      const state = e.status === 401 ? "refused" : e.status === 403 ? "forbidden" : "unreachable";
+      return { state, cameras: [] };
+    }
+    const s = this.store.settings();
+    const out = { state: "ok", cameras: info.names, camera: s.camera || "", found: true, method: null };
+    if (!s.camera) return out;
+    out.found = info.names.includes(s.camera);
+    if (!out.found) return out;
+    const at = this.src(s.camera);
+    const ready = parseReady(s.ready_cameras)[s.camera] || s.camera;
+    out.method = (await this._mjpegWorks(`${at.base}/api/stream.mjpeg?src=${encodeURIComponent(at.stream(ready))}`,
+                                          timeoutMs)) ? "mjpeg"
+      : (await this._frameWorks(urls(at.base, s.camera, "", at.stream).frame)) ? "frames" : "none";
+    return out;
+  }
+
+  async _mjpegWorks(url, timeoutMs) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const r = await this.authFetch(url, { signal: ctrl.signal, cache: "no-store" });
+      if (!r.ok || !r.body) return false;
+      const parts = new MjpegParts(boundaryOf(r.headers.get("Content-Type")));
+      const reader = r.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return false;
+        if (parts.push(value).some(completeJpeg)) return true;
+      }
+    } catch (e) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+      ctrl.abort();
+    }
+  }
+
+  async _frameWorks(url) {
+    try {
+      const r = await this.authFetch(url, { cache: "no-store" });
+      return r.ok && completeJpeg(new Uint8Array(await r.arrayBuffer()));
+    } catch (e) {
+      return false;
+    }
   }
 
   title(name) {

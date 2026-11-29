@@ -26,6 +26,7 @@ export class HaSocket {
     this.failures = 0;
     this.timer = null;
     this.stopped = true;
+    this.refused = false; // Home Assistant refused the token: no new attempts until start() (a new token)
     this.state = "closed";
   }
 
@@ -40,6 +41,7 @@ export class HaSocket {
     this.hello = hello;
     this.onRequest = onRequest;
     this.stopped = false;
+    this.refused = false;
     this._open();
   }
 
@@ -54,7 +56,7 @@ export class HaSocket {
 
   /** New hello (name or go2rtc address changed): reconnect at once. */
   restart() {
-    if (this.stopped) return;
+    if (this.stopped || this.refused) return;
     if (this.ws) {
       const ws = this.ws;
       this.ws = null;
@@ -64,7 +66,8 @@ export class HaSocket {
   }
 
   _retry() {
-    if (this.stopped || this.timer !== null) return;
+    // after auth_invalid no retry loop: with ip_ban_enabled every attempt counts as a failed login (#138)
+    if (this.stopped || this.refused || this.timer !== null) return;
     const wait = RETRY[Math.min(this.failures, RETRY.length - 1)];
     this.failures += 1;
     this.timer = this.o.clock.setTimeout(() => {
@@ -133,6 +136,7 @@ export class HaSocket {
       this._send({ type: "auth", access_token: token });
     } else if (msg.type === "auth_invalid") {
       this.o.log("Home Assistant refused the login", "error");
+      this.refused = true;
       this._state("auth_failed");
     } else if (msg.type === "auth_ok") {
       this.failures = 0;

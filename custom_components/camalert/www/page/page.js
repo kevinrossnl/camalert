@@ -32,6 +32,14 @@ const auth = new HaAuth(origin);
 const store = new Store(localStorageBackend());
 let state = "closed";
 let soundOn = false;
+let panelShown = {}; // the settings as the panel showed them: only changed fields are saved
+const PANEL = ["server", "more_servers", "camera", "duration", "position", "size", "text_size", "chime", "language"];
+
+function panelValues() {
+  const out = Object.fromEntries(PANEL.map((k) => [k, String($(`f-${k}`).value)]));
+  out.dnd = $("f-dnd").checked;
+  return out;
+}
 
 const link = new HaSocket({
   url: origin.replace(/^http/, "ws") + "/api/websocket",
@@ -82,10 +90,9 @@ function openPanel() {
   for (const key of ["position", "size", "text_size", "chime"]) fillSelect($(`f-${key}`), key, CHOICE_LABELS[key], t);
   fillSelect($("f-language"), "language", null, t);
   $("f-name").value = store.name;
-  for (const key of ["server", "more_servers", "camera", "duration", "position", "size", "text_size", "chime", "language"]) {
-    $(`f-${key}`).value = s[key] ?? "";
-  }
+  for (const key of PANEL) $(`f-${key}`).value = s[key] ?? "";
   $("f-dnd").checked = !!s.dnd;
+  panelShown = panelValues();
   $("f-dashboard").checked = localStorage.getItem(DASHBOARD_KEY) === "1";
   $("panel").classList.add("open");
   player.cameras().then((cams) => {
@@ -104,11 +111,8 @@ $("close").addEventListener("click", () => $("panel").classList.remove("open"));
 $("panel").addEventListener("submit", (ev) => {
   ev.preventDefault();
   if ($("f-name").value.trim() !== store.name) store.setName($("f-name").value);
-  store.set({
-    server: $("f-server").value, more_servers: $("f-more_servers").value, camera: $("f-camera").value, duration: $("f-duration").value,
-    position: $("f-position").value, size: $("f-size").value, text_size: $("f-text_size").value,
-    chime: $("f-chime").value, language: $("f-language").value, dnd: $("f-dnd").checked,
-  });
+  // only what the user changed: Home Assistant may have sent the go2rtc address while the panel was open
+  store.set(Object.fromEntries(Object.entries(panelValues()).filter(([k, v]) => v !== panelShown[k])));
   localStorage.setItem(DASHBOARD_KEY, $("f-dashboard").checked ? "1" : "0");
   $("panel").classList.remove("open");
   render();

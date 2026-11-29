@@ -288,7 +288,14 @@ async def async_unload_entry(hass: HomeAssistant, entry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry) -> None:
-    """Player removed from Home Assistant: tell it to stop posting buttons."""
+    """Player removed from Home Assistant: tell it to stop posting buttons. A browser player that is still
+    connected is offered again at once (discovery), as a new browser would be."""
+    from .browser import CONF_BROWSER_ID, hub, is_browser
+    if is_browser(entry.data):
+        h = hub(hass)
+        if h.connected(entry.data.get(CONF_BROWSER_ID, "")):
+            h.discover(h.hello(entry.data[CONF_BROWSER_ID]))
+        return
     api = make_api(hass, entry.data)
     try:
         await api.webhook("")

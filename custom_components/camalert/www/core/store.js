@@ -48,6 +48,21 @@ export class Store {
     this.values = Object.assign(defaults(), clean(raw.settings));
     this.listeners = [];
     if (raw.id !== this.id) this._save();
+    if (backend.subscribe) backend.subscribe(() => this.reload());
+  }
+
+  /** Takes the stored values again (another tab or the dashboard module of the same browser saved them): a store
+   *  never writes back an old copy over newer settings. Returns the keys that changed. */
+  reload() {
+    const raw = this.backend.load() || {};
+    const fresh = Object.assign(defaults(), clean(raw.settings));
+    const changed = Object.keys(fresh).filter((k) => fresh[k] !== this.values[k]);
+    const name = String(raw.name || "").trim();
+    if (name !== this.name) changed.push("name");
+    this.name = name;
+    this.values = fresh;
+    if (changed.length) for (const f of this.listeners) f(changed);
+    return changed;
   }
 
   _save() {
@@ -60,6 +75,7 @@ export class Store {
 
   /** Changes settings; returns the keys that changed. */
   set(values) {
+    if (this.backend.shared) this.reload(); // merge into what another tab may have saved meanwhile
     const c = clean(values);
     const changed = Object.keys(c).filter((k) => c[k] !== this.values[k]);
     if (!changed.length) return [];
@@ -95,6 +111,13 @@ export function localStorageBackend(key = "camalert.player", storage = globalThi
       } catch (e) {
         /* private mode or storage full: the player keeps working with the values in memory */
       }
+    },
+    shared: true, // other tabs of the same Home Assistant use the same key
+    subscribe(f) {
+      if (typeof globalThis.addEventListener !== "function") return;
+      globalThis.addEventListener("storage", (ev) => {
+        if (ev.key === key && ev.storageArea === storage) f();
+      });
     },
   };
 }

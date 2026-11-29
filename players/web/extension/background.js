@@ -47,6 +47,14 @@ async function closePopup() {
   }
 }
 
+/** Position and size of the alert window on a screen (or, until the window knows its screen, a browser window). */
+function popupBox(spec, s, screen) {
+  if (spec.kind === "mosaic") return { left: screen.left, top: screen.top, width: screen.width, height: screen.height };
+  const size = spec.kind === "notification" ? "small" : s.size;
+  const g = windowGeometry(s.position, size, screen.width, screen.height, s.text_size);
+  return { left: screen.left + g.x, top: screen.top + g.y, width: g.w + 16, height: g.h + g.title + 48 };
+}
+
 async function openPopup(spec) {
   const s = player.settings();
   let screen = { left: 0, top: 0, width: 1920, height: 1080 };
@@ -57,14 +65,7 @@ async function openPopup(spec) {
   } catch (e) {
     /* no window yet */
   }
-  let box;
-  if (spec.kind === "mosaic") {
-    box = { left: screen.left, top: screen.top, width: screen.width, height: screen.height };
-  } else {
-    const size = spec.kind === "notification" ? "small" : s.size;
-    const g = windowGeometry(s.position, size, screen.width, screen.height, s.text_size);
-    box = { left: screen.left + g.x, top: screen.top + g.y, width: g.w + 16, height: g.h + g.title + 48 };
-  }
+  const box = popupBox(spec, s, screen);
   await closePopup();
   const front = inFront(spec.priority) || !!spec.test; // a test alert was just asked for: always in front
   const base = { url: "alert.html", type: "popup", focused: front };
@@ -275,6 +276,15 @@ function answer(msg, sender, reply) {
   }
   if (msg.type === "diagnostics") { // "Copy diagnostics": plain text, never the token
     diagnostics().then((text) => reply({ text }), () => reply({ text: "" }));
+    return;
+  }
+  if (msg.type === "place") { // the alert window knows its screen: size and place it after the screen, not after
+    // the browser window the alert was started from (a service worker cannot see the screen)
+    const sc = msg.screen || {};
+    const ok = ["left", "top", "width", "height"].every((k) => Number.isFinite(sc[k])) && sc.width >= 320 && sc.height >= 240;
+    if (popup && sender.tab && sender.tab.windowId === popup.id && ok) {
+      ext.windows.update(popup.id, popupBox(popup.spec, player.settings(), sc)).catch(() => {}).then(() => reply({}));
+    } else reply({});
     return;
   }
   if (msg.type === "hide") {

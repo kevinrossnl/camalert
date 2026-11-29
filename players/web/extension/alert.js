@@ -10,6 +10,9 @@ const ask = (msg) => ext.runtime.sendMessage(Object.assign({ target: "background
 async function main() {
   const r = await ask({ type: "screen" });
   if (!r) return window.close();
+  const sc = globalThis.screen || {}; // the screen this window is on (#139): its size, not the browser window's
+  ask({ type: "place", screen: { left: sc.availLeft || 0, top: sc.availTop || 0, width: sc.availWidth,
+                                  height: sc.availHeight } }).catch(() => {});
   const token = r.token;
   const shim = {
     settings: () => r.settings,

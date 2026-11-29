@@ -78,6 +78,8 @@
   "Test alert",
   "Copy diagnostics",
   "Diagnostics copied",
+  "Collecting diagnostics...",
+  "Press Ctrl+C to copy the selected diagnostics",
   "Pictures: moving via {name}",
   "moving via {name}",
   "moving (MJPEG)",

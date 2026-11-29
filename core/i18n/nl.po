@@ -2733,6 +2733,14 @@ msgid "Diagnostics copied"
 msgstr "Diagnose gekopieerd"
 
 #: web
+msgid "Collecting diagnostics..."
+msgstr "Diagnose verzamelen..."
+
+#: web
+msgid "Press Ctrl+C to copy the selected diagnostics"
+msgstr "Druk op Ctrl+C om de geselecteerde diagnose te kopiëren"
+
+#: web
 msgid "Pictures: moving via {name}"
 msgstr "Beeld: bewegend via {name}"
 

@@ -234,14 +234,22 @@ $("test-alert").addEventListener("click", () => {
 });
 $("copy-diag").addEventListener("click", async () => {
   const t = translator(language($("language").value));
-  const r = await ask({ type: "diagnostics" });
+  const state = $("copy-state");
+  state.textContent = t("Collecting diagnostics...");
+  const r = await ask({ type: "diagnostics" }); // tests go2rtc: may take some seconds
+  const text = r.text || "";
+  globalThis.camalertDiagnostics = text; // for the end-to-end test (the clipboard is not readable there)
+  const box = $("diag-text");
+  box.value = text; // always visible too: the clipboard refuses once the click is a few seconds old
+  box.hidden = false;
   try {
-    await navigator.clipboard.writeText(r.text || "");
-    $("copy-state").textContent = t("Diagnostics copied");
+    await navigator.clipboard.writeText(text);
+    state.textContent = t("Diagnostics copied");
   } catch (e) {
-    $("copy-state").textContent = "";
+    box.focus();
+    box.select();
+    state.textContent = t("Press Ctrl+C to copy the selected diagnostics");
   }
-  globalThis.camalertDiagnostics = r.text || ""; // for the end-to-end test (the clipboard is not readable there)
 });
 $("go2rtc-test").addEventListener("click", () => { checkGo2rtc().catch(() => {}); });
 ext.storage.onChanged.addListener((changes, area) => {

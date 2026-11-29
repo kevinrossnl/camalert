@@ -67,7 +67,7 @@ async function openPopup(spec) {
   }
   const box = popupBox(spec, s, screen);
   await closePopup();
-  const front = inFront(spec.priority) || !!spec.test; // a test alert was just asked for: always in front
+  const front = inFront(spec.priority);
   const base = { url: "alert.html", type: "popup", focused: front };
   let w;
   try {
@@ -80,9 +80,9 @@ async function openPopup(spec) {
   await raise(w.id, front);
 }
 
-/** #138: a doorbell (high) or an alarm comes to the front; a normal alert only asks for attention (taskbar). */
-function inFront(priority) {
-  return priority === "high" || priority === "alarm";
+/** #138, #139: every alert comes to the front, whatever its priority: a camera picture is shown to be seen. */
+function inFront() {
+  return true;
 }
 
 /** Windows may refuse focus to a window created from the background (it then opens behind the active window):

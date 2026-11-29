@@ -81,7 +81,7 @@ async function painted(page) {
   }, shot.toString("base64"));
 }
 
-test("alert window comes to the front for high and alarm, asks for attention for normal (#138)", async () => {
+test("alert window comes to the front for every priority (#138, #139)", async () => {
   await sw.evaluate(() => {
     globalThis.calls = [];
     const { create, update } = chrome.windows;
@@ -89,7 +89,7 @@ test("alert window comes to the front for high and alarm, asks for attention for
     chrome.windows.update = (id, o) => { calls.push(["update", o]); return update.call(chrome.windows, id, o); };
   });
   for (const [priority, created, updated] of [
-    ["normal", false, { drawAttention: true }],
+    ["normal", true, { focused: true, drawAttention: true }],
     ["high", true, { focused: true, drawAttention: true }],
     ["alarm", true, { focused: true, drawAttention: true }],
   ]) {

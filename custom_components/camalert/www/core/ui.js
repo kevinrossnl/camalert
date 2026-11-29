@@ -11,7 +11,7 @@ import { parseReady, urls } from "./pictures.js";
 const FRAME_EVERY_MS = 1000; // a new frame.jpeg while no warm feed exists
 const LIVE_TIMEOUT_MS = 6000; // WebRTC must show video by then, else MJPEG
 const STREAM_TIMEOUT_MS = 8000; // #138: an MJPEG stream must bring a complete frame every so often
-const FIRST_FRAME_MS = 3000; // a warm feed brings its first frame quickly; none by then: single frames at once
+const FIRST_FRAME_MS = 8000; // a warm feed (<camera>_jpeg: ffmpeg waits for a keyframe) brings its first frame within a few s
 const PROBE_MS = 1500; // the camera's own stream.mjpeg (no warm feed): an H264 camera brings none, so short
 const DIAG_MS = 500; // the diagnostics overlay is drawn again this often
 const NOTICE_MS = 4000;
@@ -282,6 +282,7 @@ class Tile {
     if (this.view.streamless.has(this.cam)) return this._frames(u.cached, u.frame);
     const ready = parseReady(p.readyText ? p.readyText() : p.settings().ready_cameras)[this.cam];
     this.d.method = ready && ready !== this.cam ? `helper:${ready}` : "mjpeg";
+    if (ready) this._placeholder(u.frame); // a warm feed may need a few s (ffmpeg waits for a keyframe)
     await this._stream(ready ? u.warm : u.mjpeg, ready ? FIRST_FRAME_MS : PROBE_MS);
   }
 
@@ -308,7 +309,36 @@ class Tile {
     this._frames(u.cached, u.frame);
   }
 
+  /** One single frame on screen while a warm feed starts; the first frame of the stream replaces it. */
+  async _placeholder(url) {
+    try {
+      const r = await this.view.player.authFetch(url);
+      if (!r.ok) return;
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (this.stopped || this.d.frames > 0 || this.fellBack || !completeJpeg(bytes)) return;
+      const obj = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
+      const im = await decoded(obj).catch(() => null);
+      if (!im || this.stopped || this.d.frames > 0 || this.fellBack) return URL.revokeObjectURL(obj);
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = obj;
+      this.ph = { img, obj };
+      this._add(img);
+      this.msg.remove();
+    } catch (e) {
+      /* the stream or the single frames show the picture or the error */
+    }
+  }
+
+  _dropPlaceholder() {
+    if (!this.ph) return;
+    this.ph.img.remove();
+    URL.revokeObjectURL(this.ph.obj);
+    this.ph = null;
+  }
+
   _stopStream() {
+    this._dropPlaceholder();
     if (this.watch) clearTimeout(this.watch);
     this.watch = null;
     if (this.abort) this.abort.abort();
@@ -341,6 +371,7 @@ class Tile {
     let shown = null;
     let drawing = false;
     img.onload = () => {
+      this._dropPlaceholder();
       this.msg.remove();
       watchdog("stalled");
     };

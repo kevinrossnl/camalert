@@ -224,7 +224,7 @@ export class Player {
    * or not in the local network), "unreachable". method of the default camera: "mjpeg" (moving picture),
    * "frames" (single frames only, e.g. an H264 stream without MJPEG) or "none".
    */
-  async checkGo2rtc(timeoutMs = 4000) {
+  async checkGo2rtc(timeoutMs = 8000) {
     if (!this.configured()) return { state: "not_set", cameras: [] };
     let info;
     try {

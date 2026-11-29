@@ -51,7 +51,8 @@ async function openPopup(spec) {
   const s = player.settings();
   let screen = { left: 0, top: 0, width: 1920, height: 1080 };
   try {
-    const w = await ext.windows.getLastFocused();
+    // a normal browser window: the last focused one may be our own (small) alert window, which shrank every next alert
+    const w = await ext.windows.getLastFocused({ windowTypes: ["normal"] });
     screen = { left: w.left, top: w.top, width: w.width, height: w.height };
   } catch (e) {
     /* no window yet */
@@ -65,7 +66,7 @@ async function openPopup(spec) {
     box = { left: screen.left + g.x, top: screen.top + g.y, width: g.w + 16, height: g.h + g.title + 48 };
   }
   await closePopup();
-  const front = inFront(spec.priority);
+  const front = inFront(spec.priority) || !!spec.test; // a test alert was just asked for: always in front
   const base = { url: "alert.html", type: "popup", focused: front };
   let w;
   try {

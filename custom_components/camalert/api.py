@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlencode
 
-INTEGRATION_VERSION = "1.4.0"  # = manifest.json version
+INTEGRATION_VERSION = "1.4.1"  # = manifest.json version
 ACTIONS = ("show", "mosaic", "tour", "hide", "ptz", "webhook", "setup", "update")  # change something on the player: POST
 TIMEOUT = 10  # seconds per request
 MODELS = {"enigma2": "Enigma2 receiver", "kodi": "Kodi", "androidtv": "Android TV", "browser": "Web browser",

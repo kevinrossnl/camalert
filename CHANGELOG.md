@@ -7,10 +7,14 @@ actions and blueprint inputs stay backwards compatible.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-29
+
 ### Fixed
 
 - **Browser extension:** the alert window now comes to the front, also on Windows where it opened behind the
-  active window (#138, #139).
+  active window or behind another program (#138, #139).
+- **Browser extension:** the alert window is sized after the screen, not after the browser window it was started
+  from, and the picture follows the window when it is resized (#139).
 - **Web player and browser extension:** a camera with *Keep cameras ready* no longer shows a black picture with
   only a strip of the camera picture. The MJPEG stream is now read frame by frame and only complete frames are
   drawn; a stream that brings no frame for 8 seconds switches to single frames, like the other players (#138).
@@ -27,8 +31,9 @@ actions and blueprint inputs stay backwards compatible.
 - **Web player and browser extension:** messages in the window (*go2rtc address not set*, *Camera not reachable*,
   *Loading picture...*) are large and readable on any picture; the extension adds where to fix it. A camera picture
   that arrives incomplete is never shown, a new frame replaces the old one only once it is decoded, and a warm feed
-  that brings nothing (an H264 stream without MJPEG) switches to single frames within 3 seconds and is not tried
-  again for that camera (#139).
+  that brings nothing (an H264 stream without MJPEG) switches to single frames and is not tried again for that
+  camera. A warm feed gets 8 seconds for its first frame (go2rtc's ffmpeg waits for a keyframe), with a single frame
+  on screen meanwhile (#139).
 - **Web player and browser extension:** when Home Assistant refuses the access token, the window says so and asks
   no more, and the extension no longer tries to sign in again and again (with `ip_ban_enabled` Home Assistant would
   block the computer). The options page shows the connection state on top (green, or red when the token was
@@ -43,8 +48,9 @@ actions and blueprint inputs stay backwards compatible.
 - **Browser extension:** **Test alert** in the options page and the toolbar button (camera and priority; the real
   alert window for 30 seconds, without Home Assistant), diagnostics in the alert window (**i** button or **D** key,
   always on in a test alert: how the picture comes, frames, frame rate, resolution, fallbacks, last error),
-  **Copy diagnostics** (a plain text report without token, passwords or pictures) and **Test go2rtc** in the
-  options page (reachable, number of cameras, default camera present, moving picture or single frames) (#139).
+  **Copy diagnostics** (a plain text report without token, passwords or pictures, also shown in a box) and
+  **Test go2rtc** in the options page (reachable, number of cameras, default camera present, moving picture or single
+  frames; a player not yet added in Home Assistant is named as such) (#139).
 
 ## [1.4.0] - 2026-11-28
 
@@ -429,7 +435,8 @@ device (Kodi 19 or newer), controlled by Home Assistant, MQTT, Frigate, UniFi Pr
 - Every player and the Home Assistant integration in English, Dutch, German, French, Italian and Polish, from one
   master catalogue with a shared glossary ([Translating](docs/dev/translating.md)).
 
-[Unreleased]: https://github.com/kevinrossnl/camalert/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/kevinrossnl/camalert/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.1
 [1.4.0]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.0
 [1.3.1]: https://github.com/kevinrossnl/camalert/releases/tag/v1.3.1
 [1.3.0]: https://github.com/kevinrossnl/camalert/releases/tag/v1.3.0

@@ -52,6 +52,15 @@ export function redact(text) {
   return t;
 }
 
+/** "Chrome 158 (Windows)" from a user agent: a full version (158.0.0.0) looks like an address to scrub(). */
+export function browserName(ua) {
+  const m = /(Edg|OPR|Firefox)\/(\d+)/.exec(ua || "") || /(Chrome|Safari)\/(\d+)/.exec(ua || "");
+  const name = m ? { Edg: "Edge", OPR: "Opera" }[m[1]] || m[1] : "?";
+  const os = /Windows/.test(ua || "") ? "Windows" : /Mac OS X/.test(ua || "") ? "macOS" : /Android/.test(ua || "") ? "Android"
+    : /Linux/.test(ua || "") ? "Linux" : "";
+  return `${name}${m ? ` ${m[2]}` : ""}${os ? ` (${os})` : ""}`;
+}
+
 export function scrub(text) {
   let t = redact(text);
   t = t.replace(WEBHOOK, "$1***");

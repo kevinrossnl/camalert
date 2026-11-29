@@ -13,7 +13,7 @@ import { Store, clean, defaults } from "./core/store.js";
 import { MqttLink } from "./core/mqtt.js";
 import { HaSocket } from "./core/transport.js";
 import { windowGeometry } from "./core/ui.js";
-import { diagnosticsText } from "./core/report.js";
+import { browserName, diagnosticsText } from "./core/report.js";
 
 const KEY = "player"; // settings of the player (no token)
 const HA_KEY = "ha"; // {mode: "ha" | "mqtt", url, token, mqtt: {url, user, password}}: local only, never synced
@@ -186,7 +186,7 @@ async function diagnostics() {
   const check = player ? await player.checkGo2rtc().catch(() => ({ state: "unreachable", cameras: [] }))
     : { state: "not_set", cameras: [] };
   return diagnosticsText({
-    version: DATA.version, browser: (globalThis.navigator && navigator.userAgent) || "", mode: mode(),
+    version: DATA.version, browser: browserName((globalThis.navigator && navigator.userAgent) || ""), mode: mode(),
     state: link && link.refused ? "refused" : state, check, ready: player ? player.readyText() : "",
     streamless: [...streamless], log: player ? player.logTail(20) : [],
   }, [ha.token, (ha.mqtt || {}).password]);

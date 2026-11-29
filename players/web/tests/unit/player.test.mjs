@@ -147,3 +147,13 @@ test("diagnostics text and picture sources never carry the token, a password or 
                "/api/stream.mjpeg?src=garden");
   assert.equal(safeSource("http://192.168.1.10:1984/api/frame.jpeg?src=front_door&token=abc"), "/api/frame.jpeg?src=front_door");
 });
+
+test("the browser in the diagnostics is name, major version and OS: a full version is no address", async () => {
+  const { browserName, scrub } = await import("../../core/report.js");
+  const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+  assert.equal(browserName(chrome), "Chrome 158 (Windows)");
+  assert.equal(scrub(`Browser: ${browserName(chrome)}`), "Browser: Chrome 158 (Windows)");
+  assert.equal(browserName(`${chrome} Edg/158.0.0.0`), "Edge 158 (Windows)");
+  assert.equal(browserName("Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"), "Firefox 140 (Linux)");
+  assert.equal(browserName(""), "?");
+});

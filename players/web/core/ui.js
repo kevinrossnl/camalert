@@ -707,6 +707,10 @@ export class DomView {
     body.className = "body";
     const cols = cams.length <= 1 ? 1 : cams.length <= 4 ? 2 : 3;
     Object.assign(body.style, { height: `${g.h}px`, gridTemplateColumns: `repeat(${cols}, 1fr)` });
+    if (this.deps.fill) { // follows the window when it is resized (#139: placed after its screen once open)
+      el.style.width = "100vw";
+      body.style.height = `calc(100vh - ${g.title + 8}px)`;
+    }
     el.append(bar, body);
     el.addEventListener("click", () => this.player.controller.hide());
     this.layer.appendChild(el);

@@ -151,8 +151,16 @@ def _failed_text(text):
     log("update failed:", text, level="error")
 
 
+STANDBY_RETRY = 2  # seconds between the checks for the main screen after the restart
+STANDBY_TRIES = 60  # at most 2 minutes
+
+
 def after_restart(session):
-    """At plugin start: after an update from Home Assistant, go back to standby (the receiver was in standby)."""
+    """At plugin start: after an update from Home Assistant, go back to standby (the receiver was in standby).
+
+    Not at once: the plugins start before the main screen (InfoBar). A Standby opened then ends up under the
+    InfoBar, so the receiver keeps its standby picture setting (black screen, sound off) after it is switched on,
+    until a reboot. Standby is opened once the InfoBar is the screen on top, as the power key does."""
     if not os.path.exists(BACK_TO_STANDBY):
         return False
     try:
@@ -160,7 +168,32 @@ def after_restart(session):
     except OSError:
         pass
     log("updated to %s by Home Assistant" % __version__)
-    if not in_standby():
-        from Screens.Standby import Standby
-        session.open(Standby)
+    reactor.callLater(STANDBY_RETRY, _standby_when_ready, session, STANDBY_TRIES)
     return True
+
+
+def main_screen_on_top(session):
+    """True when the InfoBar exists and is the current screen (or the image does not tell which one is)."""
+    try:
+        from Screens.InfoBar import InfoBar
+    except ImportError:
+        return True
+    if getattr(InfoBar, "instance", None) is None:
+        return False
+    if getattr(session, "in_exec", True) is False:
+        return False
+    current = getattr(session, "current_dialog", None)
+    return current is None or current is InfoBar.instance or getattr(current, "ALLOW_SUSPEND", False) is True
+
+
+def _standby_when_ready(session, tries):
+    if in_standby():
+        return  # the user or a timer already put it in standby
+    if not main_screen_on_top(session):
+        if tries > 1:
+            reactor.callLater(STANDBY_RETRY, _standby_when_ready, session, tries - 1)
+        else:
+            log("after the update: no standby, the main screen did not come up", level="error")
+        return
+    from Screens.Standby import Standby
+    session.open(Standby)

@@ -7,6 +7,11 @@ actions and blueprint inputs stay backwards compatible.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Enigma2:** after an update from Home Assistant the TV stayed black (no picture, no sound) once the receiver was
+  switched on, until a reboot. The receiver now goes back to standby only once its main screen is up (#141).
+
 ## [1.4.1] - 2026-11-29
 
 ### Fixed

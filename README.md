@@ -80,7 +80,7 @@ More: [Enigma2 receiver](docs/players/enigma2.md), [illustrated mosaic](docs/ima
 | **Enigma2 receiver** | the CamAlert opkg feed, so the software update keeps it up to date (or the `.ipk` from the [latest release](https://github.com/kevinrossnl/camalert/releases/latest)): [Enigma2 receiver](docs/players/enigma2.md#install) |
 | **Kodi** | the CamAlert repository zip, Kodi then updates CamAlert by itself: [Kodi](docs/players/kodi.md#install) |
 | **Android TV / Fire TV** | the signed `camalert-androidtv-X.Y.Z.apk` from the latest release, sideloaded with ADB: [Android TV and Fire TV](docs/players/androidtv.md#install-sideload-with-adb) |
-| **Web player / browser extension** | the web player comes with the Home Assistant integration; the extension zip (Chrome, Edge, Firefox) is in the latest release: [Web player and browser extension](docs/players/web.md) |
+| **Web player / browser extension** | the web player comes with the Home Assistant integration; the extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/camalert/mkgplmdefbmoeanomlbicdafpmmljlmi) or [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/camalert/fhceiahaaakejgpmfglcchicnkpodanc) (Firefox: in review, zip in the latest release): [Web player and browser extension](docs/players/web.md) |
 | **Home Assistant** | **Settings › Marketplace** (HACS): search for **CamAlert** and install it. Fallback: add `https://github.com/kevinrossnl/camalert` as a custom repository (Integration): [Home Assistant](docs/integrations/home-assistant.md#install) |
 
 ## Documentation

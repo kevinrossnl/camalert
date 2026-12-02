@@ -59,12 +59,15 @@ motion or with its own Home Assistant integration). Smart-TV browsers without We
 
 ## Browser extension
 
-1. Download `camalert-browser-X.Y.Z.zip` (Chrome, Edge) or `camalert-browser-firefox-X.Y.Z.zip` (Firefox 140 or
-   newer) from the [latest release](https://github.com/kevinrossnl/camalert/releases/latest).
-2. Chrome or Edge: unpack the zip, open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked**
-   and choose the unpacked folder. Once CamAlert is in the Chrome Web Store, install it from there instead (it then
-   updates by itself). Firefox: until CamAlert is on addons.mozilla.org, open `about:debugging`, **This Firefox**,
-   **Load Temporary Add-on** and choose the zip (it stays until Firefox restarts).
+1. Install CamAlert from the store of your browser; it then updates by itself:
+   - Chrome (and Brave, Vivaldi, Opera and other Chromium browsers): [Chrome Web Store](https://chromewebstore.google.com/detail/camalert/mkgplmdefbmoeanomlbicdafpmmljlmi)
+   - Edge: [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/camalert/fhceiahaaakejgpmfglcchicnkpodanc)
+   - Firefox 140 or newer: addons.mozilla.org (in review; until then see step 2)
+2. Without a store: download `camalert-browser-X.Y.Z.zip` (Chrome, Edge) or `camalert-browser-firefox-X.Y.Z.zip`
+   (Firefox) from the [latest release](https://github.com/kevinrossnl/camalert/releases/latest). Chrome or Edge:
+   unpack the zip, open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and choose the
+   unpacked folder. Firefox: open `about:debugging`, **This Firefox**, **Load Temporary Add-on** and choose the zip
+   (it stays until Firefox restarts).
 3. Open the extension's options. Enter the address of Home Assistant and a long-lived access token. Create the token
    in your Home Assistant profile (Security), preferably for a separate user that is not an administrator. Allow the
    extension access to that address when Chrome asks.

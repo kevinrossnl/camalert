@@ -24,6 +24,12 @@ class TestPrivacyCheck(unittest.TestCase):
             open(os.path.join(d, "a.md"), "w").write("rtsp://admin:<password>@192.168.1.20:554/x\nrtsp://user:{PASSWORD}@cam\n")
             self.assertEqual(C.problems(d, []), [])
 
+    def test_history_allows_the_public_owner_name_only(self):
+        deny = ["examplename", "vinro"]
+        self.assertEqual(C.history_problems("Docs: see https://kevinrossnl.github.io/camalert/", deny), [])
+        self.assertEqual(C.history_problems("Author: vinro\nmessage", deny), [2])
+        self.assertEqual(C.history_problems("ExampleName at home", deny), [1])
+
     def test_repository_is_clean(self):
         root = os.path.join(os.path.dirname(__file__), "..")
         self.assertEqual(C.problems(root, C.denylist()), [])

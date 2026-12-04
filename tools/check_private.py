@@ -44,6 +44,20 @@ def denylist():
 PUBLIC = ["kevinrossnl"]
 
 
+def public_removed(text):
+    """Lower-case text with the PUBLIC names blanked out (a denylisted part inside them is no finding)."""
+    low = text.lower()
+    for name in PUBLIC:
+        low = low.replace(name, " ")
+    return low
+
+
+def history_problems(text, deny):
+    """Numbers (1-based) of the denylist entries in commit authors and messages, PUBLIC names allowed."""
+    low = public_removed(text)
+    return [i + 1 for i, w in enumerate(deny) if w in low]
+
+
 def problems(root, deny):
     found = []
     for p in files(root):
@@ -52,9 +66,7 @@ def problems(root, deny):
             text = open(p, encoding="utf-8").read()
         except (UnicodeDecodeError, OSError):
             continue
-        low = text.lower()
-        for name in PUBLIC:
-            low = low.replace(name, " ")
+        low = public_removed(text)
         for i, line in enumerate(text.splitlines(), 1):
             for pat, what in GENERIC:
                 if pat.search(line):

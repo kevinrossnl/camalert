@@ -53,10 +53,11 @@ case "$area" in
     test -n "${CAMALERT_DENYLIST:-}" || { echo "secret CAMALERT_DENYLIST missing"; exit 1; }
     python3 tools/check_private.py .
     python3 tools/check_images.py .   # no EXIF/text/ICC metadata in images (#8)
+    # the commit history too, with the same exception as the files: the public GitHub owner name (PUBLIC)
     git log --format='%an %ae%n%B' | python3 -c '
-import os,re,sys
-deny=[w.strip().lower() for w in re.split(r"[\n,]",os.environ["CAMALERT_DENYLIST"]) if len(w.strip())>=3]
-t=sys.stdin.read().lower(); bad=[i+1 for i,w in enumerate(deny) if w in t]
+import sys; sys.path.insert(0, "tools")
+import check_private as C
+bad = C.history_problems(sys.stdin.read(), C.denylist())
 print("commit history: %d problems" % len(bad)); sys.exit(1 if bad else 0)'
     ;;
   ha)

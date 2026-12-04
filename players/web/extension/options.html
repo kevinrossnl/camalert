@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- CamAlert extension (#127, #131): options. The token and the MQTT password stay in chrome.storage.local (never
-     synced). -->
+<!-- CamAlert extension (#127, #131): options. The token, the sign-in (#136) and the MQTT password stay in
+     chrome.storage.local (never synced). -->
 <html><head><meta charset="utf-8"><title>CamAlert</title>
 <style>
   body { font-family: sans-serif; max-width: 34em; margin: 1.5em auto; padding: 0 1em; color: #222; }
@@ -19,6 +19,9 @@
   .row button { margin-top: .4em; }
   .row select { width: auto; margin-top: .4em; }
   #save-state { margin-top: 1.2em; }
+  [hidden] { display: none !important; } /* .row is a flex box: hidden must still hide it */
+  details { margin-top: 1em; }
+  summary { cursor: pointer; }
 </style></head>
 <body>
 <h1>CamAlert</h1>
@@ -29,10 +32,16 @@
     <option value="mqtt" data-t="MQTT broker over WebSocket"></option></select>
   <div id="ha-box">
   <label for="url" data-t="Home Assistant address"></label><input id="url" placeholder="http://192.168.1.20:8123">
+  <div class="row"><button type="button" id="signin" data-t="Sign in with Home Assistant"></button><span id="signin-state" class="small" role="status"></span></div>
+  <div class="row" id="signed-row" hidden><span class="small" data-t="Signed in with Home Assistant."></span>
+    <button type="button" id="signout" data-t="Sign out"></button></div>
+  <p class="small" data-t="Opens the login page of your Home Assistant; the extension then stays signed in. Preferably use a separate user that is not an administrator."></p>
+  <details id="token-box"><summary data-t="Access token instead (advanced)"></summary>
   <label for="token" data-t="Access token"></label><input id="token" type="password" autocomplete="new-password">
   <div class="row" id="token-row" hidden><span class="small" id="token-note" data-t="A token is saved. Leave the field empty to keep it."></span>
     <button type="button" id="token-remove" data-t="Remove token"></button></div>
   <p class="small" data-t="Create a long-lived access token in your Home Assistant profile, preferably for a separate user that is not an administrator."></p>
+  </details>
   </div>
   <div id="mqtt-box" hidden>
   <label for="mqtt_url" data-t="WebSocket address of the MQTT broker"></label><input id="mqtt_url" placeholder="ws://192.168.1.20:1884/mqtt">

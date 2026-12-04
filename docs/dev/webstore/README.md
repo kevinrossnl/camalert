@@ -177,6 +177,7 @@ broker) asks for it, for example when someone rings the doorbell.
 |---|---|
 | `storage` | Keeps the player's settings (name, go2rtc address, window position and size, language) and the address and access token of the user's own Home Assistant (or MQTT broker) in chrome.storage.local, on this computer only. |
 | `alarms` | A check every 30 seconds that reconnects to the user's Home Assistant when the service worker was stopped, so alerts keep arriving. |
+| `identity` | Signs in to the user's own Home Assistant with its login page (launchWebAuthFlow, OAuth 2 authorization code), so no access token has to be created and pasted. No Google or other account is used. |
 | `offscreen` | Plays the doorbell chime of an alert (AUDIO_PLAYBACK): a service worker cannot play sound. |
 | Host permissions (optional, `http://*/*` and `https://*/*`) | Asked at run time for exactly the addresses the user enters: their own Home Assistant (WebSocket API and camera pictures), and with MQTT their broker and go2rtc servers. These are local addresses that differ per home, so they cannot be listed in advance. No other site is accessed and no page content is read. |
 
@@ -197,9 +198,9 @@ anything unrelated to the single purpose, not used for creditworthiness or lendi
 
 ```text
 CamAlert needs the user's own Home Assistant with the CamAlert integration and go2rtc; there is no public demo
-server. To see it work: in Home Assistant create a long-lived access token (Profile > Security), enter the address
-and the token in the extension's options and add the discovered player under Settings > Devices & services; the
-action camalert.show then opens the alert window. The source and the end-to-end tests (players/web/tests/e2e) are at
+server. To see it work: enter the Home Assistant address in the extension's options and press "Sign in with Home
+Assistant" (or create a long-lived access token under Profile > Security and paste it instead), then add the
+discovered player under Settings > Devices & services; the action camalert.show then opens the alert window. The source and the end-to-end tests (players/web/tests/e2e) are at
 https://github.com/kevinrossnl/camalert.
 ```
 
@@ -213,7 +214,7 @@ https://github.com/kevinrossnl/camalert.
    **English**, upload the icon (`players/web/extension/icon.png`, 128x128), the four screenshots, the small promo
    tile `promo-440x280.png` and optionally the marquee `marquee-1400x560.png`, and fill in the homepage and support
    URL. Press **Save draft**. Then pick each other language at the top of the tab and paste its description.
-5. **Privacy** tab: paste the single purpose and the four permission justifications, answer *No* to remote code,
+5. **Privacy** tab: paste the single purpose and the five permission justifications, answer *No* to remote code,
    tick *Authentication information* and the three certifications, enter the privacy policy URL. **Save draft**.
 6. **Distribution** tab: *Free*, visibility **Public** (or **Unlisted** for a first test), all regions. **Save
    draft**.

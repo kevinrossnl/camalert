@@ -2681,6 +2681,34 @@ msgid "Remove token"
 msgstr "Usuń token"
 
 #: web
+msgid "Sign in with Home Assistant"
+msgstr "Zaloguj się przez Home Assistant"
+
+#: web
+msgid "Signed in with Home Assistant."
+msgstr "Zalogowano przez Home Assistant."
+
+#: web
+msgid "Sign out"
+msgstr "Wyloguj"
+
+#: web
+msgid "Signing in..."
+msgstr "Logowanie..."
+
+#: web
+msgid "Sign-in failed"
+msgstr "Logowanie nie powiodło się"
+
+#: web
+msgid "Opens the login page of your Home Assistant; the extension then stays signed in. Preferably use a separate user that is not an administrator."
+msgstr "Otwiera stronę logowania Home Assistant; potem rozszerzenie pozostaje zalogowane. Najlepiej użyć osobnego użytkownika, który nie jest administratorem."
+
+#: web
+msgid "Access token instead (advanced)"
+msgstr "Zamiast tego token dostępu (zaawansowane)"
+
+#: web
 msgid "Test go2rtc"
 msgstr "Testuj go2rtc"
 

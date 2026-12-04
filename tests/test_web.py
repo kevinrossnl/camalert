@@ -50,7 +50,7 @@ class TestWeb(unittest.TestCase):
         self.assertEqual(m["manifest_version"], 3)
         self.assertEqual(m["version"], build_web.version())
         self.assertEqual(m["background"], {"service_worker": "background.js", "type": "module"})
-        self.assertEqual(set(m["permissions"]), {"storage", "alarms", "offscreen"})
+        self.assertEqual(set(m["permissions"]), {"storage", "alarms", "offscreen", "identity"})  # identity: #136
         self.assertNotIn("host_permissions", m, "only optional host permissions, asked for the HA address")
         for f in ("background.js", "alert.html", "alert.js", "options.html", "options.js", "offscreen.html",
                   "offscreen.js", "popup.html", "popup.js", "icon.png", "chime.wav", "core/api.js", "core/ui.js",
@@ -80,7 +80,7 @@ class TestWeb(unittest.TestCase):
         self.assertEqual(m["version"], build_web.version())
         self.assertEqual(m["background"], {"page": "background.html", "persistent": True})
         self.assertIn('<script type="module" src="background.js">', page)
-        self.assertEqual(set(m["permissions"]), {"storage", "alarms"})
+        self.assertEqual(set(m["permissions"]), {"storage", "alarms", "identity"})
         self.assertEqual(m["optional_permissions"], ["http://*/*", "https://*/*"])
         gecko = m["browser_specific_settings"]["gecko"]
         self.assertEqual(gecko["id"], "camalert@camalert.invalid")

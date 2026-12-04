@@ -5,7 +5,8 @@
 // camalert/browser/* commands, auth/sign_path), the integration's static files (/camalert_static/ = www/), the
 // go2rtc view (/api/camalert/go2rtc/<id>/...: fake streams, frames, MJPEG (or one that stalls, #138); WebRTC refused
 // so the MJPEG fallback runs, or answered by a test's own peer, #143)
-// and /auth/token. Tests call fake.request(action, params) and get the browser's answer.
+// and Home Assistant's login (#136: /auth/authorize answers at once with a code for a redirect_uri on the client_id's
+// host, /auth/token gives and refreshes tokens, /auth/revoke). Tests call fake.request(action, params) and get the browser's answer.
 // #131: a second go2rtc server behind the view (/api/camalert/go2rtc/<id>/s2/...: STREAMS2), go2rtc itself without
 // Home Assistant (/api/streams, /api/frame.jpeg: the pictures of an MQTT player) and an MQTT broker over WebSocket
 // (/mqtt, QoS 0): fake.mqttPublish(topic, payload) and fake.mqtt.published.
@@ -92,6 +93,9 @@ export class FakeHA {
     this.authAttempts = 0; // logins over the WebSocket (with ip_ban_enabled each refused one counts)
     this.go2rtcStatus = null; // e.g. 401: every go2rtc request through the view is refused with it
     this.mqtt = { socks: new Set(), published: [], connects: [] };
+    this.tokenRequests = []; // #136: the forms posted to /auth/token
+    this.revoked = []; // refresh tokens revoked with /auth/revoke
+    this.authorized = []; // the query of every /auth/authorize
   }
 
   /** The fake broker (#131): one binary WebSocket per client; CONNECT, SUBSCRIBE and PUBLISH, QoS 0. */
@@ -317,10 +321,45 @@ export class FakeHA {
       }
       return;
     }
-    if (u.pathname === "/auth/token" && req.method === "POST") {
-      res.writeHead(200, { "Content-Type": "application/json" })
-        .end(JSON.stringify({ access_token: TOKEN, expires_in: 1800, token_type: "Bearer" }));
+    if (u.pathname === "/auth/authorize") { // the user signed in already: straight back with a code
+      const q = Object.fromEntries(u.searchParams);
+      this.authorized.push(q);
+      let ok = false;
+      try { // like Home Assistant's IndieAuth check: redirect_uri on the client_id's own scheme and host
+        const c = new URL(q.client_id);
+        const r = new URL(q.redirect_uri);
+        ok = c.protocol === r.protocol && c.host === r.host;
+      } catch (e) {
+        ok = false;
+      }
+      if (!ok) {
+        res.writeHead(400).end("invalid redirect_uri");
+        return;
+      }
+      const back = new URL(q.redirect_uri);
+      back.searchParams.set("code", "fake-code");
+      back.searchParams.set("state", q.state || "");
+      res.writeHead(302, { Location: back.toString() }).end();
       return;
+    }
+    if ((u.pathname === "/auth/token" || u.pathname === "/auth/revoke") && req.method === "POST") {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const form = Object.fromEntries(new URLSearchParams(Buffer.concat(chunks).toString("utf8")));
+      if (u.pathname === "/auth/revoke") {
+        this.revoked.push(form.token);
+        res.writeHead(200).end();
+        return;
+      }
+      this.tokenRequests.push(form);
+      const json = (status, body) => res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
+      if (form.grant_type === "authorization_code" && form.code === "wrong") return json(400, { error: "invalid_request" });
+      if (form.grant_type === "refresh_token" && this.revoked.includes(form.refresh_token)) {
+        return json(400, { error: "invalid_grant" });
+      }
+      const out = { access_token: TOKEN, expires_in: 1800, token_type: "Bearer" };
+      if (form.grant_type === "authorization_code") out.refresh_token = `fake-refresh-${this.tokenRequests.length}`;
+      return json(200, out);
     }
     res.writeHead(404).end();
   }

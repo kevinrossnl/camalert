@@ -102,6 +102,8 @@ test("a new player: readable 'not set' message, then the go2rtc address of Home 
   const options = await ctx.newPage();
   await options.goto(`chrome-extension://${extId}/options.html`);
   await options.fill("#url", fake.url);
+  await expect(options.locator("#token")).toBeHidden(); // #136: signing in comes first, the token is the alternative
+  await options.click("#token-box summary");
   await options.fill("#token", TOKEN);
   await options.click("button[type=submit]");
   const bid = await fake.connected();
@@ -360,4 +362,45 @@ test("the options page keeps the stored token when only the address changes", as
   } finally {
     await other.stop();
   }
+});
+
+test("sign in with Home Assistant instead of a token (#136): the login page, tokens, sign out", async () => {
+  const options = await ctx.newPage();
+  await options.goto(`chrome-extension://${extId}/options.html`);
+  await expect(options.locator("#signed-row")).toBeHidden();
+  fake.tokenRequests.length = 0;
+  fake.authorized.length = 0;
+  await options.click("#signin");
+  await expect(options.locator("#signed-row")).toBeVisible({ timeout: 15000 });
+  const redirect = `https://${extId}.chromiumapp.org/`; // the extension's own redirect address is the client_id
+  expect(fake.authorized).toHaveLength(1);
+  expect(fake.authorized[0]).toMatchObject({ response_type: "code", client_id: redirect, redirect_uri: redirect });
+  expect(fake.authorized[0].state).toMatch(/^[0-9a-f]{32}$/);
+  expect(fake.tokenRequests[0]).toEqual({ grant_type: "authorization_code", code: "fake-code", client_id: redirect });
+  const ha = await stored("ha");
+  expect(ha).toMatchObject({ mode: "ha", url: fake.url, token: "", auth: { client_id: redirect } });
+  expect(ha.auth.refresh_token).toMatch(/^fake-refresh-/);
+  expect(JSON.stringify(ha)).not.toContain(TOKEN); // the access token is never stored
+  await fake.connected(); // connected with the access token of the sign-in
+  await expect(options.locator("#state")).toHaveText("Connected to Home Assistant", { timeout: 10000 });
+  await expect(options.locator("#token-row")).toBeHidden(); // the pasted token was replaced
+  // an alert window gets the access token too
+  const page = await alert("garden");
+  await expect(page.locator("camalert-layer .win img[src^=\"blob:\"]").first()).toHaveAttribute("src", /^blob:/, { timeout: 15000 });
+  await hide(page);
+  // Save keeps the sign-in
+  await options.click("button[type=submit]");
+  await expect.poll(async () => (await stored("ha")).auth).toEqual(ha.auth);
+
+  await options.click("#signout"); // Home Assistant forgets the refresh token
+  await expect.poll(() => fake.revoked).toContain(ha.auth.refresh_token);
+  await expect.poll(async () => (await stored("ha")).auth).toBeUndefined();
+  await expect(options.locator("#signed-row")).toBeHidden();
+  await expect(options.locator("#state")).toHaveText("Not connected");
+
+  await options.locator("#token-box").evaluate((d) => { d.open = true; }); // back to the token for the tests after this
+  await options.fill("#token", TOKEN);
+  await options.click("button[type=submit]");
+  await fake.connected();
+  await options.close();
 });

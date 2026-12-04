@@ -19,6 +19,10 @@ actions and blueprint inputs stay backwards compatible.
   with the camera most players use filled in. Typing another address or camera stays possible. The same lists are in
   the player's options and in the form of a TV with a notification app. A browser player without a name of its own
   is called after the browser and system, e.g. *CamAlert Chrome (Windows)* (#137).
+- **Browser extension:** **Sign in with Home Assistant** in the options: Home Assistant's own login page (with
+  two-factor authentication if you use it) instead of creating and pasting a long-lived access token. The extension
+  stays signed in by itself; **Sign out** also removes the sign-in in Home Assistant. Pasting a token still works
+  (*Access token instead (advanced)*). The extension asks for the new `identity` permission for this (#136).
 
 ### Fixed
 

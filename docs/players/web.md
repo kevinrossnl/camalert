@@ -7,7 +7,7 @@ driven by the **CamAlert Home Assistant integration**: there is nothing else to 
 |---|---|---|
 | For | wall tablets (Fully Kiosk), smart-TV browsers, any browser | desktop PCs (Chrome, Edge, Firefox) |
 | Shows alerts | while the page (or a Home Assistant dashboard tab) is open | while the browser runs, no tab needed |
-| Sign-in | Home Assistant's own login | a long-lived access token |
+| Sign-in | Home Assistant's own login | Home Assistant's own login (#136), or a long-lived access token |
 | Sound | after one tap on the page | yes |
 
 Both are players like the others: Home Assistant shows them as devices with the same buttons, selects, actions and
@@ -70,15 +70,28 @@ motion or with its own Home Assistant integration). Smart-TV browsers without We
    unpack the zip, open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and choose the
    unpacked folder. Firefox: open `about:debugging`, **This Firefox**, **Load Temporary Add-on** and choose the zip
    (it stays until Firefox restarts).
-3. Open the extension's options. Enter the address of Home Assistant and a long-lived access token. Create the token
-   in your Home Assistant profile (Security), preferably for a separate user that is not an administrator. Allow the
-   extension access to that address when Chrome asks.
+3. Open the extension's options. Enter the address of Home Assistant and press **Sign in with Home Assistant**
+   (#136). Allow the extension access to that address when the browser asks; Home Assistant's own login page opens
+   (with two-factor authentication if you use it), preferably for a separate user that is not an administrator. The
+   extension then stays signed in. Instead of signing in you can paste a long-lived access token under **Access
+   token instead (advanced)** (create it in your Home Assistant profile, Security).
 4. Add the player in Home Assistant as above.
 
 An alert opens a small window in the corner of the screen (in front of the other windows,
 #138, #139). A mosaic fills the
 screen. The chime plays from the extension itself. The token stays in the browser's local extension storage; it is
 never synced and never logged.
+
+**Signing in** (#136) uses Home Assistant's OAuth 2 login, like the companion app. The browser opens
+`/auth/authorize` of your Home Assistant in a small window (`identity.launchWebAuthFlow`) and catches the answer
+at the extension's own redirect address (`https://<extension id>.chromiumapp.org/` in Chrome and Edge,
+`https://<hash>.extensions.allizom.org/` in Firefox). That address is also the client ID, so Home Assistant does
+not need internet access and no web page has to be hosted for it; Home Assistant lists the sign-in under your
+profile's *Refresh tokens* with that address. Only the refresh token is stored (local extension storage, like the
+token); the access token (30 minutes) stays in memory and is renewed by the extension. **Sign out** removes the
+refresh token in Home Assistant as well. When Home Assistant no longer accepts it (removed in the profile), the
+options page says *Sign in to Home Assistant*. Typing a token and saving replaces the sign-in; another Home
+Assistant address needs a new sign-in.
 
 **Options page** (#139). The connection state is shown on top: green when connected, red when Home Assistant
 refused the token (the extension then does not try again until a new token is saved, so Home Assistant's

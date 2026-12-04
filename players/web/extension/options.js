@@ -6,6 +6,7 @@
 import { DATA } from "./core/generated.js";
 import { ext } from "./ext.js";
 import { language, translator, webrtcWorks } from "./core/ui.js";
+import { authorizeUrl, clientId, codeFrom, exchange, newState, revoke } from "./core/signin.js";
 
 const $ = (id) => document.getElementById(id);
 const ask = (msg) => ext.runtime.sendMessage(Object.assign({ target: "background" }, msg));
@@ -96,6 +97,8 @@ async function load() {
   saved = (await ext.storage.local.get("ha")).ha || {};
   $("token").placeholder = saved.token ? "••••••••" : ""; // a stored token stays when the field is left empty
   $("token-row").hidden = !saved.token; // never the token itself, only that one is saved
+  $("signed-row").hidden = !signedIn(saved); // #136
+  if (saved.token) $("token-box").open = true;
   $("mode").value = r.ha.mode || "ha";
   put("mqtt_url", (r.ha.mqtt && r.ha.mqtt.url) || "");
   put("mqtt_user", (r.ha.mqtt && r.ha.mqtt.user) || "");
@@ -113,6 +116,13 @@ function showState(t, mode, state) {
   $("state").classList.toggle("bad", ["refused", "auth_failed"].includes(state));
   $("save-state").textContent = text;
 }
+
+/** #136: signed in with Home Assistant (a refresh token is kept). */
+function signedIn(ha) {
+  return !!(ha && ha.auth && ha.auth.refresh_token);
+}
+
+const bare = (u) => String(u || "").trim().replace(/\/$/, "");
 
 /** The origin of an address ("ws://host:1884/mqtt" -> "http://host:1884" for the permission), or null. */
 function origin(text, ws = false) {
@@ -136,7 +146,7 @@ $("f").addEventListener("submit", async (ev) => {
   const origins = [];
   if (mode === "ha") {
     if (!origin(url)) return $("url").focus();
-    if (!token && !saved.token) return $("token").focus();
+    if (!token && !saved.token && !(signedIn(saved) && bare(saved.url) === url)) return $("signin").focus();
     origins.push(`${origin(url)}/*`);
   } else {
     if (!origin(mqttUrl, true)) return $("mqtt_url").focus();
@@ -157,13 +167,61 @@ $("f").addEventListener("submit", async (ev) => {
   shown = formValues();
   const mqtt = { url: mqttUrl, user: $("mqtt_user").value.trim(),
                  password: $("mqtt_password").value || (old.mqtt && old.mqtt.password) || "" };
-  await ext.storage.local.set({ ha: { mode, url: url || old.url || "", token: token || old.token || "", mqtt } });
+  const next = { mode, url: url || old.url || "", token: token || old.token || "", mqtt };
+  // the sign-in stays for the same Home Assistant until a token is typed instead (#136)
+  if (signedIn(old) && !token && bare(old.url) === bare(next.url)) next.auth = old.auth;
+  else if (signedIn(old)) revoke((...a) => fetch(...a), bare(old.url), old.auth.refresh_token);
+  await ext.storage.local.set({ ha: next });
   await ask({ type: "connect" }); // reconnect now with these values, also when they did not change
   for (const id of FIELDS.concat(["name", "url", "mqtt_url", "mqtt_user"])) loadedValue[id] = String($(id).value);
   $("token").value = "";
   $("mqtt_password").value = "";
   setTimeout(load, 1500);
   setTimeout(() => { checkGo2rtc().catch(() => {}); }, 2000); // after the new hello reached Home Assistant
+});
+/** #136: Home Assistant's own login page (identity.launchWebAuthFlow), then the code for tokens. */
+$("signin").addEventListener("click", async () => {
+  const t = translator(language($("language").value));
+  const url = bare($("url").value);
+  const o = origin(url);
+  if (!o) return $("url").focus();
+  const note = $("signin-state");
+  // permissions.request first, before any await: Firefox only allows it directly in the click (#131)
+  if (!(await ext.permissions.request({ origins: [`${o}/*`] }))) {
+    note.textContent = t("Allow access to this Home Assistant");
+    return;
+  }
+  note.textContent = t("Signing in...");
+  try {
+    const redirect = ext.identity.getRedirectURL();
+    const state = newState();
+    const back = await ext.identity.launchWebAuthFlow({ url: authorizeUrl(url, redirect, state), interactive: true });
+    const tk = await exchange((...a) => fetch(...a), url, clientId(redirect), codeFrom(back, state));
+    const old = (await ext.storage.local.get("ha")).ha || {};
+    if (signedIn(old)) revoke((...a) => fetch(...a), bare(old.url), old.auth.refresh_token);
+    await ask({ type: "signed_in", tokens: tk });
+    await ext.storage.local.set({ ha: { mode: "ha", url, token: "", mqtt: old.mqtt || {},
+                                        auth: { client_id: tk.client_id, refresh_token: tk.refresh_token } } });
+    $("mode").value = "ha";
+    showMode();
+    loadedValue.url = url;
+    await ask({ type: "connect" });
+    note.textContent = "";
+    await load();
+    setTimeout(() => { checkGo2rtc().catch(() => {}); }, 2000);
+  } catch (e) {
+    note.textContent = `${t("Sign-in failed")} (${e.message})`;
+  }
+});
+$("signout").addEventListener("click", async () => {
+  const old = (await ext.storage.local.get("ha")).ha || {};
+  const next = Object.assign({}, old);
+  delete next.auth;
+  delete next.signin_expired;
+  await ext.storage.local.set({ ha: next });
+  if (signedIn(old)) await revoke((...a) => fetch(...a), bare(old.url), old.auth.refresh_token);
+  await ask({ type: "connect" });
+  await load();
 });
 $("token-remove").addEventListener("click", async () => {
   const old = (await ext.storage.local.get("ha")).ha || {};

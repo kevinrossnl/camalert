@@ -2681,6 +2681,34 @@ msgid "Remove token"
 msgstr "Supprimer le jeton"
 
 #: web
+msgid "Sign in with Home Assistant"
+msgstr "Se connecter avec Home Assistant"
+
+#: web
+msgid "Signed in with Home Assistant."
+msgstr "Connecté avec Home Assistant."
+
+#: web
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+#: web
+msgid "Signing in..."
+msgstr "Connexion..."
+
+#: web
+msgid "Sign-in failed"
+msgstr "Échec de la connexion"
+
+#: web
+msgid "Opens the login page of your Home Assistant; the extension then stays signed in. Preferably use a separate user that is not an administrator."
+msgstr "Ouvre la page de connexion de votre Home Assistant ; l'extension reste ensuite connectée. Utilisez de préférence un utilisateur distinct qui n'est pas administrateur."
+
+#: web
+msgid "Access token instead (advanced)"
+msgstr "Jeton d'accès à la place (avancé)"
+
+#: web
 msgid "Test go2rtc"
 msgstr "Tester go2rtc"
 

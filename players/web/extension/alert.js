@@ -13,7 +13,10 @@ async function main() {
   const sc = globalThis.screen || {}; // the screen this window is on (#139): its size, not the browser window's
   ask({ type: "place", screen: { left: sc.availLeft || 0, top: sc.availTop || 0, width: sc.availWidth,
                                   height: sc.availHeight } }).catch(() => {});
-  const token = r.token;
+  let token = r.token;
+  if (token) { // an access token of a sign-in lasts 30 minutes (#136): a fresh one now and then
+    setInterval(() => ask({ type: "token" }).then((t) => { if (t && t.token) token = t.token; }, () => {}), 5 * 60000);
+  }
   const shim = {
     settings: () => r.settings,
     readyText: () => (r.ready !== undefined ? r.ready : r.settings.ready_cameras),

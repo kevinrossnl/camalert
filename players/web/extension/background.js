@@ -14,12 +14,27 @@ import { MqttLink } from "./core/mqtt.js";
 import { HaSocket } from "./core/transport.js";
 import { windowGeometry } from "./core/ui.js";
 import { browserName, diagnosticsText } from "./core/report.js";
+import { TokenSource } from "./core/signin.js";
 
 const KEY = "player"; // settings of the player (no token)
-const HA_KEY = "ha"; // {mode: "ha" | "mqtt", url, token, mqtt: {url, user, password}}: local only, never synced
+// {mode: "ha" | "mqtt", url, token, auth: {client_id, refresh_token} (#136, signed in), signin_expired, mqtt: {url, user,
+// password}}: local only, never synced
+const HA_KEY = "ha";
 
 let cache = {};
 let ha = {};
+// #136: the access token: the pasted one, or one from the sign-in's refresh token (kept in memory, refreshed here)
+const tokens = new TokenSource({
+  get: () => ha,
+  onRefused: async () => { // the sign-in was revoked in Home Assistant: sign in again (the options page says so)
+    const cur = (await ext.storage.local.get(HA_KEY))[HA_KEY] || {};
+    if (!cur.auth) return;
+    const next = Object.assign({}, cur, { signin_expired: true });
+    delete next.auth;
+    await ext.storage.local.set({ [HA_KEY]: next });
+  },
+});
+const accessToken = () => (mode() === "mqtt" ? Promise.resolve("") : tokens.token().catch(() => ""));
 let player = null;
 let link = null;
 let popup = null; // {id, spec}
@@ -161,8 +176,8 @@ async function begin(force) {
   if (link) link.stop();
   link = null;
   const mq = ha.mqtt || {};
-  if (mode() === "mqtt" ? !mq.url : !ha.url || !ha.token) {
-    state = "not_set";
+  if (mode() === "mqtt" ? !mq.url : !ha.url || !(ha.token || (ha.auth && ha.auth.refresh_token))) {
+    state = mode() !== "mqtt" && ha.signin_expired ? "auth_failed" : "not_set";
     return;
   }
   const store = new Store({ load: () => cache, save: (obj) => { cache = obj; ext.storage.local.set({ [KEY]: obj }); } });
@@ -178,10 +193,10 @@ async function begin(force) {
       dnd: () => !!player.settings().dnd,
     });
   } else {
-    link = mine = new HaSocket({ url: haUrl.replace(/^http/, "ws") + "/api/websocket", token: async () => ha.token, WebSocket,
-                          log, onState });
+    link = mine = new HaSocket({ url: haUrl.replace(/^http/, "ws") + "/api/websocket", token: () => tokens.token(),
+                                 WebSocket, log, onState });
   }
-  player = new Player({ store, link, haUrl, token: async () => ha.token, direct: mode() === "mqtt" });
+  player = new Player({ store, link, haUrl, token: () => tokens.token(), direct: mode() === "mqtt" });
   player.setView(view);
   player.store.onChange((keys) => { // another go2rtc or other warm feeds: try their streams again
     if (["server", "more_servers", "ready_cameras"].some((k) => keys.includes(k))) { streamless.clear(); noWebrtc.clear(); }
@@ -198,7 +213,7 @@ async function diagnostics() {
     version: DATA.version, browser: browserName((globalThis.navigator && navigator.userAgent) || ""), mode: mode(),
     state: link && link.refused ? "refused" : state, check, ready: player ? player.readyText() : "",
     streamless: [...streamless], noWebrtc: [...noWebrtc], log: player ? player.logTail(20) : [],
-  }, [ha.token, (ha.mqtt || {}).password]);
+  }, [ha.token, tokens.current(), (ha.auth || {}).refresh_token, (ha.mqtt || {}).password]);
 }
 
 function cams(spec) {
@@ -253,10 +268,10 @@ function answer(msg, sender, reply) {
     // the stream list once per session (the <camera>_jpeg helpers), at most 2 s: then without it
     const known = player.configured() ? Promise.race([player.knownStreams().catch(() => null),
                                                       new Promise((r) => setTimeout(r, 2000))]) : Promise.resolve();
-    known.then(() => reply({
+    Promise.all([known, accessToken()]).then(([, token]) => reply({
       spec: popup.spec, settings: player.settings(), ready: player.readyText(),
       titles: Object.fromEntries(cams(popup.spec).map((c) => [c, player.title(c)])),
-      sources: sources(cams(popup.spec)), base: player.base(), haUrl: ha.url, token: mode() === "mqtt" ? "" : ha.token,
+      sources: sources(cams(popup.spec)), base: player.base(), haUrl: ha.url, token,
       direct: mode() === "mqtt", streamless: [...streamless], noWebrtc: [...noWebrtc],
     }));
     return;
@@ -319,7 +334,7 @@ function answer(msg, sender, reply) {
       return;
     }
     // the page tries WebRTC itself (#143: a service worker has no RTCPeerConnection), with the alert window's token
-    player.checkGo2rtc().then((r) => reply(Object.assign(r, { token: mode() === "mqtt" ? "" : ha.token })),
+    player.checkGo2rtc().then(async (r) => reply(Object.assign(r, { token: await accessToken() })),
                               () => reply({ state: "unreachable", cameras: [] }));
     return;
   }
@@ -331,6 +346,19 @@ function answer(msg, sender, reply) {
   if (msg.type === "no_stream") {
     if (typeof msg.cam === "string" && msg.cam.length <= 64) streamless.add(msg.cam);
     reply(null);
+    return;
+  }
+  if (msg.type === "token") { // an alert window that stays open longer than an access token lasts (#136)
+    if (!(popup && sender.tab && sender.tab.windowId === popup.id)) {
+      reply({ token: "" });
+      return;
+    }
+    accessToken().then((token) => reply({ token }));
+    return;
+  }
+  if (msg.type === "signed_in") { // the options page signed in (#136): its access token saves one refresh
+    tokens.seed(msg.tokens);
+    reply({});
     return;
   }
   if (msg.type === "connect") { // the options page saved the connection

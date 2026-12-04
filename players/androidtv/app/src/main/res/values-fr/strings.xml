@@ -117,7 +117,7 @@
     <string name="t_e5d9508c" formatted="false">Autres serveurs go2rtc</string>
     <string name="t_cc18fbef" formatted="false">Autres serveurs go2rtc, séparés par des virgules, chacun avec un préfixe facultatif : garden=http://192.168.1.20:1984. Leurs caméras s\'appellent alors garden.&lt;nom&gt; ; sans préfixe, elles gardent leur nom (s2.&lt;nom&gt; si le serveur principal a le même nom).</string>
     <string name="t_3fed7aa8" formatted="false">Port RTSP go2rtc</string>
-    <string name="t_90d56c33" formatted="false">Généralement 8554. Utilisé pour le direct et la liste des caméras.</string>
+    <string name="t_ca6ec819" formatted="false">Généralement 8554. Utilisé pour le direct au format RTSP.</string>
     <string name="t_0b093d4c" formatted="false">Caméra par défaut</string>
     <string name="t_141d4a26" formatted="false">Appuyez sur OK pour choisir parmi les caméras de go2rtc.</string>
     <string name="t_34d6c7d5" formatted="false">Vérifier les certificats</string>

@@ -578,7 +578,7 @@
   {
    "choices": null,
    "default": 8554,
-   "help": "Usually 8554. Used for live view and the camera list.",
+   "help": "Usually 8554. Used for live view in the RTSP format.",
    "id": "rtsp_port",
    "label": "go2rtc RTSP port",
    "level": "expert",

@@ -35,15 +35,16 @@ PLATFORMS = ("enigma2", "kodi", "androidtv")
 
 class Setting(object):
     __slots__ = ("id", "section", "level", "type", "default", "min", "max", "step", "unit", "choices", "label",
-                 "help", "kodi_label", "platforms", "keys", "defaults")
+                 "help", "kodi_label", "platforms", "keys", "defaults", "helps")
 
     def __init__(self, id, section, level, type, default, min=None, max=None, step=None, unit=None, choices=None,
-                 platforms=PLATFORMS, keys=None, label=None, help=None, kodi_label=None, defaults=None):
+                 platforms=PLATFORMS, keys=None, label=None, help=None, kodi_label=None, defaults=None, helps=None):
         self.id, self.section, self.level, self.type, self.default = id, section, level, type, default
         self.min, self.max, self.step, self.unit, self.choices = min, max, step, unit, choices
         self.platforms, self.keys = tuple(platforms), dict(keys or {})
         self.label, self.help, self.kodi_label = label, help, kodi_label
         self.defaults = dict(defaults or {})  # {platform: default} where a player has another default (#67)
+        self.helps = dict(helps or {})  # {platform: help} where the setting does something else on a player (#133)
 
     def key(self, platform):
         """Name of the setting on a platform (the id, unless it still differs, see keys)."""
@@ -52,6 +53,10 @@ class Setting(object):
     def default_for(self, platform=None):
         """The default on a platform (the schema default, unless that player has its own, see defaults)."""
         return self.defaults.get(platform, self.default)
+
+    def help_for(self, platform=None):
+        """The help text on a platform (the schema help, unless that player uses the setting differently, see helps)."""
+        return self.helps.get(platform, self.help)
 
     def __repr__(self):
         return "Setting(%r)" % self.id
@@ -63,7 +68,10 @@ SETTINGS = [
     S('source', 'general', 'basic', 'choice', 'go2rtc', choices=('go2rtc', 'direct'), platforms=('enigma2', 'kodi', 'androidtv'), label='Cameras via', help='go2rtc is recommended. Without go2rtc, list your cameras in %s', kodi_label=30012),
     S('server', 'general', 'basic', 'text', '', platforms=('enigma2', 'kodi', 'androidtv'), label='go2rtc address', help='Address of your go2rtc server, e.g. http://192.168.1.10:1984', kodi_label=30016),
     S('more_servers', 'general', 'advanced', 'text', '', platforms=('enigma2', 'kodi', 'androidtv'), label='More go2rtc servers', help='Other go2rtc servers, separated by commas, each with an optional prefix: garden=http://192.168.1.20:1984. Their cameras are called garden.<name>; without a prefix they keep their names (s2.<name> if the main server has the same name).', kodi_label=30960),
-    S('rtsp_port', 'general', 'expert', 'int', 8554, min=1, max=65535, step=1, platforms=('enigma2', 'kodi', 'androidtv'), label='go2rtc RTSP port', help='Usually 8554. Used for live view and the camera list.', kodi_label=30018),
+    S('rtsp_port', 'general', 'expert', 'int', 8554, min=1, max=65535, step=1, platforms=('enigma2', 'kodi', 'androidtv'), label='go2rtc RTSP port', help='Usually 8554. Used for live view and the camera list.', kodi_label=30018,
+      # #133: Kodi and Android TV have no camera list (channels) and use the port only for live view over RTSP
+      helps={'kodi': 'Usually 8554. Used for live view in the RTSP format.',
+             'androidtv': 'Usually 8554. Used for live view in the RTSP format.'}),
     S('camera', 'general', 'basic', 'text', '', platforms=('enigma2', 'kodi', 'androidtv'), label='Default camera', help='Press OK to choose from the cameras in go2rtc.', kodi_label=30024),
     S('verify_ssl', 'general', 'expert', 'bool', True, platforms=('enigma2', 'kodi', 'androidtv'), label='Check certificates', help='Turn off for a self-signed certificate (only in your own network).', kodi_label=30020),
     S('mosaic', 'general', 'advanced', 'text', '', platforms=('enigma2', 'kodi', 'androidtv'), label='Mosaic cameras', help='Press OK to choose up to 9 cameras for the mosaic. Empty = all.', kodi_label=30029),

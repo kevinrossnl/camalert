@@ -113,6 +113,19 @@ class TestSchema(unittest.TestCase):
         self.assertEqual(schema.validate({"live_volume": "x"}, "androidtv")[0]["live_volume"], 0)
         self.assertEqual(schema.validate({})[0]["live_volume"], 100)
 
+    def test_help_per_platform(self):
+        """#133: a player that uses a setting differently gets its own help; the others keep the schema help."""
+        port = next(s for s in schema.SETTINGS if s.id == "rtsp_port")
+        self.assertIn("camera list", port.help_for("enigma2"))
+        for p in ("kodi", "androidtv"):  # no camera list (channels) there: live view over RTSP only
+            self.assertNotIn("camera list", port.help_for(p), p)
+            self.assertIn("RTSP", port.help_for(p), p)
+        self.assertEqual(port.help_for(), port.help)
+        for s in schema.SETTINGS:  # helps only for platforms of the setting, and only where they differ
+            self.assertLessEqual(set(s.helps), set(s.platforms), s.id)
+            for p, h in s.helps.items():
+                self.assertNotEqual(h, s.help, (s.id, p))
+
     def test_migrate(self):
         e2 = schema.migrate({"foscam_poll": "True", "device_priority": "high", "chime": True, "skip_media": "True",
                              "duration": "30"}, "enigma2")

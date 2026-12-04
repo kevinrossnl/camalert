@@ -55,7 +55,7 @@ def _setting(s):
     default = s.default_for(PLATFORM)
     return {"id": s.id, "section": s.section, "level": s.level, "type": s.type, "default": default,
             "min": s.min, "max": s.max, "step": s.step, "unit": s.unit,
-            "choices": list(s.choices) if s.choices else None, "label": s.label, "help": s.help}
+            "choices": list(s.choices) if s.choices else None, "label": s.label, "help": s.help_for(PLATFORM)}
 
 
 # --- HTTP contract ----------------------------------------------------------------------------------------------------

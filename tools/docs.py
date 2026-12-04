@@ -122,7 +122,15 @@ def settings_block():
                 "|---|---|---|---|---|---|"]
         for s in rows:
             players = "all" if set(s.platforms) == set(schema.PLATFORMS) else ", ".join(PLAYER_NAMES[p] for p in s.platforms)
-            help_text = (s.help or "").replace("|", "\\|").replace("%s", "the camera file")
+            help_text = s.help or ""
+            others = {}  # #133: a player that uses the setting differently has its own help
+            for p in s.platforms:
+                if s.help_for(p) != s.help:
+                    others.setdefault(s.help_for(p), []).append(PLAYER_NAMES[p])
+            if others:
+                help_text = "%s: %s %s" % (", ".join(PLAYER_NAMES[p] for p in s.platforms if s.help_for(p) == s.help),
+                                           help_text, " ".join("%s: %s" % (", ".join(n), h) for h, n in others.items()))
+            help_text = help_text.replace("|", "\\|").replace("%s", "the camera file")
             out.append("| %s | %s | %s | %s | %s | %s |" % (s.label, _default(s), _values(s), s.level, players, help_text))
         out.append("")
     return "\n".join(out)

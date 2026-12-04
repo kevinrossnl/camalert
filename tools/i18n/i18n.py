@@ -130,7 +130,7 @@ def atv_runtime_texts():
     out = []
     for s in schema.for_platform("androidtv"):
         if s.level != "internal":
-            out += [x for x in (s.label, s.help) if x and x not in out]
+            out += [x for x in (s.label, s.help_for("androidtv")) if x and x not in out]
     out += [x for x in core_texts() if x not in out]
     return out
 

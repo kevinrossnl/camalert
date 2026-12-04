@@ -23,6 +23,8 @@ actions and blueprint inputs stay backwards compatible.
   two-factor authentication if you use it) instead of creating and pasting a long-lived access token. The extension
   stays signed in by itself; **Sign out** also removes the sign-in in Home Assistant. Pasting a token still works
   (*Access token instead (advanced)*). The extension asks for the new `identity` permission for this (#136).
+- **Browser extension:** the privacy policy is a page on the project site
+  (`https://kevinrossnl.github.io/camalert/privacy.html`), linked from the store listings and the start page (#140).
 
 ### Fixed
 

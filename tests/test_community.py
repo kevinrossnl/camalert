@@ -178,7 +178,8 @@ class ReleaseWorkflow(unittest.TestCase):
         """#80: the Pages site has a start page, built after the Kodi repository is in place."""
         step = next(s for s in self.wf["jobs"]["build"]["steps"] if "build_feed.py" in s.get("run", ""))
         run = step["run"]
-        self.assertIn('--index .github/pages/index.html --owner "${{ github.repository_owner }}"', run)
+        self.assertIn('--index .github/pages/index.html --privacy .github/pages/privacy.html '
+                      '--owner "${{ github.repository_owner }}"', run)  # privacy.html: #140
         self.assertLess(run.index("feed/kodi/"), run.index("build_feed.py"))
 
     def test_runs_the_ci_areas(self):

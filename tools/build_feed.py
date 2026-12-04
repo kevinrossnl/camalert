@@ -4,9 +4,13 @@
 #        build_feed.py <folder> --index <template> --owner <github owner>
 #            also writes <folder>/index.html, the start page of the site (#80), from the template
 #            (.github/pages/index.html); run it after the Kodi repository was copied to <folder>/kodi/
+#        build_feed.py <folder> --privacy <template> --owner <github owner>
+#            also writes <folder>/privacy.html, the privacy policy of the browser extension (#140), from the
+#            template (.github/pages/privacy.html) and docs/dev/webstore/privacy-policy.md
 import glob
 import gzip
 import hashlib
+import html
 import io
 import os
 import re
@@ -77,10 +81,57 @@ def write_index(folder, template, owner):
     return path
 
 
+POLICY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "dev", "webstore",
+                      "privacy-policy.md")
+
+
+def _inline(text):
+    """The Markdown of the policy inside a paragraph: **bold**, *italic*, `code`, <https://...> and [text](https://...)."""
+    out = html.escape(text, quote=False)
+    out = re.sub(r"&lt;(https://[^\s&]+)&gt;", lambda m: '<a href="%s">%s</a>' % (m.group(1), m.group(1)), out)
+    out = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', out)
+    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
+    out = re.sub(r"(?<![*\w])\*([^*\s][^*]*?)\*(?!\w)", r"<em>\1</em>", out)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    return out
+
+
+def policy_html(markdown):
+    """The policy as HTML: headings (#, ##) and paragraphs; anything else is refused, so the page never silently
+    differs from the Markdown."""
+    parts = []
+    for block in re.split(r"\n\s*\n", markdown.strip()):
+        lines = [l.strip() for l in block.splitlines()]
+        m = re.match(r"^(#{1,2}) (.+)$", lines[0])
+        if m and len(lines) == 1:
+            n = len(m.group(1))
+            parts.append("<h%d>%s</h%d>" % (n, _inline(m.group(2)), n))
+        elif any(re.match(r"^(#|[-*+] |\d+\. |>|\||```)", l) for l in lines):
+            raise ValueError("privacy policy: only headings and paragraphs are supported: %r" % lines[0])
+        else:
+            parts.append("<p>%s</p>" % _inline(" ".join(lines)))
+    return "\n".join(parts)
+
+
+def write_privacy(folder, template, owner, source=POLICY):
+    """Fill the privacy page template: @POLICY@ (from the Markdown policy) and @OWNER@."""
+    if not re.match(r"^[A-Za-z0-9-]+$", owner or ""):
+        raise ValueError("need a GitHub owner: %r" % (owner,))
+    page = open(template, encoding="utf-8").read()
+    page = page.replace("@POLICY@", policy_html(open(source, encoding="utf-8").read())).replace("@OWNER@", owner)
+    left = re.findall(r"@[A-Z_]+@", page)
+    if left:
+        raise ValueError("placeholders left in %s: %s" % (template, left))
+    path = os.path.join(folder, "privacy.html")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(page)
+    return path
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     opts = {}
-    for name in ("--index", "--owner"):
+    for name in ("--index", "--privacy", "--owner"):
         if name in args:
             i = args.index(name)
             opts[name] = args[i + 1]
@@ -89,3 +140,5 @@ if __name__ == "__main__":
     print(build(out))
     if "--index" in opts:
         print(write_index(out, opts["--index"], opts.get("--owner")))
+    if "--privacy" in opts:
+        print(write_privacy(out, opts["--privacy"], opts.get("--owner")))

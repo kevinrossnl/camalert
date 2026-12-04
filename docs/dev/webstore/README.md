@@ -9,7 +9,7 @@ uploaded automatically.
 | `screenshot-1-doorbell.png` … `screenshot-4-mqtt.png` | screenshots, 1280x800 |
 | `promo-440x280.png` | small promo tile |
 | `marquee-1400x560.png` | marquee promo tile (optional) |
-| [privacy-policy.md](privacy-policy.md) | the privacy policy the listing links to |
+| [privacy-policy.md](privacy-policy.md) | the privacy policy the listing links to (published as `privacy.html` on the project site, #140) |
 
 The screenshots show the real extension in Chromium against the fake Home Assistant of the tests, with the drawn
 demo cameras of `tools/readme_images.py` (never a real camera picture). Make them again after a visible change:
@@ -192,7 +192,10 @@ data with the user's own servers.)
 and leave every other type unticked. Tick all three certifications (not sold to third parties, not used for
 anything unrelated to the single purpose, not used for creditworthiness or lending).
 
-**Privacy policy URL:** `https://github.com/kevinrossnl/camalert/blob/main/docs/dev/webstore/privacy-policy.md`
+**Privacy policy URL:** `https://kevinrossnl.github.io/camalert/privacy.html` (the same text as
+[privacy-policy.md](privacy-policy.md), published on the project site with every release by `release.yml`, #140;
+GitHub's own file pages answer 503 to the store's check). Use this address in the Chrome Web Store, Edge Add-ons and
+Firefox Add-ons listings.
 
 ## Test instructions for the review
 

@@ -2688,23 +2688,23 @@ msgstr "Ein Token ist gespeichert. Lass das Feld leer, um es zu behalten."
 msgid "Remove token"
 msgstr "Token entfernen"
 
-#: web
+#: web desk
 msgid "Sign in with Home Assistant"
 msgstr "Mit Home Assistant anmelden"
 
-#: web
+#: web desk
 msgid "Signed in with Home Assistant."
 msgstr "Mit Home Assistant angemeldet."
 
-#: web
+#: web desk
 msgid "Sign out"
 msgstr "Abmelden"
 
-#: web
+#: web desk
 msgid "Signing in..."
 msgstr "Anmelden..."
 
-#: web
+#: web desk
 msgid "Sign-in failed"
 msgstr "Anmeldung fehlgeschlagen"
 
@@ -2712,7 +2712,7 @@ msgstr "Anmeldung fehlgeschlagen"
 msgid "Opens the login page of your Home Assistant; the extension then stays signed in. Preferably use a separate user that is not an administrator."
 msgstr "Öffnet die Anmeldeseite deines Home Assistant; danach bleibt die Erweiterung angemeldet. Nutze am besten einen eigenen Benutzer, der kein Administrator ist."
 
-#: web
+#: web desk
 msgid "Access token instead (advanced)"
 msgstr "Stattdessen Zugriffstoken (erweitert)"
 
@@ -2871,3 +2871,7 @@ msgstr "Mit Windows starten"
 #: desk
 msgid "Start when I sign in"
 msgstr "Beim Anmelden starten"
+
+#: desk
+msgid "Opens the login page of your Home Assistant in your browser; CamAlert then stays signed in. Preferably use a separate user that is not an administrator."
+msgstr "Öffnet die Anmeldeseite deines Home Assistant im Browser; danach bleibt CamAlert angemeldet. Nutze am besten einen eigenen Benutzer, der kein Administrator ist."

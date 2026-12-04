@@ -11,11 +11,13 @@ public partial class App
 {
     private const int TestSeconds = 30;
     private bool _testNext;
+    private bool _signInRefused;
+    private TokenSource? _tokens;
 
     internal DesktopPlayer? Player { get; private set; }
 
     /// <summary>connecting, connected, refused, not_set, closed</summary>
-    internal string LinkState => Player?.Link is { } l ? (l.Refused ? "refused" : l.State) : "not_set";
+    internal string LinkState => _signInRefused ? "refused" : Player?.Link is { } l ? (l.Refused ? "refused" : l.State) : "not_set";
 
     private void StartPlayer()
     {
@@ -34,7 +36,18 @@ public partial class App
         }
         else if (conn.IsSet && !conn.IsMqtt)
         {
-            link = new HaLink(HaLink.SocketUrl(conn.Url), () => Files.LoadConnection().Token, LinkLog);
+            _tokens = new TokenSource(Files.LoadConnection, Http);
+            if (_pendingSeed is { } ps) _tokens.Seed(ps); // the access token that came with the sign-in
+            _pendingSeed = null;
+            _tokens.Refused += () =>
+            {
+                // the sign-in was revoked in Home Assistant (signed out in the profile, user removed): sign in again
+                _signInRefused = true;
+                Player?.Log("Home Assistant no longer accepts the sign-in: sign in again", true);
+                Player?.Link?.Stop();
+            };
+            var tokens = _tokens;
+            link = new HaLink(HaLink.SocketUrl(conn.Url), tokens.Token, LinkLog);
         }
         Player = new DesktopPlayer(store, new AppView(this), new SystemClock(), Http, link);
         Player.LogLine += Write;
@@ -46,7 +59,43 @@ public partial class App
         Player.Start();
     }
 
-    internal void Reconnect() => Dispatcher.UIThread.Post(StartPlayer);
+    internal void Reconnect() => Dispatcher.UIThread.Post(() =>
+    {
+        _signInRefused = false;
+        StartPlayer();
+    });
+
+    private SignInTokens? _pendingSeed;
+
+    /// <summary>Sign in with Home Assistant (#136): its login page in the default browser; the refresh token is kept
+    /// (encrypted) and the player connects with it.</summary>
+    internal async Task<SignInTokens> SignInWithHomeAssistant(string haUrl)
+    {
+        var page = "<!DOCTYPE html><meta charset=\"utf-8\"><title>CamAlert</title><body style=\"font-family:sans-serif;margin:3em\">"
+                   + System.Net.WebUtility.HtmlEncode(T("Signed in with Home Assistant.")) + "</body>";
+        var t = await SignIn.Run(Http, haUrl, OpenBrowser, page, TimeSpan.FromMinutes(5));
+        var old = Files.LoadConnection();
+        if (old.SignedIn) _ = SignIn.Revoke(Http, old.Url, old.RefreshToken);
+        Files.SaveConnection(old with { Mode = "ha", Url = haUrl, Token = "", ClientId = t.ClientId, RefreshToken = t.RefreshToken });
+        _pendingSeed = t;
+        Player?.Log("signed in with Home Assistant");
+        Reconnect();
+        return t;
+    }
+
+    internal async Task SignOut()
+    {
+        var c = Files.LoadConnection();
+        if (c.SignedIn) await SignIn.Revoke(Http, c.Url, c.RefreshToken);
+        Files.SaveConnection(c with { ClientId = "", RefreshToken = "" });
+        Reconnect();
+    }
+
+    internal static void OpenBrowser(string url)
+    {
+        if (!url.StartsWith("http://", StringComparison.Ordinal) && !url.StartsWith("https://", StringComparison.Ordinal)) return;
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+    }
 
     internal JsonObject PlayerSettings() => Player?.Store.Settings() ?? PlayerStore.Defaults();
 
@@ -111,7 +160,8 @@ public partial class App
         lines.Add("");
         lines.Add("Log:");
         lines.AddRange(Player?.LogTail(20) ?? []);
-        return Report.DiagnosticsText($"CamAlert desktop app {Version}", lines, [conn.Token, conn.MqttPassword]);
+        return Report.DiagnosticsText($"CamAlert desktop app {Version}", lines,
+                                      [conn.Token, conn.MqttPassword, conn.RefreshToken, _tokens?.Current]);
     }
 
     internal async Task<PlayerReport> ProblemReport()
@@ -124,7 +174,7 @@ public partial class App
                              DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         var conn = Files.LoadConnection();
         var text = Report.Text(r);
-        foreach (var s in new[] { conn.Token, conn.MqttPassword })
+        foreach (var s in new[] { conn.Token, conn.MqttPassword, conn.RefreshToken, _tokens?.Current ?? "" })
         {
             if (s.Length >= 4) text = text.Replace(s, "***");
         }

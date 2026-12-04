@@ -8,13 +8,17 @@ namespace CamAlert.Desktop.Core;
 /// How the app reaches Home Assistant: its WebSocket with a long-lived access token (default), or an MQTT broker
 /// over WebSocket (#131). The token and the MQTT password are secrets: stored encrypted, never logged or shown.
 /// </summary>
+/// <param name="ClientId">client_id of a sign-in with Home Assistant (#136), with <paramref name="RefreshToken"/></param>
 public sealed record Connection(string Mode = "ha", string Url = "", string Token = "", string MqttUrl = "",
-                                string MqttUser = "", string MqttPassword = "")
+                                string MqttUser = "", string MqttPassword = "", string ClientId = "", string RefreshToken = "")
 {
     public bool IsMqtt => Mode == "mqtt";
 
-    /// <summary>Enough to try: an address and a token, or an MQTT broker address.</summary>
-    public bool IsSet => IsMqtt ? MqttUrl.Length > 0 : Url.Length > 0 && Token.Length > 0;
+    /// <summary>Signed in with Home Assistant (instead of a pasted token).</summary>
+    public bool SignedIn => RefreshToken.Length > 0;
+
+    /// <summary>Enough to try: an address and a token or a sign-in, or an MQTT broker address.</summary>
+    public bool IsSet => IsMqtt ? MqttUrl.Length > 0 : Url.Length > 0 && (Token.Length > 0 || SignedIn);
 
     /// <summary>The connection as the engine's <c>conn</c> (it keeps the secrets in memory only).</summary>
     public JsonObject ToEngine() => new()

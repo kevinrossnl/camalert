@@ -2688,23 +2688,23 @@ msgstr "Un jeton est enregistré. Laissez le champ vide pour le conserver."
 msgid "Remove token"
 msgstr "Supprimer le jeton"
 
-#: web
+#: web desk
 msgid "Sign in with Home Assistant"
 msgstr "Se connecter avec Home Assistant"
 
-#: web
+#: web desk
 msgid "Signed in with Home Assistant."
 msgstr "Connecté avec Home Assistant."
 
-#: web
+#: web desk
 msgid "Sign out"
 msgstr "Se déconnecter"
 
-#: web
+#: web desk
 msgid "Signing in..."
 msgstr "Connexion..."
 
-#: web
+#: web desk
 msgid "Sign-in failed"
 msgstr "Échec de la connexion"
 
@@ -2712,7 +2712,7 @@ msgstr "Échec de la connexion"
 msgid "Opens the login page of your Home Assistant; the extension then stays signed in. Preferably use a separate user that is not an administrator."
 msgstr "Ouvre la page de connexion de votre Home Assistant ; l'extension reste ensuite connectée. Utilisez de préférence un utilisateur distinct qui n'est pas administrateur."
 
-#: web
+#: web desk
 msgid "Access token instead (advanced)"
 msgstr "Jeton d'accès à la place (avancé)"
 
@@ -2871,3 +2871,7 @@ msgstr "Démarrer avec Windows"
 #: desk
 msgid "Start when I sign in"
 msgstr "Démarrer à la connexion"
+
+#: desk
+msgid "Opens the login page of your Home Assistant in your browser; CamAlert then stays signed in. Preferably use a separate user that is not an administrator."
+msgstr "Ouvre la page de connexion de votre Home Assistant dans votre navigateur ; CamAlert reste ensuite connecté. Utilisez de préférence un utilisateur distinct qui n'est pas administrateur."

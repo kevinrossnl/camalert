@@ -45,7 +45,13 @@
         <ComboBox x:Name="Mode" SelectionChanged="OnModeChanged" />
         <!-- Home Assistant (Classes ha) or MQTT (Classes mqtt): shown by the connection choice -->
         <TextBlock x:Name="UrlLabel" Classes="label ha" />
-        <TextBox x:Name="Url" Classes="ha" Watermark="http://192.168.1.20:8123" />
+        <TextBox x:Name="Url" Classes="ha" Watermark="http://192.168.1.20:8123 or http://192.168.1.20" />
+        <WrapPanel x:Name="SignInRow" Classes="ha" Margin="0,10,0,0">
+          <Button x:Name="SignInButton" Classes="accent" Margin="0,0,8,6" Click="OnSignIn" />
+          <Button x:Name="SignOutButton" Margin="0,0,8,6" Click="OnSignOut" IsVisible="False" />
+          <TextBlock x:Name="SignInState" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </WrapPanel>
+        <TextBlock x:Name="SignInHelp" Classes="help ha" />
         <TextBlock x:Name="TokenLabel" Classes="label ha" />
         <TextBox x:Name="Token" Classes="ha" PasswordChar="●" />
         <WrapPanel x:Name="TokenSaved" Margin="0,6,0,0" IsVisible="False">

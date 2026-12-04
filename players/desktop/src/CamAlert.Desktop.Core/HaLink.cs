@@ -37,7 +37,7 @@ public sealed class HaLink : ILink
 {
     public static readonly int[] Retry = [1, 2, 5, 10, 30];
     private readonly Uri _url;
-    private readonly Func<string> _token;
+    private readonly Func<Task<string?>> _token;
     private readonly Action<string, bool> _log;
     private readonly Func<Uri, CancellationToken, Task<WebSocket>> _connect;
     private Func<JsonObject> _hello = () => new JsonObject();
@@ -48,10 +48,10 @@ public sealed class HaLink : ILink
     private int _failures;
 
     /// <param name="url">ws(s)://host:8123/api/websocket</param>
-    /// <param name="token">the access token (read when signing in)</param>
+    /// <param name="token">the access token (asked for at every login: a sign-in refreshes it)</param>
     /// <param name="log">log line (never with the token)</param>
     /// <param name="connect">opens the WebSocket (tests: an in-memory one)</param>
-    public HaLink(Uri url, Func<string> token, Action<string, bool> log,
+    public HaLink(Uri url, Func<Task<string?>> token, Action<string, bool> log,
                   Func<Uri, CancellationToken, Task<WebSocket>>? connect = null)
     {
         _url = url;
@@ -155,7 +155,7 @@ public sealed class HaLink : ILink
             {
                 case "auth_required":
                 {
-                    var token = _token();
+                    var token = await _token().ConfigureAwait(false);
                     if (string.IsNullOrEmpty(token))
                     {
                         SetState("auth_failed");

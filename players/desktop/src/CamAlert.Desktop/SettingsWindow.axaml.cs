@@ -56,7 +56,10 @@ public partial class SettingsWindow : Window
         Mode.ItemsSource = new[] { new ComboBoxItem { Content = t("Home Assistant"), Tag = "ha" },
                                    new ComboBoxItem { Content = t("MQTT broker over WebSocket"), Tag = "mqtt" } };
         UrlLabel.Text = t("Home Assistant address");
-        TokenLabel.Text = t("Access token");
+        TokenLabel.Text = t("Access token instead (advanced)");
+        SignInButton.Content = t("Sign in with Home Assistant");
+        SignOutButton.Content = t("Sign out");
+        SignInHelp.Text = t("Opens the login page of your Home Assistant in your browser; CamAlert then stays signed in. Preferably use a separate user that is not an administrator.");
         TokenNote.Text = t("A token is saved. Leave the field empty to keep it.");
         TokenRemove.Content = t("Remove token");
         TokenHelp.Text = t("Create a long-lived access token in your Home Assistant profile, preferably for a separate user that is not an administrator.");
@@ -99,6 +102,7 @@ public partial class SettingsWindow : Window
         Url.Text = c.Url;
         _tokenSaved = c.Token.Length > 0;
         TokenSaved.IsVisible = _tokenSaved && !c.IsMqtt;
+        ShowSignIn(c);
         MqttUrl.Text = c.MqttUrl;
         MqttUser.Text = c.MqttUser;
         VersionText.Text = $"CamAlert {_app.Version} · LibVLC {Vlc.Version} · {App.RuntimeInformationText()}";
@@ -170,7 +174,7 @@ public partial class SettingsWindow : Window
     private void OnModeChanged(object? sender, SelectionChangedEventArgs e)
     {
         var mqtt = Selected(Mode) == "mqtt";
-        foreach (var c in new Control[] { UrlLabel, Url, TokenLabel, Token, TokenHelp }) Show(c, !mqtt);
+        foreach (var c in new Control[] { UrlLabel, Url, SignInRow, SignInHelp, TokenLabel, Token, TokenHelp }) Show(c, !mqtt);
         foreach (var c in new Control[] { MqttUrlLabel, MqttUrl, MqttUserLabel, MqttUser, MqttPasswordLabel, MqttPassword })
             Show(c, mqtt);
         TokenSaved.IsVisible = !mqtt && _tokenSaved;
@@ -181,6 +185,50 @@ public partial class SettingsWindow : Window
         if (c.IsVisible == on) return;
         c.IsVisible = on;
         c.InvalidateMeasure();
+    }
+
+    private void ShowSignIn(Connection c)
+    {
+        SignOutButton.IsVisible = c.SignedIn;
+        SignInState.Text = c.SignedIn ? _t("Signed in with Home Assistant.") : "";
+    }
+
+    /// <summary>Sign in with Home Assistant (#136): its login page in the browser, then CamAlert stays signed in.</summary>
+    private async void OnSignIn(object? sender, RoutedEventArgs e)
+    {
+        var url = Connection.NormalizeHaUrl(Url.Text);
+        if (url is null)
+        {
+            SaveState.Text = _t("Check the Home Assistant address, for example http://192.168.1.20:8123");
+            return;
+        }
+        SignInButton.IsEnabled = false;
+        SignInState.Text = _t("Signing in...");
+        try
+        {
+            await _app.SignInWithHomeAssistant(url);
+            ShowSignIn(_app.Files.LoadConnection());
+            _tokenSaved = false;
+            TokenSaved.IsVisible = false;
+            Mode.SelectedIndex = 0;
+            ShowState();
+        }
+        catch (Exception ex)
+        {
+            App.Log("sign-in: " + ex.Message);
+            SignInState.Text = _t("Sign-in failed");
+        }
+        finally
+        {
+            SignInButton.IsEnabled = true;
+        }
+    }
+
+    private async void OnSignOut(object? sender, RoutedEventArgs e)
+    {
+        await _app.SignOut();
+        ShowSignIn(_app.Files.LoadConnection());
+        ShowState();
     }
 
     private void OnRemoveToken(object? sender, RoutedEventArgs e)
@@ -247,7 +295,9 @@ public partial class SettingsWindow : Window
         var typed = (Token.Text ?? "").Trim();
         var token = typed.Length > 0 ? typed : _tokenRemoved ? "" : old.Token;
         var password = (MqttPassword.Text ?? "").Length > 0 ? MqttPassword.Text! : old.MqttPassword;
-        var next = new Connection(mqtt ? "mqtt" : "ha", url, token, mqttUrl, (MqttUser.Text ?? "").Trim(), password);
+        var keepSignIn = typed.Length == 0 && url == old.Url; // a pasted token or another Home Assistant ends the sign-in
+        var next = new Connection(mqtt ? "mqtt" : "ha", url, token, mqttUrl, (MqttUser.Text ?? "").Trim(), password,
+                                  keepSignIn ? old.ClientId : "", keepSignIn ? old.RefreshToken : "");
         Token.Text = "";
         MqttPassword.Text = "";
         _tokenRemoved = false;
@@ -255,6 +305,7 @@ public partial class SettingsWindow : Window
         TokenSaved.IsVisible = _tokenSaved && !next.IsMqtt;
         Url.Text = next.Url;
         MqttUrl.Text = next.MqttUrl;
+        if (old.SignedIn && !next.SignedIn) _ = SignIn.Revoke(_app.Http, old.Url, old.RefreshToken);
         if (next == old && _app.LinkState is "connected" or "connecting") return true;
         _app.Files.SaveConnection(next);
         _app.Reconnect();

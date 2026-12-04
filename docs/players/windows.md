@@ -21,9 +21,12 @@ the app. An installer or zip that is not signed makes Windows SmartScreen ask on
 
 1. Start CamAlert. The first time the settings window opens (later: click the CamAlert icon in the notification area,
    or start CamAlert again).
-2. **Connection: Home Assistant.** Enter the address of Home Assistant (`http://192.168.1.20:8123`) and a long-lived
-   access token. Create the token in your Home Assistant profile (Security), preferably for a separate user that is
-   not an administrator.
+2. **Connection: Home Assistant.** Enter the address of Home Assistant (`http://192.168.1.20:8123`) and press
+   **Sign in with Home Assistant**: Home Assistant's own login page opens in your browser (with two-factor
+   authentication if you use it), and CamAlert stays signed in from then on (#136, as the browser extension).
+   Preferably sign in as a separate user that is not an administrator. **Sign out** also removes the sign-in in Home
+   Assistant (and Home Assistant's profile page lists it under *Refresh tokens*). Instead of signing in you can paste
+   a long-lived access token (*Access token instead (advanced)*), created in your Home Assistant profile (Security).
 3. Enter the **go2rtc address** (`http://192.168.1.10:1984`) and, when your go2rtc does not use port 8554 for RTSP,
    the **go2rtc RTSP port**. Leave the address empty to let Home Assistant send it when you add the player (#122).
 4. Press **Save**. In Home Assistant, go to **Settings › Devices & services**: the player is listed as discovered.
@@ -69,7 +72,7 @@ player uses. Home Assistant can change *Window position*, *Window size*, *Do not
 the other players.
 
 Files are in `%LOCALAPPDATA%\CamAlert` (the Microsoft Store version keeps them in its own app data): `player.json`
-(id, name, settings), `connection.json` (the connection; the access token and the MQTT password are encrypted with
+(id, name, settings), `connection.json` (the connection; the sign-in, the access token and the MQTT password are encrypted with
 Windows' data protection for your user, so another user or computer cannot read them), `camalert.log` (without
 tokens or passwords). Uninstalling keeps them; delete the folder to start fresh.
 
@@ -85,6 +88,9 @@ full report (no passwords or tokens) to paste into it ([troubleshooting](../user
 - The app talks to go2rtc directly, so the PC must reach go2rtc in the local network (HTTP port 1984 and RTSP port
   8554). A firewall in between: allow them, or the app falls back to single frames.
 - Several go2rtc servers (*More go2rtc servers*, #131) and talking back (#98) are not in the desktop app yet.
+- The desktop app connects to Home Assistant (or the MQTT broker) itself and opens no port of its own: it has no
+  HTTP API and is not announced with zeroconf like the TV players, so Windows asks no firewall question and Home
+  Assistant lists it once (as the browser extension).
 
 ## Why this stack
 

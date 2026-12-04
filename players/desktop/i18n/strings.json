@@ -86,5 +86,12 @@
   "Start when I sign in",
   "Camera not reachable",
   "Doorbell",
-  "ALARM"
+  "ALARM",
+  "Signed in with Home Assistant.",
+  "Access token instead (advanced)",
+  "Sign in with Home Assistant",
+  "Sign out",
+  "Opens the login page of your Home Assistant in your browser; CamAlert then stays signed in. Preferably use a separate user that is not an administrator.",
+  "Signing in...",
+  "Sign-in failed"
 ]

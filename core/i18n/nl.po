@@ -2688,23 +2688,23 @@ msgstr "Er is een token opgeslagen. Laat het veld leeg om het te houden."
 msgid "Remove token"
 msgstr "Token verwijderen"
 
-#: web
+#: web desk
 msgid "Sign in with Home Assistant"
 msgstr "Inloggen met Home Assistant"
 
-#: web
+#: web desk
 msgid "Signed in with Home Assistant."
 msgstr "Ingelogd met Home Assistant."
 
-#: web
+#: web desk
 msgid "Sign out"
 msgstr "Uitloggen"
 
-#: web
+#: web desk
 msgid "Signing in..."
 msgstr "Inloggen..."
 
-#: web
+#: web desk
 msgid "Sign-in failed"
 msgstr "Inloggen mislukt"
 
@@ -2712,7 +2712,7 @@ msgstr "Inloggen mislukt"
 msgid "Opens the login page of your Home Assistant; the extension then stays signed in. Preferably use a separate user that is not an administrator."
 msgstr "Opent de inlogpagina van je Home Assistant; daarna blijft de extensie ingelogd. Gebruik bij voorkeur een aparte gebruiker die geen beheerder is."
 
-#: web
+#: web desk
 msgid "Access token instead (advanced)"
 msgstr "Toegangstoken in plaats daarvan (geavanceerd)"
 
@@ -2871,3 +2871,7 @@ msgstr "Starten met Windows"
 #: desk
 msgid "Start when I sign in"
 msgstr "Starten als ik me aanmeld"
+
+#: desk
+msgid "Opens the login page of your Home Assistant in your browser; CamAlert then stays signed in. Preferably use a separate user that is not an administrator."
+msgstr "Opent de inlogpagina van je Home Assistant in je browser; daarna blijft CamAlert ingelogd. Gebruik bij voorkeur een aparte gebruiker die geen beheerder is."

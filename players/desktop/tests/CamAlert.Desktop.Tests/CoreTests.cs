@@ -44,6 +44,8 @@ public class ConnectionTests
         Assert.False(new Connection().IsSet);
         Assert.False(new Connection(Url: "http://192.168.1.20:8123").IsSet);
         Assert.True(new Connection(Url: "http://192.168.1.20:8123", Token: "t").IsSet);
+        Assert.True(new Connection(Url: "http://192.168.1.20:8123", RefreshToken: "r").IsSet);
+        Assert.True(new Connection(RefreshToken: "r").SignedIn);
         Assert.True(new Connection(Mode: "mqtt", MqttUrl: "ws://192.168.1.20:1884/mqtt").IsSet);
         var e = new Connection(Mode: "mqtt", MqttUrl: "ws://b", MqttUser: "u", MqttPassword: "p").ToEngine();
         Assert.Equal("mqtt", Json.Str(e, "mode"));
@@ -66,11 +68,13 @@ public class FilesTests : IDisposable
     {
         var f = new AppFiles(_dir, new FakeProtector());
         Assert.False(f.LoadConnection().IsSet);
-        var c = new Connection(Url: "http://192.168.1.20:8123", Token: "secret-token-123", MqttPassword: "mqtt-pass");
+        var c = new Connection(Url: "http://192.168.1.20:8123", Token: "secret-token-123", MqttPassword: "mqtt-pass",
+                               ClientId: "http://127.0.0.1:5000/", RefreshToken: "refresh-secret");
         f.SaveConnection(c);
         var raw = File.ReadAllText(Path.Combine(_dir, AppFiles.ConnectionFile));
         Assert.DoesNotContain("secret-token-123", raw);
         Assert.DoesNotContain("mqtt-pass", raw);
+        Assert.DoesNotContain("refresh-secret", raw);
         Assert.Equal(c, f.LoadConnection());
         Assert.False(File.Exists(Path.Combine(_dir, AppFiles.ConnectionFile + ".tmp")));
         // a token of another user or computer cannot be read: empty, not garbage

@@ -54,7 +54,9 @@ public sealed class AppFiles(string folder, ISecretProtector protector)
             Token: Secret(Json.Str(o, "token")),
             MqttUrl: Json.Str(o, "mqtt_url"),
             MqttUser: Json.Str(o, "mqtt_user"),
-            MqttPassword: Secret(Json.Str(o, "mqtt_password")));
+            MqttPassword: Secret(Json.Str(o, "mqtt_password")),
+            ClientId: Json.Str(o, "client_id"),
+            RefreshToken: Secret(Json.Str(o, "refresh_token")));
     }
 
     public void SaveConnection(Connection c)
@@ -67,6 +69,8 @@ public sealed class AppFiles(string folder, ISecretProtector protector)
             ["mqtt_url"] = c.MqttUrl,
             ["mqtt_user"] = c.MqttUser,
             ["mqtt_password"] = c.MqttPassword.Length > 0 ? protector.Protect(c.MqttPassword) : "",
+            ["client_id"] = c.ClientId,
+            ["refresh_token"] = c.RefreshToken.Length > 0 ? protector.Protect(c.RefreshToken) : "",
         });
     }
 

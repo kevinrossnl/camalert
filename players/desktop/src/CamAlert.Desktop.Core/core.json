@@ -1,0 +1,230 @@
+{
+  "apiVersion": 1,
+  "background": "#202020",
+  "capabilities": [
+    "cameras",
+    "dnd",
+    "events",
+    "hide",
+    "hold",
+    "log",
+    "mosaic",
+    "screen",
+    "settings",
+    "setup",
+    "show",
+    "status",
+    "test"
+  ],
+  "flashMs": 500,
+  "holdSeconds": 600,
+  "languageNames": {
+    "de": "Deutsch",
+    "en": "English",
+    "fr": "Fran\u00e7ais",
+    "it": "Italiano",
+    "nl": "Nederlands",
+    "pl": "Polski"
+  },
+  "maxSeconds": 300,
+  "minHaVersion": "1.0.0",
+  "minSeconds": 5,
+  "modes": [
+    "photo",
+    "live",
+    "notify"
+  ],
+  "mosaicSeconds": 60,
+  "positions": [
+    "top_right",
+    "top_left",
+    "bottom_right",
+    "bottom_left"
+  ],
+  "priorities": [
+    "normal",
+    "high",
+    "alarm"
+  ],
+  "priorityColours": {
+    "alarm": "#D55E00",
+    "high": "#E69F00"
+  },
+  "priorityMarks": {
+    "alarm": "ALARM",
+    "high": "Doorbell"
+  },
+  "report": {
+    "error_lines": 10,
+    "file_name": "camalert-report.txt",
+    "issues_url": "https://github.com/kevinrossnl/camalert/issues/new",
+    "local_suffixes": [
+      ".local",
+      ".lan",
+      ".home",
+      ".home.arpa",
+      ".internal"
+    ],
+    "log_lines": 100,
+    "player_labels": {
+      "androidtv": "Android TV / Fire TV app",
+      "browser": "Web player or browser extension",
+      "enigma2": "Enigma2 receiver",
+      "kodi": "Kodi"
+    },
+    "secret_ids": [
+      "ha_webhook",
+      "ha_webhook_secret",
+      "mqtt_password",
+      "ptz_password",
+      "token"
+    ],
+    "status_dropped": [
+      "capabilities"
+    ],
+    "texts": {
+      "help": "Scan the code with your phone: a GitHub issue opens with the player and the versions filled in. Then paste the full report (without passwords or tokens) from the saved file.",
+      "save": "Save the report",
+      "save_failed": "Could not save the report: %s",
+      "saved": "Report saved in %s",
+      "title": "Report a problem"
+    },
+    "url_max": 600,
+    "version": 1
+  },
+  "screens": [
+    "none",
+    "photo",
+    "strip",
+    "notification",
+    "live",
+    "mosaic",
+    "tour"
+  ],
+  "settings": {
+    "camera": {
+      "default": ""
+    },
+    "chime": {
+      "choices": [
+        "off",
+        "high",
+        "all"
+      ],
+      "default": "off"
+    },
+    "dnd": {
+      "default": false
+    },
+    "duration": {
+      "default": 30,
+      "max": 300,
+      "min": 5
+    },
+    "language": {
+      "choices": [
+        "system",
+        "en",
+        "nl",
+        "de",
+        "fr",
+        "it",
+        "pl"
+      ],
+      "default": "system"
+    },
+    "more_servers": {
+      "default": ""
+    },
+    "position": {
+      "choices": [
+        "top_right",
+        "top_left",
+        "bottom_right",
+        "bottom_left"
+      ],
+      "default": "top_right"
+    },
+    "priority_border": {
+      "choices": [
+        "off",
+        "steady",
+        "flash"
+      ],
+      "default": "steady"
+    },
+    "ready_cameras": {
+      "default": ""
+    },
+    "rtsp_port": {
+      "default": 8554,
+      "max": 65535,
+      "min": 1
+    },
+    "server": {
+      "default": ""
+    },
+    "size": {
+      "choices": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "medium"
+    },
+    "text_size": {
+      "choices": [
+        "normal",
+        "large",
+        "xlarge"
+      ],
+      "default": "normal"
+    },
+    "titles": {
+      "default": ""
+    }
+  },
+  "sizes": {
+    "large": [
+      960,
+      540
+    ],
+    "medium": [
+      640,
+      360
+    ],
+    "small": [
+      480,
+      270
+    ]
+  },
+  "store": {
+    "identity_name": "CamAlert.CamAlert",
+    "package_family_name": "CamAlert.CamAlert_e3cketg8xr8sy",
+    "publisher": "CN=9F355CAC-64CF-45D9-9932-AB72972D61DD",
+    "publisher_display_name": "CamAlert",
+    "store_id": "9NH0QD380ZJZ",
+    "url": "https://apps.microsoft.com/detail/9NH0QD380ZJZ"
+  },
+  "textColour": "#FFFFFF",
+  "textSizes": {
+    "large": 1.25,
+    "normal": 1.0,
+    "xlarge": 1.5
+  },
+  "titleSizes": {
+    "large": [
+      56,
+      38
+    ],
+    "normal": [
+      40,
+      26
+    ],
+    "small": [
+      32,
+      22
+    ]
+  },
+  "version": "1.4.1"
+}

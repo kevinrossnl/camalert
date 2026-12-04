@@ -27,3 +27,10 @@ tools/e2e/devices.local.json
 players/web/node_modules/
 players/web/test-results/
 players/web/playwright-report/
+
+# desktop app (#144): .NET build output, the SDK the CI installs, test results and screenshots
+players/desktop/**/bin/
+players/desktop/**/obj/
+/.dotnet/
+/desktop-test-results/
+/desktop-shots/

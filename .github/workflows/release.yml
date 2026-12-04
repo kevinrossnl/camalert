@@ -5,7 +5,8 @@ name: build and release
 # start page (index.html from .github/pages/index.html) and the extension's privacy policy (privacy.html, #140).
 # While the repository is private the HACS check and Pages are skipped (not failed).
 # The Pages site only holds the packages of the LATEST release; older versions stay available as release assets.
-# A tag also adds the release-signed Android TV APK (job android, #65) when the signing secrets exist.
+# A tag also adds the release-signed Android TV APK (job android, #65) when the signing secrets exist, and the desktop
+# app (jobs desktop + desktop-windows, #144/#145): Windows installer, zip and MSIX (for the Microsoft Store), Linux tar.gz.
 # Only a NEW tag releases (github.event.created): a tag pushed again (e.g. a rewritten public history) builds and
 # tests but never re-releases an old version or puts it on Pages.
 on:
@@ -182,6 +183,89 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: dist/SHA256SUMS
+
+  desktop:
+    # desktop app for Windows and Linux (#144, #145): self-contained .NET builds made on Linux (the same command as
+    # the Forgejo CI), plus the MSIX folder (files, AppxManifest.xml, logos) for the Windows job
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: players/desktop/global.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: tests and packages
+        run: |
+          python3 -m pip install -q pillow
+          python3 tools/build_desktop.py check
+          dotnet test players/desktop/tests/CamAlert.Desktop.Tests
+          python3 tools/build_desktop.py dist dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop
+          path: |
+            dist/camalert-desktop-*.zip
+            dist/camalert-desktop-*.tar.gz
+            dist/msix-win-x64/
+            dist/publish-win-x64/
+  desktop-windows:
+    # the Windows packages that need Windows tools: the MSIX (makeappx) and the installer (Inno Setup). Signed only
+    # when a code-signing certificate is in the secrets (WINDOWS_CERT_PFX_B64 + WINDOWS_CERT_PASSWORD); the MSIX for the
+    # Microsoft Store is uploaded unsigned (the Store signs it): it stays a workflow artifact (desktop-windows) for the
+    # Partner Center submission and is not attached to the release. The release gets the installer and the zips.
+    needs: desktop
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop
+          path: dist
+      - name: MSIX and installer
+        id: pack
+        shell: pwsh
+        env:
+          CERT_B64: ${{ secrets.WINDOWS_CERT_PFX_B64 }}
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $ver = (Get-Content custom_components/camalert/manifest.json | ConvertFrom-Json).version
+          $kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          $msix = "dist/camalert-desktop-$ver-win-x64.msix"
+          & $kit.FullName pack /o /d dist/msix-win-x64 /p $msix
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          choco install innosetup --no-progress -y | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$ver" "/DSource=$PWD\dist\publish-win-x64" "/DOutput=$PWD\dist" players/desktop/packaging/installer.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $setup = "dist/camalert-desktop-$ver-win-x64-setup.exe"
+          if ($env:CERT_B64) {
+            $pfx = Join-Path $env:RUNNER_TEMP "sign.pfx"
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_B64))
+            $signtool = Join-Path $kit.DirectoryName "signtool.exe"
+            try {
+              & $signtool sign /fd SHA256 /f $pfx /p $env:CERT_PASSWORD /tr http://timestamp.digicert.com /td SHA256 $setup
+              if ($LASTEXITCODE -ne 0) { exit 1 }
+            } finally { Remove-Item $pfx }
+          } else { Write-Host "no WINDOWS_CERT_PFX_B64 secret: the installer is not signed" }
+          "msix=$msix" >> $env:GITHUB_OUTPUT
+          "setup=$setup" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-windows
+          path: |
+            dist/camalert-desktop-*.msix
+            dist/camalert-desktop-*-setup.exe
+      - name: add the desktop app to the release
+        if: startsWith(github.ref, 'refs/tags/v') && github.event.created
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            ${{ steps.pack.outputs.setup }}
+            dist/camalert-desktop-*.zip
+            dist/camalert-desktop-*.tar.gz
 
   pages:
     # GitHub Pages only for a public repository (GitHub Free has no Pages for private ones); the release itself

@@ -1,0 +1,24 @@
+<!-- CamAlert desktop app (#144): the alert window. Always on top (also over full-screen video), no taskbar button,
+     does not take the keyboard focus; its own title bar with the camera, the priority colour and the buttons. The
+     cameras are CameraTile controls (LibVLC: RTSP, MJPEG; single frames). -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CamAlert.Desktop.AlertWindow"
+        Title="CamAlert" SystemDecorations="None" Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        CanResize="False" Background="#202020" Width="640" Height="398" WindowStartupLocation="Manual"
+        RequestedThemeVariant="Dark">
+  <Border x:Name="Frame" BorderThickness="3" BorderBrush="#202020">
+    <Grid x:Name="Root" RowDefinitions="32,*,Auto">
+      <DockPanel x:Name="Bar" Grid.Row="0" Background="#202020" LastChildFill="True">
+        <Button x:Name="CloseButton" Classes="bar close" DockPanel.Dock="Right" Content="✕" Click="OnClose" />
+        <Button x:Name="DiagButton" Classes="bar" DockPanel.Dock="Right" Content="i" Click="OnDiagnostics" />
+        <TextBlock x:Name="TitleText" VerticalAlignment="Center" Margin="10,0,6,0" FontSize="14" FontWeight="SemiBold"
+                   Foreground="White" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+      <UniformGrid x:Name="Tiles" Grid.Row="1" Background="Black" />
+      <!-- below the picture: nothing can be drawn over the native video surface -->
+      <TextBlock x:Name="Diag" Grid.Row="2" Foreground="White" Background="#202020" FontFamily="monospace"
+                 FontSize="12" Padding="8,4" IsVisible="False" TextWrapping="Wrap" />
+    </Grid>
+  </Border>
+</Window>

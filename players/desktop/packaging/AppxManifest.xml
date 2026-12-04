@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CamAlert for Windows (#144): MSIX manifest. The {placeholders} are filled by tools/build_desktop.py (STORE: the
+     Microsoft Store identity of the reserved name "CamAlert"; version = the release version). A full-trust desktop
+     app: notification-area icon, alert windows on top, start at sign-in through the startup task. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="{identity_name}" Publisher="{publisher}" Version="{version}" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>CamAlert</DisplayName>
+    <PublisherDisplayName>{publisher_display_name}</PublisherDisplayName>
+    <Logo>Assets\Store\StoreLogo.png</Logo>
+    <Description>Shows your IP cameras (go2rtc) in a window on top of everything when Home Assistant asks: doorbell, motion, alarm.</Description>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="nl-nl" />
+    <Resource Language="de-de" />
+    <Resource Language="fr-fr" />
+    <Resource Language="it-it" />
+    <Resource Language="pl-pl" />
+  </Resources>
+  <Applications>
+    <Application Id="CamAlert" Executable="CamAlert.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="CamAlert" Description="Your cameras on top of everything, driven by Home Assistant"
+                          BackgroundColor="transparent" Square150x150Logo="Assets\Store\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Store\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Store\Wide310x150Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <desktop:Extension Category="windows.startupTask" Executable="CamAlert.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="{startup_task}" Enabled="true" DisplayName="CamAlert" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <Capability Name="privateNetworkClientServer" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -81,7 +81,7 @@ class ReleaseWorkflow(unittest.TestCase):
 
     def test_jobs(self):
         jobs = self.wf["jobs"]
-        self.assertEqual(sorted(jobs), ["android", "build", "hacs", "hassfest", "pages"])
+        self.assertEqual(sorted(jobs), ["android", "build", "desktop", "desktop-windows", "hacs", "hassfest", "pages"])
         self.assertEqual(sorted(jobs["pages"]["needs"]), ["build", "hacs", "hassfest"])
         self.assertEqual(jobs["pages"]["permissions"], {"pages": "write", "id-token": "write"})
         self.assertEqual(self.wf["permissions"], {"contents": "read"})
@@ -167,7 +167,7 @@ class ReleaseWorkflow(unittest.TestCase):
         import re
         minimum = {"actions/checkout": 7, "actions/setup-python": 7, "actions/setup-java": 5, "actions/upload-artifact": 7,
                    "actions/download-artifact": 8, "actions/upload-pages-artifact": 5, "actions/deploy-pages": 5,
-                   "softprops/action-gh-release": 3}
+                   "softprops/action-gh-release": 3, "actions/setup-dotnet": 5}
         used = re.findall(r"uses: ([\w.-]+/[\w.-]+)@v(\d+)", self.text)
         self.assertTrue(used)
         for name, major in used:

@@ -19,7 +19,7 @@ except ImportError:  # optional, like the blueprint tests
 
 WORKFLOW = os.path.join(_paths.ROOT, ".forgejo", "workflows", "tests.yml")
 CI_SH = os.path.join(_paths.TOOLS, "ci.sh")
-AREAS = ["lint", "core", "unit", "build", "privacy", "ha", "androidtv", "web", "pymatrix"]
+AREAS = ["lint", "core", "unit", "build", "privacy", "ha", "androidtv", "web", "desktop", "pymatrix"]
 PREF = ["werkstation", "skills-werkstation"]
 
 
@@ -195,6 +195,22 @@ class Workflow(unittest.TestCase):
         out = subprocess.run(["sh", CI_SH, "androidtv"], env=dict(os.environ, ANDROIDTV_SKIP="test"),
                              stdout=subprocess.PIPE, cwd=_paths.ROOT, check=True).stdout.decode()
         self.assertIn("androidtv SKIPPED: test", out)
+
+    def test_desktop_build_only_on_the_workstation(self):
+        """#144: the .NET SDK download and the desktop build never run on the NAS; there only the generated files are
+        checked."""
+        self.assertEqual(self.jobs["desktop"]["if"], "needs.pick-runner.outputs.mode == 'parallel'")
+        steps = [s for s in self.jobs["sequential"]["steps"] if "tools/ci.sh desktop" in json.dumps(s)]
+        self.assertEqual(len(steps), 1)
+        self.assertTrue(steps[0]["env"]["DESKTOP_SKIP"])
+        with open(CI_SH) as f:
+            sh = f.read()
+        self.assertIn('if [ -n "${DESKTOP_SKIP:-}" ]', sh)
+        self.assertIn("players/desktop/global.json", sh)
+        import subprocess
+        out = subprocess.run(["sh", CI_SH, "desktop"], env=dict(os.environ, DESKTOP_SKIP="test"),
+                             stdout=subprocess.PIPE, cwd=_paths.ROOT, check=True).stdout.decode()
+        self.assertIn("desktop SKIPPED: test", out)
 
     def test_pymatrix_only_on_the_workstation(self):
         """#21: the Python 3.8 .. 3.13 matrix never runs on the NAS (decision 24-11-2026)."""

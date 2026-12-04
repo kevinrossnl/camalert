@@ -1,0 +1,2148 @@
+{
+ "generated": "players/desktop/tests/contract/browser_api.mjs (never edit by hand)",
+ "now": 1767225600,
+ "cameras": [
+  {
+   "name": "front_door",
+   "title": "Front door",
+   "snapshot": true
+  },
+  {
+   "name": "garden",
+   "title": "garden",
+   "snapshot": true
+  }
+ ],
+ "cases": [
+  {
+   "name": "status",
+   "settings": {},
+   "steps": [
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": null,
+      "live": null,
+      "paused": false,
+      "screen": "none",
+      "dnd": false,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": false,
+      "position": "top_right",
+      "size": "medium",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "status configured",
+   "settings": {
+    "server": "http://192.168.1.10:1984",
+    "camera": "garden",
+    "dnd": true
+   },
+   "steps": [
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": null,
+      "live": null,
+      "paused": false,
+      "screen": "none",
+      "dnd": true,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": true,
+      "position": "top_right",
+      "size": "medium",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "show default camera",
+   "settings": {
+    "camera": "front_door",
+    "chime": "all"
+   },
+   "steps": [
+    {
+     "action": "show",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "front_door"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "front_door"
+       ],
+       "photo",
+       "normal",
+       null,
+       30
+      ],
+      [
+       "chime"
+      ]
+     ]
+    },
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": "front_door",
+      "live": null,
+      "paused": false,
+      "screen": "photo",
+      "dnd": false,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": false,
+      "position": "top_right",
+      "size": "medium",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "show without camera",
+   "settings": {},
+   "steps": [
+    {
+     "action": "show",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": false,
+      "action": "error",
+      "cam": ""
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "show camera, seconds, priority",
+   "settings": {
+    "chime": "high"
+   },
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "sec": 12,
+      "priority": "high"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "high",
+       null,
+       12
+      ],
+      [
+       "chime"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "show the same camera extends",
+   "settings": {
+    "chime": "all"
+   },
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "normal",
+       null,
+       30
+      ],
+      [
+       "chime"
+      ]
+     ]
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "sec": "20"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "extend",
+      "cam": "garden"
+     },
+     "calls": []
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "priority": "alarm"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "extend",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "alarm",
+       null,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "show other camera replaces",
+   "settings": {},
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "normal",
+       null,
+       30
+      ]
+     ]
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "front_door"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "front_door"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "front_door"
+       ],
+       "photo",
+       "normal",
+       null,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "show several cameras",
+   "settings": {},
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden, front_door"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden,front_door"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden",
+        "front_door"
+       ],
+       "photo",
+       "normal",
+       null,
+       30
+      ]
+     ]
+    },
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": "garden,front_door",
+      "live": null,
+      "paused": false,
+      "screen": "strip",
+      "dnd": false,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": false,
+      "position": "top_right",
+      "size": "medium",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "show live and strip",
+   "settings": {},
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "mode": "live"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "live",
+       "normal",
+       null,
+       30
+      ]
+     ]
+    },
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": null,
+      "live": "garden",
+      "paused": false,
+      "screen": "live",
+      "dnd": false,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": false,
+      "position": "top_right",
+      "size": "medium",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "mode": "strip"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "strip",
+       "normal",
+       null,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "show notify",
+   "settings": {
+    "chime": "all"
+   },
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden,front_door",
+      "mode": "notify",
+      "label": "Parcel"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden,front_door"
+     },
+     "calls": [
+      [
+       "notification",
+       "garden",
+       "normal",
+       "Parcel",
+       30
+      ],
+      [
+       "chime"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "show until hide",
+   "settings": {},
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "sec": "0"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "normal",
+       null,
+       600
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "show seconds clamped",
+   "settings": {},
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "sec": "999"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "normal",
+       null,
+       300
+      ]
+     ]
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "front_door",
+      "sec": "1"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "front_door"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "front_door"
+       ],
+       "photo",
+       "normal",
+       null,
+       5
+      ]
+     ]
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "sec": "abc"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "normal",
+       null,
+       30
+      ]
+     ]
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "sec": "10.5"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "extend",
+      "cam": "garden"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "show invalid camera",
+   "settings": {},
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "bad/name"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "invalid camera name"
+     },
+     "calls": []
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "a b c",
+      "mode": "live"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "a,b,c"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "a",
+        "b",
+        "c"
+       ],
+       "live",
+       "normal",
+       null,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "show invalid mode or priority",
+   "settings": {},
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "mode": "fullscreen"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "invalid mode"
+     },
+     "calls": []
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "priority": "urgent"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "invalid priority"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "camalert alias and test",
+   "settings": {
+    "chime": "all"
+   },
+   "steps": [
+    {
+     "action": "camalert",
+     "params": {
+      "cam": "garden",
+      "test": "1"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "normal",
+       null,
+       30
+      ]
+     ]
+    },
+    {
+     "action": "show",
+     "params": {
+      "cam": "garden",
+      "test": "maybe"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "test must be 1 or 0"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "do not disturb",
+   "settings": {
+    "camera": "garden"
+   },
+   "steps": [
+    {
+     "action": "dnd",
+     "params": {
+      "on": "1"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "dnd",
+      "dnd": true
+     },
+     "calls": []
+    },
+    {
+     "action": "show",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": false,
+      "action": "ignore",
+      "cam": "garden"
+     },
+     "calls": []
+    },
+    {
+     "action": "show",
+     "params": {
+      "priority": "high"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "high",
+       null,
+       30
+      ]
+     ]
+    },
+    {
+     "action": "dnd",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "dnd",
+      "dnd": true
+     },
+     "calls": []
+    },
+    {
+     "action": "dnd",
+     "params": {
+      "on": "off"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "dnd",
+      "dnd": false
+     },
+     "calls": []
+    },
+    {
+     "action": "dnd",
+     "params": {
+      "on": "x"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "on must be 1 or 0"
+     },
+     "calls": []
+    },
+    {
+     "action": "dnd",
+     "params": {
+      "on": true
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "dnd",
+      "dnd": true
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "settings",
+   "settings": {},
+   "steps": [
+    {
+     "action": "settings",
+     "params": {
+      "position": "bottom_left",
+      "size": "large"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "position": "bottom_left",
+      "size": "large"
+     },
+     "calls": []
+    },
+    {
+     "action": "settings",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": true,
+      "position": "bottom_left",
+      "size": "large"
+     },
+     "calls": []
+    },
+    {
+     "action": "settings",
+     "params": {
+      "size": "huge"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "invalid size"
+     },
+     "calls": []
+    },
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": null,
+      "live": null,
+      "paused": false,
+      "screen": "none",
+      "dnd": false,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": false,
+      "position": "bottom_left",
+      "size": "large",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "setup",
+   "settings": {},
+   "steps": [
+    {
+     "action": "setup",
+     "params": {
+      "server": "192.168.1.10:1984",
+      "camera": "garden"
+     },
+     "code": 200,
+     "body": {
+      "result": true
+     },
+     "calls": [
+      [
+       "toast",
+       "settings_received"
+      ]
+     ]
+    },
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": null,
+      "live": null,
+      "paused": false,
+      "screen": "none",
+      "dnd": false,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": true,
+      "position": "top_right",
+      "size": "medium",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    },
+    {
+     "action": "setup",
+     "params": {
+      "server": "http://203.0.113.5:1984"
+     },
+     "code": 409,
+     "body": {
+      "result": false,
+      "error": "already set up"
+     },
+     "calls": []
+    },
+    {
+     "action": "setup",
+     "params": {
+      "server": "http://nas.local:1984/x"
+     },
+     "code": 200,
+     "body": {
+      "result": true
+     },
+     "calls": [
+      [
+       "toast",
+       "settings_received"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "setup refused",
+   "settings": {},
+   "steps": [
+    {
+     "action": "setup",
+     "params": {
+      "server": "ftp://192.168.1.10"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "invalid server"
+     },
+     "calls": []
+    },
+    {
+     "action": "setup",
+     "params": {},
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "invalid server"
+     },
+     "calls": []
+    },
+    {
+     "action": "setup",
+     "params": {
+      "server": "http://u:p@192.168.1.10"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "invalid server"
+     },
+     "calls": []
+    },
+    {
+     "action": "setup",
+     "params": {
+      "server": "http://192.168.1.10:1984",
+      "camera": "a,b"
+     },
+     "code": 400,
+     "body": {
+      "result": false,
+      "error": "invalid camera name"
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "mosaic and hide",
+   "settings": {},
+   "steps": [
+    {
+     "action": "mosaic",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show"
+     },
+     "calls": [
+      [
+       "mosaic",
+       null,
+       60
+      ]
+     ]
+    },
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": null,
+      "live": null,
+      "paused": false,
+      "screen": "mosaic",
+      "dnd": false,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": false,
+      "position": "top_right",
+      "size": "medium",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    },
+    {
+     "action": "mosaic",
+     "params": {
+      "cam": "garden,front_door",
+      "sec": "20"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show"
+     },
+     "calls": [
+      [
+       "mosaic",
+       [
+        "garden",
+        "front_door"
+       ],
+       20
+      ]
+     ]
+    },
+    {
+     "action": "hide",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "hide"
+     },
+     "calls": [
+      [
+       "hide"
+      ]
+     ]
+    },
+    {
+     "action": "status",
+     "params": {},
+     "code": 200,
+     "body": {
+      "window": null,
+      "live": null,
+      "paused": false,
+      "screen": "none",
+      "dnd": false,
+      "result": true,
+      "version": "1.4.1",
+      "id": "pc0123456789ab",
+      "name": "Desk",
+      "platform": "browser",
+      "api_version": 1,
+      "capabilities": [
+       "cameras",
+       "dnd",
+       "events",
+       "hide",
+       "hold",
+       "log",
+       "mosaic",
+       "screen",
+       "settings",
+       "setup",
+       "show",
+       "status",
+       "test"
+      ],
+      "min_ha_version": "1.0.0",
+      "configured": false,
+      "position": "top_right",
+      "size": "medium",
+      "mqtt": false,
+      "browser": "?"
+     },
+     "calls": []
+    },
+    {
+     "action": "mosaic",
+     "params": {
+      "sec": "x"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show"
+     },
+     "calls": [
+      [
+       "mosaic",
+       null,
+       60
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "events and log",
+   "settings": {
+    "camera": "garden"
+   },
+   "steps": [
+    {
+     "action": "show",
+     "params": {
+      "label": "Ring"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "show",
+      "cam": "garden"
+     },
+     "calls": [
+      [
+       "window",
+       [
+        "garden"
+       ],
+       "photo",
+       "normal",
+       "Ring",
+       30
+      ]
+     ]
+    },
+    {
+     "action": "dnd",
+     "params": {
+      "on": "1"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "action": "dnd",
+      "dnd": true
+     },
+     "calls": []
+    },
+    {
+     "action": "show",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": false,
+      "action": "ignore",
+      "cam": "garden"
+     },
+     "calls": []
+    },
+    {
+     "action": "events",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": true,
+      "events": [
+       {
+        "time": 1767225600,
+        "camera": "garden",
+        "priority": "normal",
+        "source": "ha",
+        "label": null,
+        "result": "ignore"
+       },
+       {
+        "time": 1767225600,
+        "camera": "garden",
+        "priority": "normal",
+        "source": "ha",
+        "label": "Ring",
+        "result": "show"
+       }
+      ]
+     },
+     "calls": []
+    },
+    {
+     "action": "log",
+     "params": {
+      "lines": "2"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "lines": [
+       "request from ha: camera=garden priority=normal mode=photo -> show",
+       "request from ha: camera=garden priority=normal mode=photo -> ignore"
+      ]
+     },
+     "calls": []
+    },
+    {
+     "action": "log",
+     "params": {
+      "lines": "x"
+     },
+     "code": 200,
+     "body": {
+      "result": true,
+      "lines": [
+       "request from ha: camera=garden priority=normal mode=photo -> show",
+       "request from ha: camera=garden priority=normal mode=photo -> ignore"
+      ]
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "cameras",
+   "settings": {},
+   "steps": [
+    {
+     "action": "cameras",
+     "params": {},
+     "code": 200,
+     "body": {
+      "result": true,
+      "cameras": [
+       {
+        "name": "front_door",
+        "title": "Front door",
+        "snapshot": true
+       },
+       {
+        "name": "garden",
+        "title": "garden",
+        "snapshot": true
+       }
+      ]
+     },
+     "calls": []
+    }
+   ]
+  },
+  {
+   "name": "unknown action",
+   "settings": {},
+   "steps": [
+    {
+     "action": "reboot",
+     "params": {},
+     "code": 404,
+     "body": {
+      "result": false,
+      "error": "unknown action"
+     },
+     "calls": []
+    }
+   ]
+  }
+ ],
+ "pictures": [
+  {
+   "name": "plain",
+   "data": {
+    "front_door": {
+     "producers": [
+      {
+       "url": "rtsp://192.168.1.30/1"
+      }
+     ]
+    },
+    "garden": {
+     "producers": [
+      {
+       "url": "onvif://x"
+      }
+     ]
+    }
+   },
+   "ready": "",
+   "names": [
+    "front_door",
+    "garden"
+   ],
+   "composites": [],
+   "talks": {},
+   "helpers": {},
+   "overview": [
+    "front_door",
+    "garden"
+   ]
+  },
+  {
+   "name": "helpers",
+   "data": {
+    "front_door": {
+     "producers": [
+      {
+       "url": "rtsp://192.168.1.30/1"
+      }
+     ]
+    },
+    "front_door_jpeg": {
+     "producers": [
+      {
+       "url": "ffmpeg:front_door#video=mjpeg"
+      }
+     ]
+    },
+    "front_door_sub": {
+     "producers": [
+      {
+       "url": "rtsp://127.0.0.1:8554/front_door?video"
+      }
+     ]
+    },
+    "front_door_talk": {
+     "producers": [
+      {
+       "url": "exec:ffmpeg -i - #backchannel=1"
+      }
+     ]
+    },
+    "garden": {
+     "producers": [
+      {
+       "url": "rtsp://192.168.1.31/1"
+      }
+     ]
+    },
+    "bad name": {
+     "producers": [
+      {
+       "url": "rtsp://x"
+      }
+     ]
+    },
+    "empty": {}
+   },
+   "ready": "",
+   "names": [
+    "empty",
+    "front_door",
+    "garden"
+   ],
+   "composites": [],
+   "talks": {
+    "front_door": "front_door_talk"
+   },
+   "helpers": {
+    "front_door": "front_door_jpeg"
+   },
+   "overview": [
+    "empty",
+    "front_door",
+    "garden"
+   ]
+  },
+  {
+   "name": "composite",
+   "data": {
+    "a": {
+     "producers": [
+      {
+       "url": "rtsp://192.168.1.30/1"
+      }
+     ]
+    },
+    "b": {
+     "producers": [
+      {
+       "url": "rtsp://192.168.1.31/1"
+      }
+     ]
+    },
+    "all": {
+     "producers": [
+      {
+       "url": "exec:ffmpeg -i rtsp://127.0.0.1:8554/a -i 'rtsp://127.0.0.1:8554/b' -filter_complex x"
+      }
+     ]
+    },
+    "one": {
+     "producers": [
+      {
+       "url": "exec:ffmpeg -i rtsp://127.0.0.1:8554/a -i rtsp://127.0.0.1:8554/a"
+      }
+     ]
+    }
+   },
+   "ready": "",
+   "names": [
+    "a",
+    "all",
+    "b",
+    "one"
+   ],
+   "composites": [
+    "all"
+   ],
+   "talks": {},
+   "helpers": {},
+   "overview": [
+    "a",
+    "b",
+    "one"
+   ]
+  },
+  {
+   "name": "ready",
+   "data": {
+    "cam": {
+     "producers": [
+      {
+       "url": "rtsp://192.168.1.30/1"
+      }
+     ]
+    },
+    "cam_warm": {
+     "producers": [
+      {
+       "url": "rtsp://192.168.1.30/2"
+      }
+     ]
+    }
+   },
+   "ready": "cam=cam_warm",
+   "names": [
+    "cam"
+   ],
+   "composites": [],
+   "talks": {},
+   "helpers": {},
+   "overview": [
+    "cam"
+   ]
+  },
+  {
+   "name": "not an object",
+   "data": [
+    1,
+    2
+   ],
+   "ready": "",
+   "names": [],
+   "composites": [],
+   "talks": {},
+   "helpers": {},
+   "overview": []
+  }
+ ],
+ "titles": [
+  {
+   "text": "front_door=Front door|garden = Garden |bad name=x|empty=",
+   "titles": {
+    "front_door": "Front door",
+    "garden": "Garden"
+   },
+   "front_door": "Front door",
+   "garden_cam": "Garden cam 2"
+  },
+  {
+   "text": "",
+   "titles": {},
+   "front_door": "Front door",
+   "garden_cam": "Garden cam 2"
+  },
+  {
+   "text": "a=b=c",
+   "titles": {
+    "a": "b=c"
+   },
+   "front_door": "Front door",
+   "garden_cam": "Garden cam 2"
+  }
+ ],
+ "ready": [
+  {
+   "text": "front_door=front_door_jpeg|garden",
+   "ready": {
+    "front_door": "front_door_jpeg",
+    "garden": "garden"
+   },
+   "with": "front_door=front_door_jpeg|garden|z=z_jpeg"
+  },
+  {
+   "text": "a, b=c ,",
+   "ready": {
+    "a": "a",
+    "b": "c"
+   },
+   "with": "a|b=c|front_door=front_door_jpeg|z=z_jpeg"
+  },
+  {
+   "text": "",
+   "ready": {},
+   "with": "front_door=front_door_jpeg|z=z_jpeg"
+  }
+ ],
+ "report": {
+  "scrub": [
+   [
+    "rtsp://admin:<password>@192.168.1.30:554/x token=abc123 password: hunter2",
+    "rtsp://***:***@192.168.1.30:554/x token=*** password: ***"
+   ],
+   [
+    "http://user@cam.example.com/a?pwd=1&x=2",
+    "http://***@<host>/a?pwd=***&x=2"
+   ],
+   [
+    "mail me@example.org from 8.8.8.8 or 192.168.1.10, 300.1.1.1",
+    "mail <e-mail> from <public-ip> or 192.168.1.10, 300.1.1.1"
+   ],
+   [
+    "Authorization: Bearer abc.def",
+    "Authorization: ***"
+   ],
+   [
+    "{\"token\": \"t1\"}",
+    "{\"token\": \"***\"}"
+   ],
+   [
+    "https://ha.local/api/webhook/abcDEF-123 http://[fd00::1]:1984 http://[2001:db8::1]/ nas.lan box",
+    "https://ha.local/api/webhook/*** http://[fd00::1]:1984 http://<host>/ nas.lan box"
+   ]
+  ],
+  "status": {
+   "result": true,
+   "version": "1.5.0",
+   "id": "pc0123456789ab",
+   "name": "Desk",
+   "platform": "browser",
+   "screen": "none",
+   "capabilities": [
+    "show"
+   ],
+   "go2rtc": "ok",
+   "mqtt": false,
+   "home_assistant": "",
+   "dnd": true
+  },
+  "settings": {
+   "server": "http://192.168.1.10:1984",
+   "camera": "garden",
+   "titles": "garden=Garden at http://public.example.com",
+   "token": "x",
+   "mqtt_password": "y"
+  },
+  "log": [
+   "2026-01-01 10:00:00 INFO  started",
+   "2026-01-01 10:00:01 ERROR go2rtc http://203.0.113.9:1984 failed",
+   "line 0 error ",
+   "line 1 error é",
+   "line 2 error éé",
+   "line 3 error ",
+   "line 4 error é",
+   "line 5 error éé",
+   "line 6 error ",
+   "line 7 error é",
+   "line 8 error éé",
+   "line 9 error ",
+   "line 10 error é",
+   "line 11 error éé",
+   "line 12 error ",
+   "line 13 error é",
+   "line 14 error éé",
+   "line 15 error ",
+   "line 16 error é",
+   "line 17 error éé",
+   "line 18 error ",
+   "line 19 error é",
+   "line 20 error éé",
+   "line 21 error ",
+   "line 22 error é",
+   "line 23 error éé",
+   "line 24 error ",
+   "line 25 error é",
+   "line 26 error éé",
+   "line 27 error ",
+   "line 28 error é",
+   "line 29 error éé",
+   "line 30 error ",
+   "line 31 error é",
+   "line 32 error éé",
+   "line 33 error ",
+   "line 34 error é",
+   "line 35 error éé",
+   "line 36 error ",
+   "line 37 error é",
+   "line 38 error éé",
+   "line 39 error ",
+   "line 40 error é",
+   "line 41 error éé",
+   "line 42 error ",
+   "line 43 error é",
+   "line 44 error éé",
+   "line 45 error ",
+   "line 46 error é",
+   "line 47 error éé",
+   "line 48 error ",
+   "line 49 error é",
+   "line 50 error éé",
+   "line 51 error ",
+   "line 52 error é",
+   "line 53 error éé",
+   "line 54 error ",
+   "line 55 error é",
+   "line 56 error éé",
+   "line 57 error ",
+   "line 58 error é",
+   "line 59 error éé",
+   "line 60 error ",
+   "line 61 error é",
+   "line 62 error éé",
+   "line 63 error ",
+   "line 64 error é",
+   "line 65 error éé",
+   "line 66 error ",
+   "line 67 error é",
+   "line 68 error éé",
+   "line 69 error ",
+   "line 70 error é",
+   "line 71 error éé",
+   "line 72 error ",
+   "line 73 error é",
+   "line 74 error éé",
+   "line 75 error ",
+   "line 76 error é",
+   "line 77 error éé",
+   "line 78 error ",
+   "line 79 error é",
+   "line 80 error éé",
+   "line 81 error ",
+   "line 82 error é",
+   "line 83 error éé",
+   "line 84 error ",
+   "line 85 error é",
+   "line 86 error éé",
+   "line 87 error ",
+   "line 88 error é",
+   "line 89 error éé",
+   "line 90 error ",
+   "line 91 error é",
+   "line 92 error éé",
+   "line 93 error ",
+   "line 94 error é",
+   "line 95 error éé",
+   "line 96 error ",
+   "line 97 error é",
+   "line 98 error éé",
+   "line 99 error ",
+   "line 100 error é",
+   "line 101 error éé",
+   "line 102 error ",
+   "line 103 error é",
+   "line 104 error éé",
+   "line 105 error ",
+   "line 106 error é",
+   "line 107 error éé",
+   "line 108 error ",
+   "line 109 error é",
+   "line 110 error éé",
+   "line 111 error ",
+   "line 112 error é",
+   "line 113 error éé",
+   "line 114 error ",
+   "line 115 error é",
+   "line 116 error éé",
+   "line 117 error ",
+   "line 118 error é",
+   "line 119 error éé"
+  ],
+  "extra": {
+   "os": "Windows 11 (10.0.26100)",
+   "model": "CamAlert desktop",
+   "browser": ""
+  },
+  "report": {
+   "report": 1,
+   "created": "2026-01-01T00:00:00Z",
+   "camalert": "1.5.0",
+   "platform": "browser",
+   "player": {
+    "os": "Windows 11 (10.0.26100)",
+    "model": "CamAlert desktop",
+    "browser": ""
+   },
+   "status": {
+    "version": "1.5.0",
+    "id": "pc01…",
+    "name": "Desk",
+    "platform": "browser",
+    "screen": "none",
+    "go2rtc": "ok",
+    "mqtt": false,
+    "home_assistant": "",
+    "dnd": true
+   },
+   "settings": {
+    "camera": "garden",
+    "server": "http://192.168.1.10:1984",
+    "titles": "garden=Garden at http://<host>"
+   },
+   "errors": [
+    "line 110 error éé",
+    "line 111 error ",
+    "line 112 error é",
+    "line 113 error éé",
+    "line 114 error ",
+    "line 115 error é",
+    "line 116 error éé",
+    "line 117 error ",
+    "line 118 error é",
+    "line 119 error éé"
+   ],
+   "log": [
+    "line 20 error éé",
+    "line 21 error ",
+    "line 22 error é",
+    "line 23 error éé",
+    "line 24 error ",
+    "line 25 error é",
+    "line 26 error éé",
+    "line 27 error ",
+    "line 28 error é",
+    "line 29 error éé",
+    "line 30 error ",
+    "line 31 error é",
+    "line 32 error éé",
+    "line 33 error ",
+    "line 34 error é",
+    "line 35 error éé",
+    "line 36 error ",
+    "line 37 error é",
+    "line 38 error éé",
+    "line 39 error ",
+    "line 40 error é",
+    "line 41 error éé",
+    "line 42 error ",
+    "line 43 error é",
+    "line 44 error éé",
+    "line 45 error ",
+    "line 46 error é",
+    "line 47 error éé",
+    "line 48 error ",
+    "line 49 error é",
+    "line 50 error éé",
+    "line 51 error ",
+    "line 52 error é",
+    "line 53 error éé",
+    "line 54 error ",
+    "line 55 error é",
+    "line 56 error éé",
+    "line 57 error ",
+    "line 58 error é",
+    "line 59 error éé",
+    "line 60 error ",
+    "line 61 error é",
+    "line 62 error éé",
+    "line 63 error ",
+    "line 64 error é",
+    "line 65 error éé",
+    "line 66 error ",
+    "line 67 error é",
+    "line 68 error éé",
+    "line 69 error ",
+    "line 70 error é",
+    "line 71 error éé",
+    "line 72 error ",
+    "line 73 error é",
+    "line 74 error éé",
+    "line 75 error ",
+    "line 76 error é",
+    "line 77 error éé",
+    "line 78 error ",
+    "line 79 error é",
+    "line 80 error éé",
+    "line 81 error ",
+    "line 82 error é",
+    "line 83 error éé",
+    "line 84 error ",
+    "line 85 error é",
+    "line 86 error éé",
+    "line 87 error ",
+    "line 88 error é",
+    "line 89 error éé",
+    "line 90 error ",
+    "line 91 error é",
+    "line 92 error éé",
+    "line 93 error ",
+    "line 94 error é",
+    "line 95 error éé",
+    "line 96 error ",
+    "line 97 error é",
+    "line 98 error éé",
+    "line 99 error ",
+    "line 100 error é",
+    "line 101 error éé",
+    "line 102 error ",
+    "line 103 error é",
+    "line 104 error éé",
+    "line 105 error ",
+    "line 106 error é",
+    "line 107 error éé",
+    "line 108 error ",
+    "line 109 error é",
+    "line 110 error éé",
+    "line 111 error ",
+    "line 112 error é",
+    "line 113 error éé",
+    "line 114 error ",
+    "line 115 error é",
+    "line 116 error éé",
+    "line 117 error ",
+    "line 118 error é",
+    "line 119 error éé"
+   ]
+  },
+  "summary": [
+   "CamAlert 1.5.0 on Web player or browser extension",
+   "CamAlert desktop, Windows 11 (10.0.26100)",
+   "go2rtc: ok, mqtt: False, screen: none",
+   "Last error: line 119 error éé"
+  ],
+  "url": "https://github.com/kevinrossnl/camalert/issues/new?template=bug_report.yml&player=Web%20player%20or%20browser%20extension&camalert_version=1.5.0&player_version=CamAlert%20desktop%2C%20Windows%2011%20%2810.0.26100%29&logs=go2rtc%3A%20ok%2C%20mqtt%3A%20False%2C%20screen%3A%20none%0ALast%20error%3A%20line%20119%20error%20%C3%A9%C3%A9",
+  "text": "CamAlert 1.5.0 on Web player or browser extension\nCamAlert desktop, Windows 11 (10.0.26100)\ngo2rtc: ok, mqtt: False, screen: none\nLast error: line 119 error éé\n\n{\n  \"report\": 1,\n  \"created\": \"2026-01-01T00:00:00Z\",\n  \"camalert\": \"1.5.0\",\n  \"platform\": \"browser\",\n  \"player\": {\n    \"os\": \"Windows 11 (10.0.26100)\",\n    \"model\": \"CamAlert desktop\",\n    \"browser\": \"\"\n  },\n  \"status\": {\n    \"version\": \"1.5.0\",\n    \"id\": \"pc01…\",\n    \"name\": \"Desk\",\n    \"platform\": \"browser\",\n    \"screen\": \"none\",\n    \"go2rtc\": \"ok\",\n    \"mqtt\": false,\n    \"home_assistant\": \"\",\n    \"dnd\": true\n  },\n  \"settings\": {\n    \"camera\": \"garden\",\n    \"server\": \"http://192.168.1.10:1984\",\n    \"titles\": \"garden=Garden at http://<host>\"\n  },\n  \"errors\": [\n    \"line 110 error éé\",\n    \"line 111 error \",\n    \"line 112 error é\",\n    \"line 113 error éé\",\n    \"line 114 error \",\n    \"line 115 error é\",\n    \"line 116 error éé\",\n    \"line 117 error \",\n    \"line 118 error é\",\n    \"line 119 error éé\"\n  ],\n  \"log\": [\n    \"line 20 error éé\",\n    \"line 21 error \",\n    \"line 22 error é\",\n    \"line 23 error éé\",\n    \"line 24 error \",\n    \"line 25 error é\",\n    \"line 26 error éé\",\n    \"line 27 error \",\n    \"line 28 error é\",\n    \"line 29 error éé\",\n    \"line 30 error \",\n    \"line 31 error é\",\n    \"line 32 error éé\",\n    \"line 33 error \",\n    \"line 34 error é\",\n    \"line 35 error éé\",\n    \"line 36 error \",\n    \"line 37 error é\",\n    \"line 38 error éé\",\n    \"line 39 error \",\n    \"line 40 error é\",\n    \"line 41 error éé\",\n    \"line 42 error \",\n    \"line 43 error é\",\n    \"line 44 error éé\",\n    \"line 45 error \",\n    \"line 46 error é\",\n    \"line 47 error éé\",\n    \"line 48 error \",\n    \"line 49 error é\",\n    \"line 50 error éé\",\n    \"line 51 error \",\n    \"line 52 error é\",\n    \"line 53 error éé\",\n    \"line 54 error \",\n    \"line 55 error é\",\n    \"line 56 error éé\",\n    \"line 57 error \",\n    \"line 58 error é\",\n    \"line 59 error éé\",\n    \"line 60 error \",\n    \"line 61 error é\",\n    \"line 62 error éé\",\n    \"line 63 error \",\n    \"line 64 error é\",\n    \"line 65 error éé\",\n    \"line 66 error \",\n    \"line 67 error é\",\n    \"line 68 error éé\",\n    \"line 69 error \",\n    \"line 70 error é\",\n    \"line 71 error éé\",\n    \"line 72 error \",\n    \"line 73 error é\",\n    \"line 74 error éé\",\n    \"line 75 error \",\n    \"line 76 error é\",\n    \"line 77 error éé\",\n    \"line 78 error \",\n    \"line 79 error é\",\n    \"line 80 error éé\",\n    \"line 81 error \",\n    \"line 82 error é\",\n    \"line 83 error éé\",\n    \"line 84 error \",\n    \"line 85 error é\",\n    \"line 86 error éé\",\n    \"line 87 error \",\n    \"line 88 error é\",\n    \"line 89 error éé\",\n    \"line 90 error \",\n    \"line 91 error é\",\n    \"line 92 error éé\",\n    \"line 93 error \",\n    \"line 94 error é\",\n    \"line 95 error éé\",\n    \"line 96 error \",\n    \"line 97 error é\",\n    \"line 98 error éé\",\n    \"line 99 error \",\n    \"line 100 error é\",\n    \"line 101 error éé\",\n    \"line 102 error \",\n    \"line 103 error é\",\n    \"line 104 error éé\",\n    \"line 105 error \",\n    \"line 106 error é\",\n    \"line 107 error éé\",\n    \"line 108 error \",\n    \"line 109 error é\",\n    \"line 110 error éé\",\n    \"line 111 error \",\n    \"line 112 error é\",\n    \"line 113 error éé\",\n    \"line 114 error \",\n    \"line 115 error é\",\n    \"line 116 error éé\",\n    \"line 117 error \",\n    \"line 118 error é\",\n    \"line 119 error éé\"\n  ]\n}\n"
+ },
+ "mqtt": {
+  "connect": [
+   "101800044d5154540402003c000c63616d616c6572742d706331",
+   "104200044d51545404e6003c000c63616d616c6572742d706331001963616d616c6572742f7063312f617661696c6162696c69747900076f66666c696e65000175000170",
+   "101000044d5154540482003c000163000175"
+  ],
+  "publish": [
+   "3003000174",
+   "31dc01001263616d616c6572742f7063312f73746174657878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878"
+  ],
+  "subscribe": "823e0001001163616d616c6572742f7063312f73686f77000025686f6d65617373697374616e742f2b2f63616d616c6572745f7063312f2b2f636f6e66696700",
+  "split": {
+   "input": "3017000f63616d616c6572742f782f73686f7767617264656e31070003612f62c3a9300500",
+   "packets": [
+    [
+     3,
+     0,
+     "000f63616d616c6572742f782f73686f7767617264656e"
+    ],
+    [
+     3,
+     1,
+     "0003612f62c3a9"
+    ]
+   ],
+   "rest": "300500"
+  },
+  "qos1": {
+   "flags": 2,
+   "body": "0003612f6200076869",
+   "parsed": {
+    "topic": "a/b",
+    "payload": "hi"
+   }
+  },
+  "show": [
+   [
+    "front_door",
+    {
+     "cam": "front_door"
+    }
+   ],
+   [
+    " ",
+    {}
+   ],
+   [
+    "{\"cam\": \"garden\", \"sec\": 10, \"mode\": null, \"priority\": \"high\", \"x\": 1, \"label\": true}",
+    {
+     "cam": "garden",
+     "sec": "10",
+     "priority": "high",
+     "label": "true"
+    }
+   ],
+   [
+    "{bad",
+    {}
+   ],
+   [
+    "[1]",
+    {
+     "cam": "[1]"
+    }
+   ],
+   [
+    "{\"cam\": [\"a\", \"b\"]}",
+    {
+     "cam": "a,b"
+    }
+   ]
+  ],
+  "discovery": [
+   [
+    "homeassistant/button/camalert_pc1/show_front_door/config",
+    "{\"availability_topic\":\"camalert/pc1/availability\",\"command_topic\":\"camalert/pc1/show\",\"device\":{\"identifiers\":[\"camalert_pc1\"],\"manufacturer\":\"CamAlert\",\"model\":\"Browser player\",\"name\":\"Desk\"},\"icon\":\"mdi:cctv\",\"name\":\"Show Front door\",\"object_id\":\"camalert_pc1_show_front_door\",\"payload_press\":\"front_door\",\"unique_id\":\"camalert_pc1_show_front_door\"}"
+   ],
+   [
+    "homeassistant/button/camalert_pc1/show_garden/config",
+    "{\"availability_topic\":\"camalert/pc1/availability\",\"command_topic\":\"camalert/pc1/show\",\"device\":{\"identifiers\":[\"camalert_pc1\"],\"manufacturer\":\"CamAlert\",\"model\":\"Browser player\",\"name\":\"Desk\"},\"icon\":\"mdi:cctv\",\"name\":\"Show Garden\",\"object_id\":\"camalert_pc1_show_garden\",\"payload_press\":\"garden\",\"unique_id\":\"camalert_pc1_show_garden\"}"
+   ],
+   [
+    "homeassistant/button/camalert_pc1/mosaic/config",
+    "{\"availability_topic\":\"camalert/pc1/availability\",\"command_topic\":\"camalert/pc1/mosaic\",\"device\":{\"identifiers\":[\"camalert_pc1\"],\"manufacturer\":\"CamAlert\",\"model\":\"Browser player\",\"name\":\"Desk\"},\"icon\":\"mdi:view-grid\",\"name\":\"Mosaic\",\"object_id\":\"camalert_pc1_mosaic\",\"payload_press\":\"\",\"unique_id\":\"camalert_pc1_mosaic\"}"
+   ],
+   [
+    "homeassistant/button/camalert_pc1/hide/config",
+    "{\"availability_topic\":\"camalert/pc1/availability\",\"command_topic\":\"camalert/pc1/hide\",\"device\":{\"identifiers\":[\"camalert_pc1\"],\"manufacturer\":\"CamAlert\",\"model\":\"Browser player\",\"name\":\"Desk\"},\"icon\":\"mdi:close-box\",\"name\":\"Hide camera\",\"object_id\":\"camalert_pc1_hide\",\"payload_press\":\"\",\"unique_id\":\"camalert_pc1_hide\"}"
+   ],
+   [
+    "homeassistant/sensor/camalert_pc1/on_screen/config",
+    "{\"availability_topic\":\"camalert/pc1/availability\",\"device\":{\"identifiers\":[\"camalert_pc1\"],\"manufacturer\":\"CamAlert\",\"model\":\"Browser player\",\"name\":\"Desk\"},\"icon\":\"mdi:television\",\"name\":\"Camera on screen\",\"object_id\":\"camalert_pc1_on_screen\",\"state_topic\":\"camalert/pc1/state\",\"unique_id\":\"camalert_pc1_on_screen\"}"
+   ],
+   [
+    "homeassistant/switch/camalert_pc1/dnd/config",
+    "{\"availability_topic\":\"camalert/pc1/availability\",\"command_topic\":\"camalert/pc1/dnd/set\",\"device\":{\"identifiers\":[\"camalert_pc1\"],\"manufacturer\":\"CamAlert\",\"model\":\"Browser player\",\"name\":\"Desk\"},\"icon\":\"mdi:bell-off\",\"name\":\"Do not disturb\",\"object_id\":\"camalert_pc1_dnd\",\"payload_off\":\"OFF\",\"payload_on\":\"ON\",\"state_topic\":\"camalert/pc1/dnd\",\"unique_id\":\"camalert_pc1_dnd\"}"
+   ]
+  ],
+  "stale": [
+   [
+    "homeassistant/button/camalert_pc1/show_old/config",
+    true
+   ],
+   [
+    "homeassistant/button/camalert_pc1/show_garden/config",
+    false
+   ],
+   [
+    "homeassistant/switch/camalert_pc1/dnd/config",
+    false
+   ],
+   [
+    "homeassistant/button/camalert_pc2/show_old/config",
+    false
+   ]
+  ]
+ }
+}

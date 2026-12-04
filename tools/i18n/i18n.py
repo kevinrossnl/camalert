@@ -19,9 +19,11 @@ English sources (where a text is written):
     atv   players/androidtv/i18n/strings.json (Android TV app texts, #64); the app also shows the settings labels
           and the core's N_() texts, looked up by msgid at run time (resource name t_<crc32 of the msgid>)
     web   players/web/i18n/strings.json (web player and browser extension, #92/#127): a list of English texts
+    desk  players/desktop/i18n/strings.json (desktop app for Windows and Linux, #144/#145): a list of English texts
 Outputs (generated, do not edit by hand): players/enigma2/po/CamAlert.pot + <lang>.po, Kodi resource.language.<ll_cc>/strings.po,
 custom_components/camalert/translations/<lang>.json (en.json = strings.json),
-players/androidtv/app/src/main/res/values[-<lang>]/strings.xml, players/web/core/i18n.js.
+players/androidtv/app/src/main/res/values[-<lang>]/strings.xml, players/web/core/i18n.js,
+players/desktop/src/CamAlert.Desktop/Assets/i18n.json.
 """
 import ast
 import json
@@ -44,6 +46,8 @@ ATV_RES = os.path.join(ATV, "app", "src", "main", "res")
 WEB_SRC = os.path.join(ROOT, "players", "web", "i18n", "strings.json")
 WEB_OUT = os.path.join(ROOT, "players", "web", "core", "i18n.js")
 EXT_LOCALES = os.path.join(ROOT, "players", "web", "extension", "_locales")
+DESK_SRC = os.path.join(ROOT, "players", "desktop", "i18n", "strings.json")
+DESK_OUT = os.path.join(ROOT, "players", "desktop", "src", "CamAlert.Desktop", "Assets", "i18n.json")
 LANGS = ("nl", "de", "fr", "it", "pl")
 KODI_CODES = {"en": "en_gb", "nl": "nl_nl", "de": "de_de", "fr": "fr_fr", "it": "it_it", "pl": "pl_pl"}
 LANG_NAMES = {"en": "English", "nl": "Dutch", "de": "German", "fr": "French", "it": "Italian", "pl": "Polish"}
@@ -146,6 +150,20 @@ def web_js(trs):
             "export const TEXTS = %s;\n" % json.dumps(texts, indent=2, ensure_ascii=False, sort_keys=True))
 
 
+def desk_source():
+    """[English text] of the desktop app (players/desktop/i18n/strings.json)."""
+    with open(DESK_SRC, encoding="utf-8") as f:
+        return list(json.load(f))
+
+
+def desk_json(trs):
+    """players/desktop/.../Assets/i18n.json: {lang: {English: translation}} (English itself is the fallback)."""
+    texts = {"en": {}}
+    for lang, tr in trs.items():
+        texts[lang] = {m: tr(m) for m in desk_source()}
+    return json.dumps(texts, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+
+
 def atv_name(msgid):
     """Android resource name of a run-time text."""
     import zlib
@@ -184,6 +202,7 @@ def sources():
     out += [("ha:" + p, s) for p, s in leaves(ha_source()) if not s.startswith("[%key:")]
     out += [("atv:" + k, s) for k, s in atv_source() if k != "app_name"]
     out += [("web", s) for s in web_source()]
+    out += [("desk", s) for s in desk_source()]
     return out
 
 
@@ -229,7 +248,7 @@ def write_catalogue(lang, cat, src):
 
 def _refkey(r):
     head, _sep, tail = r.partition(":")
-    return ({"e2": 0, "kodi": 1, "ha": 2, "atv": 3, "web": 4}.get(head, 5), int(tail) if tail.isdigit() else 0, tail)
+    return ({"e2": 0, "kodi": 1, "ha": 2, "atv": 3, "web": 4, "desk": 5}.get(head, 6), int(tail) if tail.isdigit() else 0, tail)
 
 
 # --- outputs ----------------------------------------------------------------------------------------------------------
@@ -251,6 +270,7 @@ def outputs():
         out[os.path.join(HA, "translations", lang + ".json")] = _json(_ha_tree(ha, cat))
         out[os.path.join(ATV_RES, "values-" + lang, "strings.xml")] = atv_xml(lang, lambda w, s, c=cat: lookup(c, w, s) or "")
     out[WEB_OUT] = web_js({lang: (lambda s, c=load(lang): lookup(c, "web", s) or "") for lang in LANGS})
+    out[DESK_OUT] = desk_json({lang: (lambda s, c=load(lang): lookup(c, "desk", s) or "") for lang in LANGS})
     return out
 
 

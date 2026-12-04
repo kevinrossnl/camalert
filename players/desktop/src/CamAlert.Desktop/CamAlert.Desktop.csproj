@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CamAlert for Windows and Linux (#144, #145; macOS later, #146): Avalonia (Fluent theme) + LibVLC.
+       Packages: python3 tools/build_desktop.py dist DIR. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CamAlert.Desktop</RootNamespace>
+    <AssemblyName>CamAlert</AssemblyName>
+    <ApplicationIcon>Assets\camalert.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+    <PackageReference Include="LibVLCSharp.Avalonia" Version="3.10.2" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+  <!-- Windows: LibVLC comes with the app, x64 only and only the plugins a camera needs (RTSP and HTTP, H.264/H.265
+       and MJPEG with hardware decoding, audio, the chime): about 45 MB instead of 300. Linux: the system's or the
+       Flatpak's libvlc. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <VlcWindowsX64Enabled>true</VlcWindowsX64Enabled>
+    <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+    <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+    <VlcWindowsX64IncludeFiles Include="libvlc.dll;libvlccore.dll" />
+    <VlcWindowsX64IncludeFiles Include="plugins\access\liblive555_plugin.dll;plugins\access\libhttp_plugin.dll;plugins\access\libhttps_plugin.dll;plugins\access\libfilesystem_plugin.dll;plugins\access\libtcp_plugin.dll;plugins\access\libudp_plugin.dll;plugins\access\librtp_plugin.dll;plugins\access\libsdp_plugin.dll;plugins\access\libidummy_plugin.dll;plugins\access\libimem_plugin.dll" />
+    <VlcWindowsX64IncludeFiles Include="plugins\codec\libavcodec_plugin.dll;plugins\codec\libd3d11va_plugin.dll;plugins\codec\libdxva2_plugin.dll;plugins\codec\libaraw_plugin.dll;plugins\codec\libopus_plugin.dll;plugins\codec\libg711_plugin.dll;plugins\codec\libadpcm_plugin.dll;plugins\codec\liblpcm_plugin.dll;plugins\codec\libjpeg_plugin.dll;plugins\codec\libmft_plugin.dll;plugins\codec\libddummy_plugin.dll;plugins\codec\libedummy_plugin.dll" />
+    <VlcWindowsX64IncludeFiles Include="plugins\demux\libes_plugin.dll;plugins\demux\libh26x_plugin.dll;plugins\demux\libmjpeg_plugin.dll;plugins\demux\libwav_plugin.dll;plugins\demux\libts_plugin.dll;plugins\demux\libps_plugin.dll;plugins\demux\libmp4_plugin.dll;plugins\demux\libmkv_plugin.dll;plugins\demux\librawvid_plugin.dll;plugins\demux\librawaud_plugin.dll;plugins\demux\libimage_plugin.dll;plugins\demux\libnoseek_plugin.dll" />
+    <VlcWindowsX64IncludeFiles Include="plugins\audio_filter\%2A%2A;plugins\audio_mixer\%2A%2A;plugins\audio_output\%2A%2A;plugins\d3d11\%2A%2A;plugins\d3d9\%2A%2A;plugins\logger\%2A%2A;plugins\misc\%2A%2A;plugins\packetizer\%2A%2A;plugins\stream_filter\%2A%2A;plugins\video_chroma\%2A%2A;plugins\video_filter\%2A%2A;plugins\video_output\%2A%2A;plugins\keystore\%2A%2A" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../CamAlert.Desktop.Core/CamAlert.Desktop.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\camalert.ico" />
+    <AvaloniaResource Include="Assets\camalert-256.png" />
+    <Content Include="Assets\i18n.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Assets\i18n.json')" />
+    <Content Include="..\..\..\enigma2\CamAlert\chime.wav" Link="Assets\chime.wav" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

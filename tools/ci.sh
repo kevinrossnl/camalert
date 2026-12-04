@@ -13,11 +13,16 @@
 #   web       web player and browser extension (#92, #127): the Node unit tests of the shared JS core everywhere;
 #             with Playwright (npm ci + Chromium) the end-to-end tests against the fake Home Assistant, workstation
 #             runner only: WEB_E2E_SKIP set (NAS fallback) = unit tests only
+#   desktop   desktop app for Windows and Linux (#144, #145): core.json up to date and the contract table of the JS
+#             reference everywhere; with the .NET SDK (installed into .dotnet/ from dot.net, version of
+#             players/desktop/global.json) the C# unit and contract tests, the packages (win-x64 zip, linux-x64 tar.gz) and,
+#             when xvfb-run and libvlc are there, the end-to-end test against the fake Home Assistant. Workstation
+#             runner only: DESKTOP_SKIP set (NAS fallback) = the generated-file checks only.
 #   pymatrix  compatibility matrix (#21): core, Enigma2, Kodi and contract tests on every Python the players run on
 #             (PY_VERSIONS, default 3.8 .. 3.13), each in its own uv venv; the property tests (#34) need hypothesis,
 #             which is installed from Python 3.9 on. Workstation runner only: PYMATRIX_SKIP set = skipped (NAS).
 set -eu
-area="${1:?usage: tools/ci.sh tools|lint|core|unit|build|privacy|ha|androidtv|web|pymatrix}"
+area="${1:?usage: tools/ci.sh tools|lint|core|unit|build|privacy|ha|androidtv|web|desktop|pymatrix}"
 case "$area" in
   tools)
     echo "apt: ${PACKAGES:?PACKAGES not set}"
@@ -100,6 +105,29 @@ print("commit history: %d problems" % len(bad)); sys.exit(1 if bad else 0)'
     npm ci --no-audit --no-fund
     npx playwright install --with-deps chromium > /dev/null
     npx playwright test
+    ;;
+  desktop)
+    python3 tools/build_desktop.py check
+    node players/desktop/tests/contract/browser_api.mjs --check
+    if [ -n "${DESKTOP_SKIP:-}" ]; then
+      echo "desktop SKIPPED: $DESKTOP_SKIP (the .NET build runs only on the workstation runner, #144)"
+      exit 0
+    fi
+    if ! command -v dotnet > /dev/null; then
+      sdk=$(python3 -c "import json;print(json.load(open('players/desktop/global.json'))['sdk']['version'])")
+      curl -sSfL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+      bash /tmp/dotnet-install.sh --version "$sdk" --install-dir "$PWD/.dotnet" > /dev/null
+      export PATH="$PWD/.dotnet:$PATH"
+    fi
+    export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+    dotnet test players/desktop/tests/CamAlert.Desktop.Tests --logger "trx;LogFileName=desktop.trx" \
+      --results-directory desktop-test-results
+    python3 tools/build_desktop.py dist dist
+    if command -v xvfb-run > /dev/null && ls /usr/lib/*/libvlc.so.5 > /dev/null 2>&1; then
+      xvfb-run -a -s "-screen 0 1920x1080x24" node players/desktop/tests/e2e/run.mjs dist/publish-linux-x64 desktop-shots
+    else
+      echo "desktop end-to-end SKIPPED: needs xvfb-run and libvlc (apt: xvfb libvlc5 vlc-plugin-base)"
+    fi
     ;;
   pymatrix)
     if [ -n "${PYMATRIX_SKIP:-}" ]; then

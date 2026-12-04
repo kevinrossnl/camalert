@@ -16,7 +16,7 @@ msgstr "Live-Ansicht"
 msgid "Notification"
 msgstr "Benachrichtigung"
 
-#: e2 kodi:30140 kodi:30231 kodi:30507 ha:selector.priority.options.normal atv:choice.frigate_priority.normal atv:choice.log_level.normal atv:choice.text_size.normal atv:choice.title_size.normal atv:choice.unifi_priority.normal web
+#: e2 kodi:30140 kodi:30231 kodi:30507 ha:selector.priority.options.normal atv:choice.frigate_priority.normal atv:choice.log_level.normal atv:choice.text_size.normal atv:choice.title_size.normal atv:choice.unifi_priority.normal web desk
 msgid "Normal"
 msgstr "Normal"
 
@@ -24,11 +24,11 @@ msgstr "Normal"
 msgid "High (doorbell)"
 msgstr "Hoch (Türklingel)"
 
-#: e2 kodi:30142 kodi:30509 ha:selector.priority.options.alarm atv:choice.frigate_priority.alarm atv:choice.unifi_priority.alarm web
+#: e2 kodi:30142 kodi:30509 ha:selector.priority.options.alarm atv:choice.frigate_priority.alarm atv:choice.unifi_priority.alarm web desk
 msgid "Alarm"
 msgstr "Alarm"
 
-#: e2 kodi:30582 kodi:30729 web
+#: e2 kodi:30582 kodi:30729 web desk
 msgid "System language"
 msgstr "Systemsprache"
 
@@ -40,31 +40,31 @@ msgstr "go2rtc-Server"
 msgid "Directly from the cameras"
 msgstr "Direkt von den Kameras"
 
-#: e2 kodi:30048 ha:entity.select.window_position.state.top_right atv:choice.position.top_right web
+#: e2 kodi:30048 ha:entity.select.window_position.state.top_right atv:choice.position.top_right web desk
 msgid "Top right"
 msgstr "Oben rechts"
 
-#: e2 kodi:30049 ha:entity.select.window_position.state.top_left atv:choice.position.top_left web
+#: e2 kodi:30049 ha:entity.select.window_position.state.top_left atv:choice.position.top_left web desk
 msgid "Top left"
 msgstr "Oben links"
 
-#: e2 kodi:30050 ha:entity.select.window_position.state.bottom_right atv:choice.position.bottom_right web
+#: e2 kodi:30050 ha:entity.select.window_position.state.bottom_right atv:choice.position.bottom_right web desk
 msgid "Bottom right"
 msgstr "Unten rechts"
 
-#: e2 kodi:30051 ha:entity.select.window_position.state.bottom_left atv:choice.position.bottom_left web
+#: e2 kodi:30051 ha:entity.select.window_position.state.bottom_left atv:choice.position.bottom_left web desk
 msgid "Bottom left"
 msgstr "Unten links"
 
-#: e2 kodi:30053 ha:entity.select.window_size.state.small atv:choice.size.small atv:choice.title_size.small web
+#: e2 kodi:30053 ha:entity.select.window_size.state.small atv:choice.size.small atv:choice.title_size.small web desk
 msgid "Small"
 msgstr "Klein"
 
-#: e2 kodi:30054 ha:entity.select.window_size.state.medium atv:choice.size.medium web
+#: e2 kodi:30054 ha:entity.select.window_size.state.medium atv:choice.size.medium web desk
 msgid "Medium"
 msgstr "Mittel"
 
-#: e2 kodi:30055 ha:entity.select.window_size.state.large atv:choice.size.large atv:choice.text_size.large atv:choice.title_size.large web
+#: e2 kodi:30055 ha:entity.select.window_size.state.large atv:choice.size.large atv:choice.text_size.large atv:choice.title_size.large web desk
 msgid "Large"
 msgstr "Groß"
 
@@ -124,7 +124,7 @@ msgstr "Nebeneinander"
 msgid "2 x 2"
 msgstr "2 x 2"
 
-#: e2 kodi:30234 kodi:30305 atv:choice.chime.off atv:choice.log_level.off atv:choice.priority_border.off web
+#: e2 kodi:30234 kodi:30305 atv:choice.chime.off atv:choice.log_level.off atv:choice.priority_border.off web desk
 msgid "Off"
 msgstr "Aus"
 
@@ -152,7 +152,7 @@ msgstr "ROT"
 msgid "GREEN"
 msgstr "GRÜN"
 
-#: e2 kodi:30722 atv:choice.text_size.xlarge web
+#: e2 kodi:30722 atv:choice.text_size.xlarge web desk
 msgid "Extra large"
 msgstr "Sehr groß"
 
@@ -168,11 +168,11 @@ msgstr "Blinkend"
 msgid "Log only"
 msgstr "Nur protokollieren"
 
-#: e2 kodi:30235 atv:choice.chime.high web
+#: e2 kodi:30235 atv:choice.chime.high web desk
 msgid "Doorbell and alarm"
 msgstr "Türklingel und Alarm"
 
-#: e2 kodi:30236 atv:choice.chime.all web
+#: e2 kodi:30236 atv:choice.chime.all web desk
 msgid "Every request"
 msgstr "Jede Anfrage"
 
@@ -244,7 +244,7 @@ msgstr "CamAlert-Diagnose"
 msgid "Checking..."
 msgstr "Wird geprüft..."
 
-#: e2 web
+#: e2 web desk
 msgid "Close"
 msgstr "Schließen"
 
@@ -352,7 +352,7 @@ msgstr "Auslöser"
 msgid "Camera control"
 msgstr "Kamerasteuerung"
 
-#: e2 kodi:30501 web
+#: e2 kodi:30501 web desk
 msgid "Home Assistant"
 msgstr "Home Assistant"
 
@@ -372,7 +372,7 @@ msgstr "Protokoll und Diagnose"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: e2 web
+#: e2 web desk
 msgid "Save"
 msgstr "Speichern"
 
@@ -456,7 +456,7 @@ msgstr "%d geändert"
 msgid "default"
 msgstr "Standard"
 
-#: e2 kodi:30201 atv:diagnostics web
+#: e2 kodi:30201 atv:diagnostics web desk
 msgid "Diagnostics"
 msgstr "Diagnose"
 
@@ -616,7 +616,7 @@ msgstr "CamAlert-Assistent"
 msgid "No go2rtc found in your network. Enter its address yourself, or set up go2rtc first (see the guide)."
 msgstr "Kein go2rtc in deinem Netzwerk gefunden. Gib die Adresse selbst ein oder richte zuerst go2rtc ein (siehe Anleitung)."
 
-#: e2 kodi:30016 ha:config.step.app.data.go2rtc ha:config.step.reconfigure_app.data.go2rtc ha:config.step.setup.data.go2rtc_server atv:wizard_address web
+#: e2 kodi:30016 ha:config.step.app.data.go2rtc ha:config.step.reconfigure_app.data.go2rtc ha:config.step.setup.data.go2rtc_server atv:wizard_address web desk
 msgid "go2rtc address"
 msgstr "go2rtc-Adresse"
 
@@ -680,7 +680,7 @@ msgstr "Aufwecken"
 msgid "Test request"
 msgstr "Testanfrage"
 
-#: e2 kodi:30141 kodi:30508 ha:selector.priority.options.high web
+#: e2 kodi:30141 kodi:30508 ha:selector.priority.options.high web desk
 msgid "High"
 msgstr "Hoch"
 
@@ -708,7 +708,7 @@ msgstr "Fehler"
 msgid "Woken up"
 msgstr "Geweckt"
 
-#: e2 kodi:30102 kodi:30515 ha:entity.switch.dnd.name web
+#: e2 kodi:30102 kodi:30515 ha:entity.switch.dnd.name web desk
 msgid "Do not disturb"
 msgstr "Nicht stören"
 
@@ -756,7 +756,7 @@ msgstr "Unbekannte Kamera"
 msgid "Unknown camera or no valid go2rtc address"
 msgstr "Unbekannte Kamera oder keine gültige go2rtc-Adresse"
 
-#: e2 kodi:30527 web
+#: e2 kodi:30527 web desk
 msgid "Camera not reachable"
 msgstr "Kamera nicht erreichbar"
 
@@ -764,11 +764,11 @@ msgstr "Kamera nicht erreichbar"
 msgid "Guest mode"
 msgstr "Gastmodus"
 
-#: e2 kodi:30567 web
+#: e2 kodi:30567 web desk
 msgid "Loading picture..."
 msgstr "Bild wird geladen..."
 
-#: e2 kodi:30564 web
+#: e2 kodi:30564 web desk
 msgid "go2rtc address not set"
 msgstr "go2rtc-Adresse nicht eingestellt"
 
@@ -864,7 +864,7 @@ msgstr "angehalten"
 msgid "tour"
 msgstr "Rundgang"
 
-#: e2 kodi:30584 web
+#: e2 kodi:30584 web desk
 msgid "Report a problem"
 msgstr "Problem melden"
 
@@ -872,15 +872,15 @@ msgstr "Problem melden"
 msgid "Scan the code with your phone: a GitHub issue opens with the player and the versions filled in. Then paste the full report (without passwords or tokens) from the saved file."
 msgstr "Den Code mit dem Handy scannen: Ein GitHub-Issue öffnet sich, Wiedergabegerät und Versionen sind schon ausgefüllt. Danach den vollständigen Bericht (ohne Passwörter oder Tokens) aus der gespeicherten Datei einfügen."
 
-#: e2 kodi:30585 web
+#: e2 kodi:30585 web desk
 msgid "Save the report"
 msgstr "Bericht speichern"
 
-#: e2 kodi:30586
+#: e2 kodi:30586 desk
 msgid "Report saved in %s"
 msgstr "Bericht gespeichert in %s"
 
-#: e2 kodi:30587
+#: e2 kodi:30587 desk
 msgid "Could not save the report: %s"
 msgstr "Bericht konnte nicht gespeichert werden: %s"
 
@@ -892,11 +892,11 @@ msgstr "keine Einstellungsdatei"
 msgid "made by a newer CamAlert"
 msgstr "von einem neueren CamAlert erstellt"
 
-#: e2 kodi:30552 ha:options.step.init.data.doorbell web
+#: e2 kodi:30552 ha:options.step.init.data.doorbell web desk
 msgid "Doorbell"
 msgstr "Türklingel"
 
-#: e2 kodi:30580 web
+#: e2 kodi:30580 web desk
 msgid "ALARM"
 msgstr "ALARM"
 
@@ -988,7 +988,7 @@ msgstr "Weitere go2rtc-Server"
 msgid "Other go2rtc servers, separated by commas, each with an optional prefix: garden=http://192.168.1.20:1984. Their cameras are called garden.<name>; without a prefix they keep their names (s2.<name> if the main server has the same name)."
 msgstr "Andere go2rtc-Server, durch Kommas getrennt, jeweils mit optionalem Präfix: garden=http://192.168.1.20:1984. Deren Kameras heißen dann garden.<Name>; ohne Präfix behalten sie ihren Namen (s2.<Name>, wenn der Hauptserver denselben Namen hat)."
 
-#: e2 kodi:30018
+#: e2 kodi:30018 desk
 msgid "go2rtc RTSP port"
 msgstr "go2rtc-RTSP-Port"
 
@@ -996,7 +996,7 @@ msgstr "go2rtc-RTSP-Port"
 msgid "Usually 8554. Used for live view and the camera list."
 msgstr "Meist 8554. Für Live-Ansicht und Kameraliste."
 
-#: e2 kodi:30024 ha:config.step.app.data.camera ha:config.step.reconfigure_app.data.camera ha:config.step.setup.data.camera ha:options.step.init.data.camera web
+#: e2 kodi:30024 ha:config.step.app.data.camera ha:config.step.reconfigure_app.data.camera ha:config.step.setup.data.camera ha:options.step.init.data.camera web desk
 msgid "Default camera"
 msgstr "Standardkamera"
 
@@ -1032,7 +1032,7 @@ msgstr "Substreams für die Live-Ansicht"
 msgid "For cameras the receiver cannot play (H.265/4K): front_door=front_door_sub uses that go2rtc stream for live view."
 msgstr "Für Kameras, die der Receiver nicht abspielen kann (H.265/4K): front_door=front_door_sub nutzt diesen go2rtc-Stream für die Live-Ansicht."
 
-#: e2 kodi:30727 ha:services.show.fields.language.name web
+#: e2 kodi:30727 ha:services.show.fields.language.name web desk
 msgid "Language"
 msgstr "Sprache"
 
@@ -1056,7 +1056,7 @@ msgstr "Anzeigemodus"
 msgid "Photo window keeps watching TV; live switches the channel to the camera."
 msgstr "Fotofenster: Fernsehen läuft weiter. Live: Kanal wechselt zur Kamera."
 
-#: e2 kodi:30045 web
+#: e2 kodi:30045 web desk
 msgid "Duration (seconds)"
 msgstr "Dauer (Sekunden)"
 
@@ -1064,11 +1064,11 @@ msgstr "Dauer (Sekunden)"
 msgid "How long the camera stays on screen."
 msgstr "Wie lange die Kamera angezeigt wird."
 
-#: e2 kodi:30047 ha:entity.select.window_position.name web
+#: e2 kodi:30047 ha:entity.select.window_position.name web desk
 msgid "Window position"
 msgstr "Fensterposition"
 
-#: e2 kodi:30052 ha:entity.select.window_size.name web
+#: e2 kodi:30052 ha:entity.select.window_size.name web desk
 msgid "Window size"
 msgstr "Fenstergröße"
 
@@ -1176,7 +1176,7 @@ msgstr "Eine Anfrage mit 2-4 Kameras zeigt sie zusammen in einem Fenster mit meh
 msgid "Title size"
 msgstr "Titelgröße"
 
-#: e2 kodi:30720 web
+#: e2 kodi:30720 web desk
 msgid "Text size"
 msgstr "Schriftgröße"
 
@@ -1192,7 +1192,7 @@ msgstr "Markierung bei Türklingel und Alarm"
 msgid "Priority high: orange frame and the word Doorbell. Alarm: red-orange frame and the word ALARM. Flashing: once per second."
 msgstr "Priorität hoch: orangefarbener Rahmen und das Wort Türklingel. Alarm: rotoranger Rahmen und das Wort ALARM. Blinkend: einmal pro Sekunde."
 
-#: e2 kodi:30232 web
+#: e2 kodi:30232 web desk
 msgid "Doorbell chime"
 msgstr "Türklingelton"
 
@@ -1456,11 +1456,11 @@ msgstr "MQTT-Port"
 msgid "Usually 1883."
 msgstr "Meist 1883."
 
-#: e2 kodi:30116 web
+#: e2 kodi:30116 web desk
 msgid "MQTT user"
 msgstr "MQTT-Benutzer"
 
-#: e2 kodi:30117 web
+#: e2 kodi:30117 web desk
 msgid "MQTT password"
 msgstr "MQTT-Passwort"
 
@@ -1824,7 +1824,7 @@ msgstr "Kamerapasswort entfernt."
 msgid "Used when devices.conf has no password for a camera. A password typed here is moved to devices.conf and this field is emptied again."
 msgstr "Wird benutzt, wenn devices.conf kein Passwort für eine Kamera enthält. Ein hier eingegebenes Passwort wird nach devices.conf verschoben und dieses Feld wieder geleert."
 
-#: kodi:30284 web
+#: kodi:30284 web desk
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -1988,7 +1988,7 @@ msgstr "Port"
 msgid "Use HTTPS"
 msgstr "HTTPS verwenden"
 
-#: ha:config.step.player.data.token ha:config.step.reconfigure.data.token ha:config.step.zeroconf_confirm.data.token web
+#: ha:config.step.player.data.token ha:config.step.reconfigure.data.token ha:config.step.zeroconf_confirm.data.token web desk
 msgid "Access token"
 msgstr "Zugriffstoken"
 
@@ -2024,7 +2024,7 @@ msgstr "Kein CamAlert auf dem Fernseher: Home Assistant schickt das Kamerabild a
 msgid "App"
 msgstr "App"
 
-#: ha:config.step.app.data.name ha:config.step.reconfigure_app.data.name web
+#: ha:config.step.app.data.name ha:config.step.reconfigure_app.data.name web desk
 msgid "Name"
 msgstr "Name"
 
@@ -2584,15 +2584,15 @@ msgstr "Nein"
 msgid "Also show alerts on Home Assistant dashboards in this browser"
 msgstr "Meldungen auch auf Home-Assistant-Dashboards in diesem Browser zeigen"
 
-#: web
+#: web desk
 msgid "Add this player in Home Assistant under Settings › Devices & services: it is listed as discovered."
 msgstr "Füge dieses Wiedergabegerät in Home Assistant unter Einstellungen › Geräte & Dienste hinzu: Es steht bei den Entdeckten."
 
-#: web
+#: web desk
 msgid "Connecting to Home Assistant..."
 msgstr "Verbindung mit Home Assistant..."
 
-#: web
+#: web desk
 msgid "Connected to Home Assistant"
 msgstr "Mit Home Assistant verbunden"
 
@@ -2600,7 +2600,7 @@ msgstr "Mit Home Assistant verbunden"
 msgid "Sign in to Home Assistant"
 msgstr "Bei Home Assistant anmelden"
 
-#: web
+#: web desk
 msgid "Not connected"
 msgstr "Nicht verbunden"
 
@@ -2608,11 +2608,11 @@ msgstr "Nicht verbunden"
 msgid "Tap to enable sound"
 msgstr "Tippe, um den Ton einzuschalten"
 
-#: web
+#: web desk
 msgid "Home Assistant address"
 msgstr "Adresse von Home Assistant"
 
-#: web
+#: web desk
 msgid "Create a long-lived access token in your Home Assistant profile, preferably for a separate user that is not an administrator."
 msgstr "Erstelle ein langlebiges Zugriffstoken in deinem Profil in Home Assistant, am besten für einen eigenen Benutzer ohne Administratorrechte."
 
@@ -2640,23 +2640,23 @@ msgstr "Sprechen geht nur, wenn die Seite über HTTPS geöffnet ist"
 msgid "Talking did not start"
 msgstr "Sprechen konnte nicht gestartet werden"
 
-#: web
+#: web desk
 msgid "Connection"
 msgstr "Verbindung"
 
-#: web
+#: web desk
 msgid "MQTT broker over WebSocket"
 msgstr "MQTT-Broker über WebSocket"
 
-#: web
+#: web desk
 msgid "WebSocket address of the MQTT broker"
 msgstr "WebSocket-Adresse des MQTT-Brokers"
 
-#: web
+#: web desk
 msgid "Connecting to the MQTT broker..."
 msgstr "Verbindung mit dem MQTT-Broker..."
 
-#: web
+#: web desk
 msgid "Connected to the MQTT broker"
 msgstr "Mit dem MQTT-Broker verbunden"
 
@@ -2664,7 +2664,7 @@ msgstr "Mit dem MQTT-Broker verbunden"
 msgid "Set the go2rtc address in the extension options."
 msgstr "Stelle die go2rtc-Adresse in den Optionen der Erweiterung ein."
 
-#: web
+#: web desk
 msgid "Home Assistant refused the access token"
 msgstr "Home Assistant hat das Zugriffstoken abgelehnt"
 
@@ -2672,11 +2672,11 @@ msgstr "Home Assistant hat das Zugriffstoken abgelehnt"
 msgid "Check the access token in the extension options."
 msgstr "Prüfe das Zugriffstoken in den Optionen der Erweiterung."
 
-#: web
+#: web desk
 msgid "A token is saved. Leave the field empty to keep it."
 msgstr "Ein Token ist gespeichert. Lass das Feld leer, um es zu behalten."
 
-#: web
+#: web desk
 msgid "Remove token"
 msgstr "Token entfernen"
 
@@ -2708,43 +2708,43 @@ msgstr "Öffnet die Anmeldeseite deines Home Assistant; danach bleibt die Erweit
 msgid "Access token instead (advanced)"
 msgstr "Stattdessen Zugriffstoken (erweitert)"
 
-#: web
+#: web desk
 msgid "Test go2rtc"
 msgstr "go2rtc testen"
 
-#: web
+#: web desk
 msgid "Checking go2rtc..."
 msgstr "go2rtc wird geprüft..."
 
-#: web
+#: web desk
 msgid "go2rtc reachable: {count} cameras"
 msgstr "go2rtc erreichbar: {count} Kameras"
 
-#: web
+#: web desk
 msgid "go2rtc not reachable"
 msgstr "go2rtc nicht erreichbar"
 
-#: web
+#: web desk
 msgid "Add this player in Home Assistant first (Settings › Devices & services), then test again"
 msgstr "Füge dieses Wiedergabegerät zuerst in Home Assistant unter Einstellungen › Geräte & Dienste hinzu und teste dann erneut"
 
-#: web
+#: web desk
 msgid "Home Assistant does not pass this go2rtc on: the address is not in the local network"
 msgstr "Home Assistant leitet dieses go2rtc nicht weiter: Die Adresse ist nicht im lokalen Netzwerk"
 
-#: web
+#: web desk
 msgid "Camera {name} not found"
 msgstr "Kamera {name} nicht gefunden"
 
-#: web
+#: web desk
 msgid "Pictures: moving (MJPEG)"
 msgstr "Bild: bewegt (MJPEG)"
 
-#: web
+#: web desk
 msgid "Pictures: single frames (this camera has no MJPEG, for example an H264 stream)"
 msgstr "Bild: Einzelbilder (diese Kamera hat kein MJPEG, zum Beispiel ein H264-Stream)"
 
-#: web
+#: web desk
 msgid "No picture from this camera"
 msgstr "Kein Bild von dieser Kamera"
 
@@ -2756,19 +2756,19 @@ msgstr "Kein Live-Video über WebRTC: go2rtc muss Port 8555 (TCP und UDP) freige
 msgid "Live video over WebRTC: works"
 msgstr "Live-Video über WebRTC: funktioniert"
 
-#: web
+#: web desk
 msgid "Test alert"
 msgstr "Testalarm"
 
-#: web
+#: web desk
 msgid "Copy diagnostics"
 msgstr "Diagnose kopieren"
 
-#: web
+#: web desk
 msgid "Diagnostics copied"
 msgstr "Diagnose kopiert"
 
-#: web
+#: web desk
 msgid "Collecting diagnostics..."
 msgstr "Diagnose wird gesammelt..."
 
@@ -2776,7 +2776,7 @@ msgstr "Diagnose wird gesammelt..."
 msgid "Press Ctrl+C to copy the selected diagnostics"
 msgstr "Drücke Strg+C, um die markierte Diagnose zu kopieren"
 
-#: web
+#: web desk
 msgid "Pictures: moving via {name}"
 msgstr "Bild: bewegt über {name}"
 
@@ -2788,7 +2788,7 @@ msgstr "bewegt über {name}"
 msgid "moving (MJPEG)"
 msgstr "bewegt (MJPEG)"
 
-#: web
+#: web desk
 msgid "single frames"
 msgstr "Einzelbilder"
 
@@ -2796,7 +2796,7 @@ msgstr "Einzelbilder"
 msgid "live (WebRTC)"
 msgstr "live (WebRTC)"
 
-#: web
+#: web desk
 msgid "Picture"
 msgstr "Bild"
 
@@ -2804,7 +2804,7 @@ msgstr "Bild"
 msgid "Frames"
 msgstr "Bilder"
 
-#: web
+#: web desk
 msgid "Frame rate"
 msgstr "Bilder pro Sekunde"
 
@@ -2812,14 +2812,54 @@ msgstr "Bilder pro Sekunde"
 msgid "Last frame"
 msgstr "Letztes Bild"
 
-#: web
+#: web desk
 msgid "Resolution"
 msgstr "Auflösung"
 
-#: web
+#: web desk
 msgid "Fallbacks"
 msgstr "Ausweichwege"
 
-#: web
+#: web desk
 msgid "Last error"
 msgstr "Letzter Fehler"
+
+#: desk
+msgid "Quit"
+msgstr "Beenden"
+
+#: desk
+msgid "Switch it in Windows: Settings › Apps › Startup."
+msgstr "Schalte das in Windows um: Einstellungen › Apps › Autostart."
+
+#: desk
+msgid "Help"
+msgstr "Hilfe"
+
+#: desk
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: desk
+msgid "Not saved"
+msgstr "Nicht gespeichert"
+
+#: desk
+msgid "Check the Home Assistant address, for example http://192.168.1.20:8123"
+msgstr "Prüfe die Adresse von Home Assistant, zum Beispiel http://192.168.1.20:8123"
+
+#: desk
+msgid "Check the WebSocket address of the MQTT broker, for example ws://192.168.1.20:1884/mqtt"
+msgstr "Prüfe die WebSocket-Adresse des MQTT-Brokers, zum Beispiel ws://192.168.1.20:1884/mqtt"
+
+#: desk
+msgid "A GitHub issue opened in your browser with the player and the versions filled in. Save the report and paste it into the issue."
+msgstr "In deinem Browser hat sich ein GitHub-Issue geöffnet, Wiedergabegerät und Versionen sind schon ausgefüllt. Speichere den Bericht und füge ihn in das Issue ein."
+
+#: desk
+msgid "Start with Windows"
+msgstr "Mit Windows starten"
+
+#: desk
+msgid "Start when I sign in"
+msgstr "Beim Anmelden starten"

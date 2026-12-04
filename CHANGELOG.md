@@ -25,6 +25,12 @@ actions and blueprint inputs stay backwards compatible.
   (*Access token instead (advanced)*). The extension asks for the new `identity` permission for this (#136).
 - **Browser extension:** the privacy policy is a page on the project site
   (`https://kevinrossnl.github.io/camalert/privacy.html`), linked from the store listings and the start page (#140).
+- **Windows app** (new player, #144): CamAlert in the notification area, starting with Windows. An alert shows the
+  camera in a window on top of everything, also over full-screen video, without taking the keyboard focus; the
+  picture comes straight from go2rtc over RTSP (full resolution and frame rate), else MJPEG or single frames. Home
+  Assistant discovers it like the browser extension (access token), or it uses MQTT with discovery. Settings window
+  with test alert, diagnostics and Report a problem; light and dark like Windows. Installer and zip in the release;
+  Microsoft Store to follow. The same app builds for Linux (#145).
 
 ### Fixed
 

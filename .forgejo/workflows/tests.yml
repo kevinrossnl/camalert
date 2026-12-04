@@ -169,6 +169,30 @@ jobs:
             junit-web.xml
             players/web/test-results/
 
+  desktop:
+    # desktop app for Windows and Linux (#144, #145): C# unit and contract tests, the packages and the end-to-end test
+    # under Xvfb; only in mode parallel (.NET SDK download); the NAS fallback checks the generated files only.
+    needs: pick-runner
+    if: needs.pick-runner.outputs.mode == 'parallel'
+    runs-on: ${{ needs.pick-runner.outputs.runner }}
+    container: {image: "node:22-bookworm"}
+    timeout-minutes: 30
+    env:
+      PACKAGES: python3 libicu72 xvfb xauth libvlc5 vlc-plugin-base imagemagick
+    steps:
+      - uses: actions/checkout@v4
+      - {name: tools, run: sh tools/ci.sh tools}
+      - {name: "desktop app: C# tests, packages, end-to-end", run: sh tools/ci.sh desktop}
+      - uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: desktop
+          path: |
+            desktop-test-results/
+            desktop-shots/
+            dist/camalert-desktop-*.zip
+            dist/camalert-desktop-*.tar.gz
+
   pymatrix:
     # Python 3.8 .. 3.13 compatibility matrix (#21): only in mode parallel = on the workstation runner (decision
     # 24-11-2026: not on the NAS); the NAS fallback skips it with a message (step in `sequential`).
@@ -240,6 +264,11 @@ jobs:
         env:
           WEB_E2E_SKIP: "NAS fallback, the workstation runner is offline or busy elsewhere"
         run: sh tools/ci.sh web
+      - name: desktop app (generated files only; the .NET build runs on the workstation)
+        if: ${{ !cancelled() }}
+        env:
+          DESKTOP_SKIP: "NAS fallback, the workstation runner is offline or busy elsewhere"
+        run: sh tools/ci.sh desktop
       - name: Python matrix (workstation only, skipped here)
         if: ${{ !cancelled() }}
         env:
@@ -262,7 +291,7 @@ jobs:
 
   gate:
     if: always()
-    needs: [pick-runner, lint, core, unit, build, ha, androidtv, web, pymatrix, privacy, sequential]
+    needs: [pick-runner, lint, core, unit, build, ha, androidtv, web, desktop, pymatrix, privacy, sequential]
     runs-on: truenas
     container: {image: "node:20-bookworm"}
     timeout-minutes: 2
@@ -272,11 +301,11 @@ jobs:
           MODE: ${{ needs.pick-runner.outputs.mode }}
           RUNNER: ${{ needs.pick-runner.outputs.runner }}
           PICK: ${{ needs.pick-runner.result }}
-          PARALLEL: "${{ needs.lint.result }} ${{ needs.core.result }} ${{ needs.unit.result }} ${{ needs.build.result }} ${{ needs.ha.result }} ${{ needs.androidtv.result }} ${{ needs.web.result }} ${{ needs.pymatrix.result }} ${{ needs.privacy.result }}"
+          PARALLEL: "${{ needs.lint.result }} ${{ needs.core.result }} ${{ needs.unit.result }} ${{ needs.build.result }} ${{ needs.ha.result }} ${{ needs.androidtv.result }} ${{ needs.web.result }} ${{ needs.desktop.result }} ${{ needs.pymatrix.result }} ${{ needs.privacy.result }}"
           SEQUENTIAL: ${{ needs.sequential.result }}
         run: |
           echo "pick-runner: $PICK -> runner=$RUNNER mode=$MODE"
-          echo "lint core unit build ha androidtv web pymatrix privacy: $PARALLEL; sequential: $SEQUENTIAL"
+          echo "lint core unit build ha androidtv web desktop pymatrix privacy: $PARALLEL; sequential: $SEQUENTIAL"
           test "$PICK" = success || exit 1
           case "$MODE" in
             parallel)   for r in $PARALLEL; do test "$r" = success || exit 1; done ;;

@@ -1,0 +1,111 @@
+<!-- CamAlert desktop app: the settings window (Fluent theme, follows light/dark of the system). Texts are set in code
+     (translated from the master catalogue). -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CamAlert.Desktop.SettingsWindow"
+        Title="CamAlert" Width="560" Height="720" MinWidth="440" MinHeight="400"
+        WindowStartupLocation="CenterScreen" Icon="/Assets/camalert.ico">
+  <Window.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,22,0,6" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Margin" Value="0,10,0,4" />
+    </Style>
+    <Style Selector="TextBlock.help">
+      <Setter Property="Margin" Value="0,4,0,0" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ComboBox, TextBox, AutoCompleteBox">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+  </Window.Styles>
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="24,12" BorderThickness="0,1,0,0" BorderBrush="#40808080">
+      <DockPanel LastChildFill="True">
+        <Button x:Name="CloseButton" DockPanel.Dock="Right" MinWidth="90" Margin="8,0,0,0" Click="OnCloseClick" IsCancel="True" />
+        <Button x:Name="SaveButton" DockPanel.Dock="Right" MinWidth="90" Click="OnSave" IsDefault="True" Classes="accent" />
+        <TextBlock x:Name="SaveState" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </DockPanel>
+    </Border>
+    <ScrollViewer Padding="24,12,24,12" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <Border x:Name="StateBox" CornerRadius="6" Padding="12,8" Margin="0,4,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Ellipse x:Name="StateDot" Width="10" Height="10" VerticalAlignment="Center" />
+            <TextBlock x:Name="StateText" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="ConnectionHeader" Classes="section" />
+        <ComboBox x:Name="Mode" SelectionChanged="OnModeChanged" />
+        <!-- Home Assistant (Classes ha) or MQTT (Classes mqtt): shown by the connection choice -->
+        <TextBlock x:Name="UrlLabel" Classes="label ha" />
+        <TextBox x:Name="Url" Classes="ha" Watermark="http://192.168.1.20:8123" />
+        <TextBlock x:Name="TokenLabel" Classes="label ha" />
+        <TextBox x:Name="Token" Classes="ha" PasswordChar="●" />
+        <WrapPanel x:Name="TokenSaved" Margin="0,6,0,0" IsVisible="False">
+          <TextBlock x:Name="TokenNote" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+          <Button x:Name="TokenRemove" Click="OnRemoveToken" />
+        </WrapPanel>
+        <TextBlock x:Name="TokenHelp" Classes="help ha" />
+        <TextBlock x:Name="MqttUrlLabel" Classes="label mqtt" IsVisible="False" />
+        <TextBox x:Name="MqttUrl" Classes="mqtt" IsVisible="False" Watermark="ws://192.168.1.20:1884/mqtt" />
+        <TextBlock x:Name="MqttUserLabel" Classes="label mqtt" IsVisible="False" />
+        <TextBox x:Name="MqttUser" Classes="mqtt" IsVisible="False" />
+        <TextBlock x:Name="MqttPasswordLabel" Classes="label mqtt" IsVisible="False" />
+        <TextBox x:Name="MqttPassword" Classes="mqtt" IsVisible="False" PasswordChar="●" />
+
+        <TextBlock x:Name="SettingsHeader" Classes="section" />
+        <TextBlock x:Name="NameLabel" Classes="label" />
+        <TextBox x:Name="PlayerName" MaxLength="64" />
+        <TextBlock x:Name="ServerLabel" Classes="label" />
+        <TextBox x:Name="Server" Watermark="http://192.168.1.10:1984" />
+        <TextBlock x:Name="RtspLabel" Classes="label" />
+        <TextBox x:Name="RtspPort" MaxLength="5" Watermark="8554" />
+        <Button x:Name="Go2rtcTest" Margin="0,10,0,0" Click="OnTestGo2rtc" />
+        <Border x:Name="Go2rtcBox" CornerRadius="6" Padding="12,8" Margin="0,8,0,0" IsVisible="False">
+          <TextBlock x:Name="Go2rtcText" TextWrapping="Wrap" />
+        </Border>
+        <TextBlock x:Name="CameraLabel" Classes="label" />
+        <AutoCompleteBox x:Name="Camera" FilterMode="StartsWith" MinimumPrefixLength="0" />
+        <TextBlock x:Name="DurationLabel" Classes="label" />
+        <NumericUpDown x:Name="Duration" Minimum="5" Maximum="300" Increment="5" FormatString="0" />
+        <TextBlock x:Name="PositionLabel" Classes="label" />
+        <ComboBox x:Name="PositionBox" />
+        <TextBlock x:Name="SizeLabel" Classes="label" />
+        <ComboBox x:Name="SizeBox" />
+        <TextBlock x:Name="TextSizeLabel" Classes="label" />
+        <ComboBox x:Name="TextSize" />
+        <TextBlock x:Name="ChimeLabel" Classes="label" />
+        <ComboBox x:Name="Chime" />
+        <TextBlock x:Name="LanguageLabel" Classes="label" />
+        <ComboBox x:Name="LanguageBox" />
+        <CheckBox x:Name="Dnd" Margin="0,14,0,0" />
+        <CheckBox x:Name="StartWithComputer" Margin="0,8,0,0" />
+        <TextBlock x:Name="StartHelp" Classes="help" IsVisible="False" />
+
+        <TextBlock x:Name="TestHeader" Classes="section" />
+        <WrapPanel>
+          <ComboBox x:Name="TestCamera" MinWidth="180" Margin="0,0,8,8" HorizontalAlignment="Left" />
+          <ComboBox x:Name="TestPriority" MinWidth="110" Margin="0,0,8,8" HorizontalAlignment="Left" />
+          <Button x:Name="TestAlert" Margin="0,0,8,8" Click="OnTestAlert" />
+        </WrapPanel>
+
+        <TextBlock x:Name="HelpHeader" Classes="section" />
+        <WrapPanel>
+          <Button x:Name="CopyDiagnostics" Margin="0,0,8,8" Click="OnCopyDiagnostics" />
+          <Button x:Name="ReportOpen" Margin="0,0,8,8" Click="OnReport" />
+          <Button x:Name="ReportSave" Margin="0,0,8,8" Click="OnSaveReport" />
+        </WrapPanel>
+        <TextBlock x:Name="HelpState" Classes="help" />
+        <TextBlock x:Name="AddHelp" Classes="help" Margin="0,16,0,0" />
+        <TextBlock x:Name="VersionText" Classes="help" Margin="0,8,0,8" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

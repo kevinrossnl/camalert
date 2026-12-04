@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit and contract tests of the desktop app's core (#144): run on Linux (sh tools/ci.sh desktop). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/CamAlert.Desktop.Core/CamAlert.Desktop.Core.csproj" />
+    <!-- the generated texts of the app and the contract table of the JS reference -->
+    <None Include="../../src/CamAlert.Desktop/Assets/i18n.json" Link="i18n.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../contract/browser_api.json" Link="browser_api.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+<Project>
+  <!-- CamAlert for Windows (#144): common settings. The version comes from tools/build_windows.py (= the
+       integration's manifest.json version); a plain `dotnet build` is 0.0.0. -->
+  <PropertyGroup>
+    <Version Condition="'$(Version)' == ''">0.0.0</Version>
+    <Company>CamAlert developers</Company>
+    <Product>CamAlert</Product>
+    <Copyright>Copyright (C) 2026 CamAlert developers. GNU GPL v2.</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' != ''">true</ContinuousIntegrationBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

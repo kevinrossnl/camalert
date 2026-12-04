@@ -70,6 +70,28 @@ Assistant automation could preload `front_door_jpeg` when a CamAlert player is o
 That only keeps go2rtc warm: the player still asks `frame.jpeg`, which then answers within about half a second. The player
 setting above does both in one place and needs no automation.
 
+## Live video in the browser (WebRTC)
+
+The browser extension plays the camera's own stream over WebRTC in the alert window, and the web player in live
+view ([web player](../players/web.md#which-picture-a-window-shows)). The browser asks go2rtc through Home Assistant,
+but the video itself comes straight from go2rtc on port **8555**, so:
+
+- go2rtc must listen on 8555 (its default) and that port must be reachable from the computer with the browser, **TCP
+  and UDP**. In Docker publish both (`8555:8555/tcp` and `8555:8555/udp`) or use host networking.
+- go2rtc must announce an address the browser can reach (its *candidates*). In Docker without host networking
+  go2rtc only knows its container address, so set the address of the machine that runs go2rtc:
+
+  ```yaml
+  webrtc:
+    listen: ":8555"
+    candidates:
+      - 192.168.1.10:8555   # the address of the go2rtc machine in your network
+  ```
+
+Test it in go2rtc's own page: `http://192.168.1.10:1984/stream.html?src=front_door&mode=webrtc` must play. The
+extension's **Test go2rtc** says whether WebRTC works for the default camera. Without it the alert window shows the
+MJPEG stream or single frames, as before.
+
 ## Several go2rtc servers
 
 Cameras on more than one go2rtc server (for example a second site, or a go2rtc next to Frigate) can all be

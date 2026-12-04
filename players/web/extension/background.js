@@ -28,6 +28,7 @@ let startedAt = 0;
 let testNext = false;
 const TEST_SECONDS = 30;
 const streamless = new Set(); // cameras whose MJPEG stream brought nothing: single frames (while the worker runs)
+const noWebrtc = new Set(); // #143: cameras whose WebRTC brought no video: MJPEG / single frames (while the worker runs)
 let ready = null; // start() running: messages wait for it (a woken service worker gets the message first)
 
 async function ensureOffscreen() {
@@ -183,7 +184,7 @@ async function begin(force) {
   player = new Player({ store, link, haUrl, token: async () => ha.token, direct: mode() === "mqtt" });
   player.setView(view);
   player.store.onChange((keys) => { // another go2rtc or other warm feeds: try their streams again
-    if (["server", "more_servers", "ready_cameras"].some((k) => keys.includes(k))) streamless.clear();
+    if (["server", "more_servers", "ready_cameras"].some((k) => keys.includes(k))) { streamless.clear(); noWebrtc.clear(); }
   });
   player.start();
 }
@@ -196,7 +197,7 @@ async function diagnostics() {
   return diagnosticsText({
     version: DATA.version, browser: browserName((globalThis.navigator && navigator.userAgent) || ""), mode: mode(),
     state: link && link.refused ? "refused" : state, check, ready: player ? player.readyText() : "",
-    streamless: [...streamless], log: player ? player.logTail(20) : [],
+    streamless: [...streamless], noWebrtc: [...noWebrtc], log: player ? player.logTail(20) : [],
   }, [ha.token, (ha.mqtt || {}).password]);
 }
 
@@ -256,7 +257,7 @@ function answer(msg, sender, reply) {
       spec: popup.spec, settings: player.settings(), ready: player.readyText(),
       titles: Object.fromEntries(cams(popup.spec).map((c) => [c, player.title(c)])),
       sources: sources(cams(popup.spec)), base: player.base(), haUrl: ha.url, token: mode() === "mqtt" ? "" : ha.token,
-      direct: mode() === "mqtt", streamless: [...streamless],
+      direct: mode() === "mqtt", streamless: [...streamless], noWebrtc: [...noWebrtc],
     }));
     return;
   }
@@ -317,7 +318,14 @@ function answer(msg, sender, reply) {
       reply({ state: "not_set", cameras: [] });
       return;
     }
-    player.checkGo2rtc().then(reply, () => reply({ state: "unreachable", cameras: [] }));
+    // the page tries WebRTC itself (#143: a service worker has no RTCPeerConnection), with the alert window's token
+    player.checkGo2rtc().then((r) => reply(Object.assign(r, { token: mode() === "mqtt" ? "" : ha.token })),
+                              () => reply({ state: "unreachable", cameras: [] }));
+    return;
+  }
+  if (msg.type === "no_webrtc") {
+    if (typeof msg.cam === "string" && msg.cam.length <= 64) noWebrtc.add(msg.cam);
+    reply({});
     return;
   }
   if (msg.type === "no_stream") {

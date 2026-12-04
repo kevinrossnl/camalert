@@ -5,7 +5,7 @@
 // WebSocket with user + password; ext.storage.local only) and the player settings (kept by the background).
 import { DATA } from "./core/generated.js";
 import { ext } from "./ext.js";
-import { language, translator } from "./core/ui.js";
+import { language, translator, webrtcWorks } from "./core/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const ask = (msg) => ext.runtime.sendMessage(Object.assign({ target: "background" }, msg));
@@ -210,12 +210,23 @@ async function checkGo2rtc() {
       lines.push(t(METHODS[r.method]));
     }
   }
+  // #143: the alert window tries the camera's own video over WebRTC first; only a page can try it (not the worker)
+  let live = null;
+  if (r.state === "ok" && r.found && r.webrtc) {
+    const token = r.token;
+    live = await webrtcWorks((url, o) => fetch(url, Object.assign({}, o, {
+      headers: Object.assign({}, o.headers, token ? { Authorization: `Bearer ${token}` } : {}) })), r.webrtc);
+    lines.push(t(live.ok ? "Live video over WebRTC: works"
+      : "No live video over WebRTC: go2rtc must publish port 8555 (TCP and UDP) and set its WebRTC candidates"));
+    if (live.ok && r.method === "none") level = "ok";
+  }
   $("cams").textContent = "";
   for (const name of r.cameras || []) $("cams").append(new Option(name, name));
   box.textContent = "";
   for (const l of lines) box.append(Object.assign(document.createElement("div"), { textContent: l }));
   box.classList.add(level);
   box.dataset.state = r.state === "ok" ? (r.camera && !r.found ? "camera_missing" : r.method || "ok") : r.state;
+  box.dataset.webrtc = live ? (live.ok ? "ok" : "failed") : "";
   fillTestCameras().catch(() => {});
 }
 

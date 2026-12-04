@@ -80,7 +80,8 @@ test("checkGo2rtc: reachable with the cameras, missing camera, MJPEG or single f
   assert.equal((await p.checkGo2rtc()).state, "not_set");
   store.set({ server: "http://192.168.1.10:1984", camera: "front_door" });
   assert.deepEqual(await p.checkGo2rtc(), { state: "ok", cameras: ["front_door", "garden"], camera: "front_door",
-                                            found: true, method: "mjpeg" });
+                                            found: true, method: "mjpeg",
+                                            webrtc: `http://192.168.1.20:8123/api/camalert/go2rtc/${p.store.id}/api/webrtc?src=front_door` });
   mode = "h264";
   assert.equal((await p.checkGo2rtc()).method, "frames");
   mode = "ok";
@@ -136,13 +137,14 @@ test("diagnostics text and picture sources never carry the token, a password or 
   const text = diagnosticsText({
     version: "1.4.1", browser: "Chrome 143", mode: "ha", state: "connected",
     check: { state: "ok", cameras: ["front_door"], camera: "front_door", found: true, method: "helper", stream: "front_door_jpeg" },
-    ready: "front_door=front_door_jpeg", streamless: ["garden"],
+    ready: "front_door=front_door_jpeg", streamless: ["garden"], noWebrtc: ["garden"],
     log: [`token ${token}`, "go2rtc http://admin:pw@192.168.1.10:1984/api?token=abc", `Authorization: Bearer ${token}`],
   }, [token, "mqtt-password"]);
   assert.ok(!text.includes(token) && !text.includes("secret-token-value"));
   assert.ok(!text.includes("admin:pw") && !text.includes("token=abc"));
   assert.match(text, /Home Assistant reachable: yes/);
   assert.match(text, /picture: moving via front_door_jpeg/);
+  assert.match(text, /No WebRTC video: garden/); // #143
   assert.equal(safeSource("https://ha.example:8123/api/camalert/go2rtc/web0123456789ab/api/stream.mjpeg?src=garden&authSig=x"),
                "/api/stream.mjpeg?src=garden");
   assert.equal(safeSource("http://192.168.1.10:1984/api/frame.jpeg?src=front_door&token=abc"), "/api/frame.jpeg?src=front_door");

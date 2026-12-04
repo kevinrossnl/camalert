@@ -4,7 +4,7 @@
 // Fake Home Assistant for the web player tests (#92, #127), no dependencies: the WebSocket API (auth, the
 // camalert/browser/* commands, auth/sign_path), the integration's static files (/camalert_static/ = www/), the
 // go2rtc view (/api/camalert/go2rtc/<id>/...: fake streams, frames, MJPEG (or one that stalls, #138); WebRTC refused
-// so the MJPEG fallback runs)
+// so the MJPEG fallback runs, or answered by a test's own peer, #143)
 // and /auth/token. Tests call fake.request(action, params) and get the browser's answer.
 // #131: a second go2rtc server behind the view (/api/camalert/go2rtc/<id>/s2/...: STREAMS2), go2rtc itself without
 // Home Assistant (/api/streams, /api/frame.jpeg: the pictures of an MQTT player) and an MQTT broker over WebSocket
@@ -85,7 +85,7 @@ export class FakeHA {
     this.next = 1;
     this.hellos = [];
     this.go2rtcRequests = [];
-    this.webrtc = 500;
+    this.webrtc = 500; // or async (offer, src) => answer SDP (#143)
     this.mjpeg = "ok"; // "stall": stops in the middle of its first frame (#138); "empty": 200 and nothing
     this.acceptToken = TOKEN;
     this.mjpegEmpty = new Set(); // streams without MJPEG (an H264 camera): 200 and nothing, as go2rtc answers
@@ -304,7 +304,14 @@ export class FakeHA {
         const t = setInterval(part, 200);
         req.on("close", () => clearInterval(t));
       } else if (m[2] === "api/webrtc") {
-        res.writeHead(this.webrtc).end();
+        if (typeof this.webrtc !== "function") {
+          res.writeHead(this.webrtc).end();
+          return;
+        }
+        const chunks = []; // #143: a test answers the offer with a real peer (a page in the same browser)
+        for await (const c of req) chunks.push(c);
+        const sdp = await this.webrtc(Buffer.concat(chunks).toString("utf8"), u.searchParams.get("src"));
+        res.writeHead(200, { "Content-Type": "application/sdp" }).end(sdp);
       } else {
         res.writeHead(404).end();
       }

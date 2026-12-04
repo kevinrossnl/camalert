@@ -240,6 +240,7 @@ export class Player {
     out.found = info.names.includes(s.camera);
     if (!out.found) return out;
     const at = this.src(s.camera);
+    out.webrtc = urls(at.base, s.camera, "", at.stream).webrtc; // #143: the options page tries it (needs a page)
     const ready = parseReady(this.readyText())[s.camera];
     if (ready && await this._mjpegWorks(`${at.base}/api/stream.mjpeg?src=${encodeURIComponent(at.stream(ready))}`,
                                         timeoutMs)) {

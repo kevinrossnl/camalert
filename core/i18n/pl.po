@@ -2721,6 +2721,14 @@ msgid "No picture from this camera"
 msgstr "Brak obrazu z tej kamery"
 
 #: web
+msgid "No live video over WebRTC: go2rtc must publish port 8555 (TCP and UDP) and set its WebRTC candidates"
+msgstr "Brak wideo na żywo przez WebRTC: go2rtc musi udostępnić port 8555 (TCP i UDP) i ustawić swoje kandydaty WebRTC"
+
+#: web
+msgid "Live video over WebRTC: works"
+msgstr "Wideo na żywo przez WebRTC: działa"
+
+#: web
 msgid "Test alert"
 msgstr "Alert testowy"
 

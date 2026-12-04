@@ -27,7 +27,9 @@ blueprints. Their platform is `browser`, their model "Web browser".
   camera in *Keep cameras ready*, go2rtc's cached frame, then new frames. UniFi Protect pictures are not used in a
   browser, because the Protect login would have to be in the browser.
 - Live view uses go2rtc's WebRTC (smooth, with sound after a tap); when that does not start within a few seconds,
-  the MJPEG stream.
+  the MJPEG stream. The browser extension also tries WebRTC first in the photo window (#143, see
+  [Which picture a window shows](#which-picture-a-window-shows)). WebRTC needs go2rtc's port 8555 (TCP and UDP)
+  reachable from the browser and the right candidates ([Cameras](../user/cameras.md#live-video-in-the-browser-webrtc)).
 - A camera that is an own mosaic in go2rtc (#125) and the helper streams of *Keep cameras ready* (#117) are left out
   of the mosaic, as on the other players.
 
@@ -83,7 +85,9 @@ refused the token (the extension then does not try again until a new token is sa
 `ip_ban_enabled` never blocks the computer). A saved token is never shown; leave the field empty to keep it, or use
 **Remove token**. **Test go2rtc** (also after Save) says whether go2rtc is reachable and how many cameras it has,
 whether the default camera exists (the camera field suggests the names), and how its picture comes: *moving via
-`<camera>_jpeg`*, *moving (MJPEG)* or *single frames* (a camera without MJPEG, for example an H264 stream).
+`<camera>_jpeg`*, *moving (MJPEG)* or *single frames* (a camera without MJPEG, for example an H264 stream). It also
+says whether live video over WebRTC works for the default camera (#143): an offer to go2rtc, its answer and a
+connected path to port 8555. Without WebRTC the alert window uses the picture named above.
 
 **Test alert** (#139). In the options page and in the window of the toolbar button: pick a camera and a priority and press **Test
 alert**. The real alert window opens, as for an alert from Home Assistant (position, size, focus), for 30 seconds,
@@ -108,7 +112,21 @@ alerts.
 
 ## Which picture a window shows
 
-A photo window of the web player and the extension asks go2rtc for its picture in this order (#139):
+In the **browser extension** a photo window first plays the camera's own stream over **WebRTC** (#143): full
+resolution and frame rate, no transcoding in go2rtc. While it connects (more than a second) a single frame
+(`frame.jpeg?cache=10s`) stands in. When no video plays within 6 seconds, or go2rtc refuses the offer, the window
+goes on with the order below, and the extension remembers that camera (until the go2rtc settings change or the
+browser restarts the extension), so the next window of it starts with the order below at once. A WebRTC connection
+that fails later (go2rtc restarted) also switches to the order below. The diagnostics show *live (WebRTC)*, the
+resolution and the frame rate of the decoded video; **Copy diagnostics** lists the cameras without WebRTC. The
+mosaic does not use WebRTC (many full-resolution videos at once would load the computer); it keeps the order below.
+
+The **web page** (web player and dashboard module) keeps the order below for photo windows and uses WebRTC only
+for live view. It is often opened from outside the home network (through Home Assistant's remote access) or on a
+wall tablet or smart TV, where go2rtc's port 8555 is not reachable or the decoder is weak; there every photo window
+would wait for WebRTC before its picture comes.
+
+Otherwise, and in the web page, a photo window asks go2rtc for its picture in this order (#139):
 
 1. a **warm feed**: the stream of *Keep cameras ready* for that camera, or else, without any setting, the
    **`<camera>_jpeg` convention**: a go2rtc stream named `<camera>_jpeg` next to `<camera>` is its MJPEG version

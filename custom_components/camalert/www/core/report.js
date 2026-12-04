@@ -169,7 +169,7 @@ export function text(report) {
 /**
  * "Copy diagnostics" of the browser extension (#139): plain text for an issue or a chat. o: version, browser, mode
  * ("ha" | "mqtt"), state (connection), check (Player.checkGo2rtc()), ready (warm feeds incl. <camera>_jpeg),
- * streamless (cameras on single frames), log (last lines). secrets: strings that must never appear (the token, the
+ * streamless (cameras on single frames), noWebrtc (cameras whose WebRTC brought no video, #143), log (last lines). secrets: strings that must never appear (the token, the
  * MQTT password); everything is scrubbed as in the problem report, without pictures.
  */
 export function diagnosticsText(o, secrets = []) {
@@ -186,6 +186,7 @@ export function diagnosticsText(o, secrets = []) {
     `Default camera: ${c.camera || "-"}${c.camera && c.found === false ? " (not found)" : ""}, picture: ${method}`,
     `Warm feeds: ${o.ready || "-"}`,
     `Single frames only: ${(o.streamless || []).join(", ") || "-"}`,
+    `No WebRTC video: ${(o.noWebrtc || []).join(", ") || "-"}`,
     "",
     "Log:",
     ...(o.log || []),

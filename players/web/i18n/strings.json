@@ -75,6 +75,8 @@
   "Pictures: moving (MJPEG)",
   "Pictures: single frames (this camera has no MJPEG, for example an H264 stream)",
   "No picture from this camera",
+  "No live video over WebRTC: go2rtc must publish port 8555 (TCP and UDP) and set its WebRTC candidates",
+  "Live video over WebRTC: works",
   "Test alert",
   "Copy diagnostics",
   "Diagnostics copied",

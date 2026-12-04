@@ -138,3 +138,53 @@ test("MJPEG parts: every frame byte for byte, at random chunk boundaries; only w
   assert.equal(completeJpeg(frames[0].subarray(0, 5000)), false); // cut off: never drawn
   assert.equal(completeJpeg(new Uint8Array([0xff, 0xd9])), false);
 });
+
+test("WebRTC check (#143): offer to go2rtc, works with a track and a connected path; refused, no video, no path", async () => {
+  const { webrtcWorks } = await import("../../core/ui.js");
+  const peers = [];
+  const make = (behaviour) => class Peer {
+    constructor() { this.iceGatheringState = "complete"; this.iceConnectionState = "new"; this.tx = []; peers.push(this); }
+    addTransceiver(t, o) { this.tx.push([t, o.direction]); }
+    async createOffer() { return { type: "offer", sdp: "v=0 offer" }; }
+    async setLocalDescription(d) { this.localDescription = d; }
+    async setRemoteDescription(d) {
+      this.remote = d;
+      setTimeout(() => {
+        if (behaviour !== "silent") this.ontrack({});
+        this.iceConnectionState = behaviour === "ok" ? "connected" : behaviour === "blocked" ? "failed" : "checking";
+        this.oniceconnectionstatechange();
+      }, 5);
+    }
+    close() { this.closed = true; }
+  };
+  const calls = [];
+  const fetcher = async (url, o) => { calls.push([url, o.method, o.body]); return { ok: true, text: async () => "v=0 answer" }; };
+  const url = "http://ha/api/camalert/go2rtc/web1/api/webrtc?src=front_door";
+  assert.deepEqual(await webrtcWorks(fetcher, url, { Peer: make("ok") }), { ok: true });
+  assert.deepEqual(calls, [[url, "POST", "v=0 offer"]]);
+  assert.deepEqual(peers[0].tx, [["video", "recvonly"]]);
+  assert.equal(peers[0].remote.sdp, "v=0 answer");
+  assert.ok(peers[0].closed);
+  const blocked = await webrtcWorks(fetcher, url, { Peer: make("blocked") });
+  assert.equal(blocked.ok, false);
+  assert.match(blocked.error, /8555/);
+  assert.match((await webrtcWorks(fetcher, url, { Peer: make("silent"), timeoutMs: 50 })).error, /no video/);
+  assert.match((await webrtcWorks(fetcher, url, { Peer: make("checking"), timeoutMs: 50 })).error, /8555/);
+  const refused = await webrtcWorks(async () => ({ ok: false, status: 500 }), url, { Peer: make("ok") });
+  assert.deepEqual(refused, { ok: false, error: "HTTP 500", status: 500 });
+  assert.ok(peers.every((p) => p.closed));
+  assert.equal((await webrtcWorks(fetcher, url, { Peer: null })).ok, false);
+});
+
+test("WebRTC video statistics (#143): frames, resolution and frame rate of the received video", async () => {
+  const { inboundVideo } = await import("../../core/ui.js");
+  const report = (o) => new Map([["a", { type: "inbound-rtp", kind: "audio", framesDecoded: 99 }],
+                                 ["v", Object.assign({ type: "inbound-rtp", kind: "video" }, o)]]);
+  assert.equal(inboundVideo(null), null);
+  assert.equal(inboundVideo(new Map([["a", { type: "inbound-rtp", kind: "audio" }]])), null);
+  assert.deepEqual(inboundVideo(report({ framesDecoded: 50, frameWidth: 1920, frameHeight: 1080, framesPerSecond: 25, timestamp: 2000 })),
+                   { frames: 50, w: 1920, h: 1080, fps: 25, t: 2000 });
+  const first = inboundVideo(report({ framesDecoded: 10, timestamp: 1000 })); // Firefox: no framesPerSecond
+  assert.equal(first.fps, null);
+  assert.equal(inboundVideo(report({ framesDecoded: 22, timestamp: 1500 }), first).fps, 24);
+});

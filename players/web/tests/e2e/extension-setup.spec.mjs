@@ -35,6 +35,9 @@ test.afterAll(async () => {
   await fake.stop();
 });
 
+/** The picture requests to go2rtc: without the alert window's WebRTC try (#143; the fake refuses WebRTC). */
+const pictures = () => fake.go2rtcRequests.filter((x) => !x.includes("api/webrtc"));
+
 let reader = null; // an extension page to read chrome.storage with (survives a stopped service worker)
 
 async function stored(key) {
@@ -183,7 +186,7 @@ test("a warm feed that brings nothing (H264 without MJPEG): single frames within
   let page = await alert();
   await expect.poll(() => fake.go2rtcRequests.some((x) => x.includes("frame.jpeg")), { timeout: 2000 }).toBe(true);
   expect(Date.now() - t0).toBeLessThan(4000);
-  expect(fake.go2rtcRequests[0]).toBe("GET api/stream.mjpeg?src=front_door_jpeg");
+  expect(pictures()[0]).toBe("GET api/stream.mjpeg?src=front_door_jpeg");
   await expect.poll(() => bright(page, 60)).toBeGreaterThan(0.9);
   await hide(page);
   // the next window of that camera does not try the stream again
@@ -207,7 +210,9 @@ test("options page: go2rtc check (reachable with the camera count, camera missin
   await check(); // front_door has front_door_jpeg (the <camera>_jpeg convention): that one
   await expect(box).toHaveAttribute("data-state", "helper");
   await expect(box).toHaveText(/go2rtc reachable: 3 cameras\s*Pictures: moving via front_door_jpeg/);
-  await expect(box).toHaveClass(/\bok\b/);
+  await expect(box).toHaveClass(/\bok\b/); // no WebRTC (#143) is no problem: the pictures come
+  await expect(box).toHaveAttribute("data-webrtc", "failed");
+  await expect(box).toContainText("No live video over WebRTC: go2rtc must publish port 8555 (TCP and UDP) and set its WebRTC candidates");
   expect(await options.locator("#cams option").evaluateAll((o) => o.map((x) => x.value))).toEqual(["all", "front_door", "garden"]);
   fake.mjpegEmpty.add("front_door_jpeg"); // the helper brings nothing: the camera's own MJPEG
   await check();
@@ -271,12 +276,12 @@ test("picture order: the <camera>_jpeg helper, else the camera's MJPEG, else sin
   fake.go2rtcRequests.length = 0;
   let page = await alert("front_door"); // (1) front_door_jpeg exists: its MJPEG, without any setting
   await expect.poll(() => bright(page, 60)).toBeGreaterThan(0.9);
-  expect(fake.go2rtcRequests[0]).toBe("GET api/stream.mjpeg?src=front_door_jpeg");
+  expect(pictures()[0]).toBe("GET api/stream.mjpeg?src=front_door_jpeg");
   await hide(page);
   fake.go2rtcRequests.length = 0;
   page = await alert("garden"); // (2) no helper: garden's own MJPEG
   await expect.poll(() => bright(page, 60)).toBeGreaterThan(0.9);
-  expect(fake.go2rtcRequests[0]).toBe("GET api/stream.mjpeg?src=garden");
+  expect(pictures()[0]).toBe("GET api/stream.mjpeg?src=garden");
   expect(fake.go2rtcRequests.filter((x) => x.includes("frame.jpeg"))).toEqual([]);
   await hide(page);
   fake.mjpegEmpty.add("all"); // (3) an H264 camera: stream.mjpeg answers 200 with nothing

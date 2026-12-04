@@ -35,6 +35,7 @@ async function main() {
   const view = new DomView(document.body.appendChild(document.createElement("camalert-layer")), shim, {
     link, haUrl: r.haUrl, fill: true, soundAllowed: () => true,
     streamless: r.streamless || [], diagnostics: !!r.spec.test, diagnosticsButton: true, onNoStream: (cam) => ask({ type: "no_stream", cam }),
+    webrtc: true, noWebrtc: r.noWebrtc || [], onNoWebrtc: (cam) => ask({ type: "no_webrtc", cam }),
     hints: { not_set: "Set the go2rtc address in the extension options.",
              refused: "Check the access token in the extension options." },
   });

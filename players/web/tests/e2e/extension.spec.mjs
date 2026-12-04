@@ -22,7 +22,8 @@ test.beforeAll(async () => {
   writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(m));
   ctx = await chromium.launchPersistentContext("", {
     channel: "chromium", headless: true,
-    args: [`--disable-extensions-except=${dir}`, `--load-extension=${dir}`],
+    // #143: plain host candidates, so the alert window reaches the test's WebRTC peer in the same browser
+    args: [`--disable-extensions-except=${dir}`, `--load-extension=${dir}`, "--disable-features=WebRtcHideLocalIpsWithMdns"],
   });
   sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
 });
@@ -123,7 +124,11 @@ test("alert window paints the MJPEG picture of a ready camera, and single frames
     const img = page.locator("camalert-layer .win .tile img[src^=\"blob:\"]").first(); // a single frame may stand in until the feed's first frame (#139)
     await expect(img).toHaveAttribute("src", /^blob:/, { timeout: 20000 });
     await expect.poll(() => painted(page), { timeout: 20000 }).toBeGreaterThan(0.9);
-    expect(fake.go2rtcRequests[0]).toBe("GET api/stream.mjpeg?src=front_door_jpeg");
+    // #143: WebRTC first (the fake refuses it), then the warm feed; the second window knows it has no WebRTC
+    const webrtc = fake.go2rtcRequests.filter((x) => x.includes("api/webrtc"));
+    expect(webrtc).toEqual(mode === "ok" ? ["POST api/webrtc?src=front_door"] : []);
+    expect(fake.go2rtcRequests.filter((x) => !x.includes("api/webrtc") && !x.includes("frame.jpeg"))[0])
+      .toBe("GET api/stream.mjpeg?src=front_door_jpeg");
     const frames = fake.go2rtcRequests.filter((x) => x.includes("frame.jpeg"));
     if (mode === "ok") {
       expect(frames).toEqual([]);
@@ -137,6 +142,90 @@ test("alert window paints the MJPEG picture of a ready camera, and single frames
     await closed;
   }
   fake.mjpeg = "ok";
+});
+
+/** A WebRTC peer in its own page that answers go2rtc's part: a moving 640x360 canvas as the camera (#143). */
+async function webrtcPeer() {
+  const peer = await ctx.newPage();
+  await peer.goto(`${fake.url}/test/dashboard.html`);
+  await peer.evaluate(() => {
+    globalThis.answer = async (offer) => {
+      const c = Object.assign(document.createElement("canvas"), { width: 640, height: 360 });
+      const g = c.getContext("2d");
+      let i = 0;
+      setInterval(() => { g.fillStyle = `rgb(${40 + (i++ % 100)}, 200, 60)`; g.fillRect(0, 0, 640, 360); }, 40);
+      const stream = c.captureStream(25);
+      const pc = new RTCPeerConnection();
+      for (const t of stream.getTracks()) pc.addTrack(t, stream);
+      await pc.setRemoteDescription({ type: "offer", sdp: offer });
+      await pc.setLocalDescription(await pc.createAnswer());
+      await new Promise((r) => {
+        if (pc.iceGatheringState === "complete") return r();
+        pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && r();
+        setTimeout(r, 2000);
+      });
+      (globalThis.peers ||= []).push(pc);
+      return pc.localDescription.sdp;
+    };
+  });
+  return peer;
+}
+
+test("alert window plays the camera's own video over WebRTC, with diagnostics (#143)", async () => {
+  // other warm feeds: the cameras without WebRTC are tried again
+  await sw.evaluate(() => camalert.player.set({ ready_cameras: "" }));
+  const peer = await webrtcPeer();
+  fake.webrtc = (offer) => peer.evaluate((o) => globalThis.answer(o), offer);
+  fake.go2rtcRequests.length = 0;
+  const popup = ctx.waitForEvent("page");
+  await fake.request("show", { cam: "front_door", priority: "high" });
+  const page = await popup;
+  const win = page.locator("camalert-layer .win");
+  await expect(win.locator("video")).toHaveCount(1, { timeout: 10000 });
+  await expect.poll(() => painted(page), { timeout: 10000 }).toBeGreaterThan(0.9);
+  expect(fake.go2rtcRequests[0]).toBe("POST api/webrtc?src=front_door");
+  expect(fake.go2rtcRequests.filter((x) => x.includes("stream.mjpeg"))).toEqual([]);
+  await page.keyboard.press("d");
+  const diag = win.locator(".diag");
+  await expect(diag).toContainText("Picture: live (WebRTC)");
+  await expect(diag).toContainText("Source: /api/webrtc?src=front_door");
+  await expect(diag).toContainText(/Resolution: [1-9]\d*x[1-9]\d*/); // the sender may start below 640x360
+  await expect.poll(async () => Number(/Frame rate: ([\d.]+)/.exec(await diag.textContent())?.[1] || 0)).toBeGreaterThan(5);
+  expect(await diag.textContent()).not.toContain(TOKEN);
+  const closed = page.waitForEvent("close");
+  await fake.request("hide");
+  await closed;
+  // the options page's go2rtc test says that WebRTC works for the default camera
+  const options = await ctx.newPage();
+  await options.goto(sw.url().replace("background.js", "options.html"));
+  await options.click("#go2rtc-test");
+  const box = options.locator("#go2rtc-state");
+  await expect(box).toHaveAttribute("data-webrtc", "ok", { timeout: 15000 });
+  await expect(box).toContainText("Live video over WebRTC: works");
+  await options.close();
+
+  // go2rtc answers with nothing usable: MJPEG instead, and the next window of that camera skips WebRTC
+  fake.webrtc = async () => "v=0\r\n"; // an answer that cannot be used
+  fake.go2rtcRequests.length = 0;
+  let next = ctx.waitForEvent("page");
+  await fake.request("show", { cam: "garden", priority: "high" });
+  let p2 = await next;
+  await expect(p2.locator("camalert-layer .win img[src^=\"blob:\"]").first()).toHaveAttribute("src", /^blob:/, { timeout: 15000 });
+  await expect.poll(() => fake.go2rtcRequests.some((x) => x.includes("stream.mjpeg?src=garden")), { timeout: 15000 }).toBe(true);
+  let gone = p2.waitForEvent("close");
+  await fake.request("hide");
+  await gone;
+  fake.go2rtcRequests.length = 0;
+  next = ctx.waitForEvent("page");
+  await fake.request("show", { cam: "garden", priority: "high" });
+  p2 = await next;
+  await expect.poll(() => fake.go2rtcRequests.some((x) => x.includes("stream.mjpeg?src=garden"))).toBe(true);
+  expect(fake.go2rtcRequests.filter((x) => x.includes("api/webrtc"))).toEqual([]);
+  gone = p2.waitForEvent("close");
+  await fake.request("hide");
+  await gone;
+  fake.webrtc = 500;
+  await peer.close();
 });
 
 test("options page saves the player settings", async () => {

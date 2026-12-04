@@ -194,9 +194,70 @@ export function safeSource(url) {
   }
 }
 
+/** Waits until the offer has its ICE candidates (go2rtc gets no trickle ICE), at most 1.5 s. */
+function gathered(pc) {
+  return new Promise((r) => {
+    if (pc.iceGatheringState === "complete") return r();
+    pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && r();
+    setTimeout(r, 1500);
+  });
+}
+
+/** {frames, w, h, fps} of the received video from RTCPeerConnection.getStats() (#143); fps from the decoder's
+ *  own number, else from the frames since the previous reading. null when there is no video yet. */
+export function inboundVideo(report, prev = null) {
+  if (!report) return null;
+  let v = null;
+  report.forEach((x) => { if (x.type === "inbound-rtp" && (x.kind || x.mediaType) === "video") v = x; });
+  if (!v) return null;
+  const frames = v.framesDecoded || 0;
+  let fps = typeof v.framesPerSecond === "number" ? v.framesPerSecond : null;
+  if (fps === null && prev && v.timestamp > prev.t) fps = ((frames - prev.frames) * 1000) / (v.timestamp - prev.t);
+  return { frames, w: v.frameWidth || 0, h: v.frameHeight || 0, fps, t: v.timestamp || 0 };
+}
+
+/** Whether go2rtc's WebRTC brings video to this browser (#143, the options page's go2rtc test): an offer, go2rtc's
+ *  answer, then a track and a connected ICE path (port 8555 reachable, the right candidates) within timeoutMs.
+ *  fetcher(url, opts) adds the token where needed. {ok, error, status}. */
+export async function webrtcWorks(fetcher, url, { Peer = globalThis.RTCPeerConnection, timeoutMs = LIVE_TIMEOUT_MS } = {}) {
+  if (!Peer) return { ok: false, error: "no WebRTC in this browser" };
+  const pc = new Peer({ iceServers: [] });
+  let timer = null;
+  try {
+    pc.addTransceiver("video", { direction: "recvonly" });
+    let track = false;
+    const connected = new Promise((resolve, reject) => {
+      const check = () => {
+        if (track && ["connected", "completed"].includes(pc.iceConnectionState)) resolve();
+        if (pc.iceConnectionState === "failed") reject(new Error("no connection (port 8555 or candidates)"));
+      };
+      pc.ontrack = () => { track = true; check(); };
+      pc.oniceconnectionstatechange = check;
+      timer = setTimeout(() => reject(new Error(track ? "no connection (port 8555 or candidates)" : "no video")),
+                         timeoutMs);
+    });
+    connected.catch(() => {});
+    await pc.setLocalDescription(await pc.createOffer());
+    await gathered(pc);
+    const r = await fetcher(url, { method: "POST", headers: { "Content-Type": "application/sdp" },
+                                   body: pc.localDescription.sdp });
+    if (!r.ok) return { ok: false, error: `HTTP ${r.status}`, status: r.status };
+    await pc.setRemoteDescription({ type: "answer", sdp: await r.text() });
+    await connected;
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message || String(e) };
+  } finally {
+    clearTimeout(timer);
+    pc.close();
+  }
+}
+
 class Tile {
-  constructor(view, cam, el, live) {
+  /** opts.webrtc: a photo window tries the camera's own stream over WebRTC first (#143). */
+  constructor(view, cam, el, live, opts = {}) {
     this.view = view;
+    this.webrtc = !!opts.webrtc;
     this.cam = cam;
     this.el = el;
     this.live = live;
@@ -263,15 +324,15 @@ class Tile {
     }
     if (this.live) {
       try {
-        await this._webrtc();
+        await this._webrtc(() => this._liveMjpeg());
         return;
       } catch (e) {
         if (e.status === 401 || e.status === 403) return this._refuse(e.status);
+        if (this.stopped) return;
+        this.d.fallbacks.push(`WebRTC ${e.message}`);
         p.log(`live ${this.cam}: WebRTC failed (${e.message}), MJPEG instead`);
       }
-      const at = source(p, this.cam);
-      this.d.method = "mjpeg";
-      await this._stream(urls(at.base, this.cam, "", at.stream).mjpeg, PROBE_MS);
+      await this._liveMjpeg();
       return;
     }
     // the order of the photo window: the warm feed (Keep cameras ready, or the <camera>_jpeg helper), else the
@@ -280,6 +341,38 @@ class Tile {
     if (this.stopped) return;
     const at = source(p, this.cam);
     const u = urls(at.base, this.cam, p.readyText ? p.readyText() : p.settings().ready_cameras, at.stream);
+    // #143: where the player plays video itself (browser extension), the camera's own stream over WebRTC first:
+    // full resolution and frame rate without transcoding; a single frame stands in while it connects. A camera
+    // whose WebRTC brought no video goes the usual way from now on (remembered like a stream without MJPEG).
+    if (this.webrtc && !this.view.noWebrtc.has(this.cam)) {
+      const ph = setTimeout(() => this._placeholder(u.cached), PLACEHOLDER_MS);
+      try {
+        await this._webrtc(() => this._photo(u));
+        return;
+      } catch (e) {
+        clearTimeout(ph);
+        if (e.status === 401 || e.status === 403) return this._refuse(e.status);
+        if (this.stopped) return;
+        this.d.fallbacks.push(`WebRTC ${e.message}`);
+        p.log(`picture ${this.cam}: WebRTC failed (${e.message}), MJPEG instead`);
+        this.view.noWebrtcFor(this.cam);
+      }
+    }
+    await this._photo(u);
+  }
+
+  /** The live window without WebRTC: the camera's own MJPEG, else single frames. */
+  async _liveMjpeg() {
+    if (this.stopped || this.refused) return;
+    const at = source(this.view.player, this.cam);
+    this.d.method = "mjpeg";
+    await this._stream(urls(at.base, this.cam, "", at.stream).mjpeg, PROBE_MS);
+  }
+
+  /** The photo window without WebRTC: warm feed, else the camera's own MJPEG, else single frames. */
+  async _photo(u) {
+    const p = this.view.player;
+    if (this.stopped || this.refused) return;
     if (this.view.streamless.has(this.cam)) return this._frames(u.cached, u.frame);
     const ready = parseReady(p.readyText ? p.readyText() : p.settings().ready_cameras)[this.cam];
     this.d.method = ready && ready !== this.cam ? `helper:${ready}` : "mjpeg";
@@ -314,15 +407,17 @@ class Tile {
 
   /** One single frame on screen while a warm feed starts; the first frame of the stream replaces it. */
   async _placeholder(url) {
-    if (this.stopped || this.refused || this.fellBack || this.d.frames > 0) return;
+    if (this.ph || this.stopped || this.refused || this.fellBack || this.d.frames > 0 || this.d.method === "webrtc") return;
     try {
       const r = await this.view.player.authFetch(url);
       if (!r.ok) return;
       const bytes = new Uint8Array(await r.arrayBuffer());
-      if (this.stopped || this.d.frames > 0 || this.fellBack || !completeJpeg(bytes)) return;
+      if (this.stopped || this.d.frames > 0 || this.fellBack || this.d.method === "webrtc" || !completeJpeg(bytes)) return;
       const obj = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
       const im = await decoded(obj).catch(() => null);
-      if (!im || this.stopped || this.d.frames > 0 || this.fellBack) return URL.revokeObjectURL(obj);
+      if (!im || this.ph || this.stopped || this.d.frames > 0 || this.fellBack || this.d.method === "webrtc") {
+        return URL.revokeObjectURL(obj);
+      }
       const img = document.createElement("img");
       img.alt = "";
       img.src = obj;
@@ -434,6 +529,7 @@ class Tile {
         }
         if (this.stopped) return URL.revokeObjectURL(obj);
         img.src = obj;
+        this._dropPlaceholder();
         this._frame(im);
         if (this.urlObj) URL.revokeObjectURL(this.urlObj);
         this.urlObj = obj;
@@ -450,7 +546,9 @@ class Tile {
     load(first);
   }
 
-  async _webrtc() {
+  /** The camera's own stream over WebRTC (go2rtc's /api/webrtc, through Home Assistant or straight): resolves when
+   *  the video plays, rejects when none comes within LIVE_TIMEOUT_MS. lost(): the connection failed later on. */
+  async _webrtc(lost = null) {
     const video = document.createElement("video");
     video.autoplay = true;
     video.playsInline = true;
@@ -459,37 +557,82 @@ class Tile {
     this.pc = pc;
     pc.addTransceiver("video", { direction: "recvonly" });
     pc.addTransceiver("audio", { direction: "recvonly" });
+    let timer = null;
     const shown = new Promise((resolve, reject) => {
       pc.ontrack = (e) => {
         if (!video.srcObject) video.srcObject = e.streams[0] || new MediaStream([e.track]);
       };
       video.onplaying = resolve;
-      setTimeout(() => reject(new Error("no video")), LIVE_TIMEOUT_MS);
+      timer = setTimeout(() => reject(new Error("no video")), LIVE_TIMEOUT_MS);
     });
-    await pc.setLocalDescription(await pc.createOffer());
-    await new Promise((r) => {
-      if (pc.iceGatheringState === "complete") return r();
-      pc.onicegatheringstatechange = () => pc.iceGatheringState === "complete" && r();
-      setTimeout(r, 1500);
-    });
+    shown.catch(() => {}); // the offer or the answer may fail first
     const at = source(this.view.player, this.cam);
-    const r = await this.view.player.authFetch(urls(at.base, this.cam, "", at.stream).webrtc, {
-      method: "POST", headers: { "Content-Type": "application/sdp" }, body: pc.localDescription.sdp,
-    });
-    if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
-    await pc.setRemoteDescription({ type: "answer", sdp: await r.text() });
-    this._add(video);
+    const url = urls(at.base, this.cam, "", at.stream).webrtc;
     try {
+      await pc.setLocalDescription(await pc.createOffer());
+      await gathered(pc);
+      const r = await this.view.player.authFetch(url, {
+        method: "POST", headers: { "Content-Type": "application/sdp" }, body: pc.localDescription.sdp,
+      });
+      if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+      await pc.setRemoteDescription({ type: "answer", sdp: await r.text() });
+      if (this.stopped) throw new Error("stopped");
+      this._add(video);
       await shown;
-      this.d.method = "webrtc";
-      this.d.source = safeSource(urls(at.base, this.cam, "", at.stream).webrtc);
-      this.msg.remove();
     } catch (e) {
+      clearTimeout(timer);
       video.remove();
+      video.srcObject = null;
       pc.close();
-      this.pc = null;
+      if (this.pc === pc) this.pc = null;
       throw e;
     }
+    clearTimeout(timer);
+    this._dropPlaceholder();
+    this.d.method = "webrtc";
+    this.d.source = safeSource(url);
+    this.msg.remove();
+    this._videoStats(video, pc);
+    pc.onconnectionstatechange = () => { // e.g. go2rtc restarted: the other way instead of a frozen picture
+      if (pc.connectionState !== "failed" || this.stopped || this.pc !== pc) return;
+      this.d.fallbacks.push("WebRTC lost");
+      this.d.error = "WebRTC connection lost";
+      this.view.player.log(`picture ${this.cam}: WebRTC connection lost, MJPEG instead`);
+      pc.close();
+      this.pc = null;
+      video.remove();
+      video.srcObject = null;
+      this.d.method = null;
+      if (lost) lost();
+    };
+  }
+
+  /** Diagnostics of a WebRTC video (#143): every decoded frame counts (requestVideoFrameCallback), else the
+   *  receiver's statistics once a second; the resolution is the video's own. */
+  _videoStats(video, pc) {
+    const alive = () => !this.stopped && this.pc === pc;
+    if (typeof video.requestVideoFrameCallback === "function") {
+      const tick = (now, meta) => {
+        if (!alive()) return;
+        this._frame(null);
+        [this.d.w, this.d.h] = [(meta && meta.width) || video.videoWidth, (meta && meta.height) || video.videoHeight];
+        video.requestVideoFrameCallback(tick);
+      };
+      video.requestVideoFrameCallback(tick);
+      return;
+    }
+    let prev = null;
+    const poll = async () => {
+      if (!alive()) return;
+      const s = inboundVideo(await pc.getStats().catch(() => null), prev);
+      if (s) {
+        prev = s;
+        Object.assign(this.d, { frames: s.frames, w: s.w || video.videoWidth, h: s.h || video.videoHeight,
+                                fps: s.fps, last: s.frames > this.d.frames ? Date.now() : this.d.last });
+      }
+      setTimeout(poll, 1000);
+    };
+    poll();
   }
 
   stop() {
@@ -571,7 +714,8 @@ export class DomView {
   /**
    * @param {HTMLElement} host   element that gets the shadow root (appended to document.body when not attached)
    * @param {Player} player
-   * @param {object} deps        link ({direct}), chimeUrl, soundAllowed(), haUrl, hints ({not_set, refused}: an
+   * @param {object} deps        link ({direct}), chimeUrl, soundAllowed(), haUrl, webrtc (photo windows, not the
+   *                             mosaic, try WebRTC first, #143), noWebrtc / onNoWebrtc, hints ({not_set, refused}: an
    *                             extra line under those messages that says where to fix it)
    */
   constructor(host, player, deps) {
@@ -587,8 +731,9 @@ export class DomView {
     this.tiles = [];
     this.current = null;
     this.noteTimer = null;
-    this.streamless = new Set(deps.streamless || []);
-    this._diagOn = !!deps.diagnostics; // cameras whose MJPEG stream failed in this session
+    this.streamless = new Set(deps.streamless || []); // cameras whose MJPEG stream failed in this session
+    this.noWebrtc = new Set(deps.noWebrtc || []); // #143: cameras whose WebRTC brought no video
+    this._diagOn = !!deps.diagnostics;
   }
 
   /** Diagnostics over the window (#139): how each picture comes and how well. D key or the "i" button. */
@@ -627,7 +772,8 @@ export class DomView {
       const method = m.startsWith("helper:") ? tr("moving via {name}").replace("{name}", m.slice(7))
         : m === "mjpeg" ? tr("moving (MJPEG)") : m === "frames" ? tr("single frames")
           : m === "webrtc" ? tr("live (WebRTC)") : "-";
-      const fps = d.times.length > 1 ? ((d.times.length - 1) / ((d.times.at(-1) - d.times[0]) / 1000)).toFixed(1) : "-";
+      const fps = typeof d.fps === "number" ? d.fps.toFixed(1)
+        : d.times.length > 1 ? ((d.times.length - 1) / ((d.times.at(-1) - d.times[0]) / 1000)).toFixed(1) : "-";
       if (this.tiles.length > 1) out.push(`[${t.cam}]`);
       out.push(`${tr("Picture")}: ${method}`, `${tr("Source")}: ${d.source || "-"}`,
                `${tr("Frames")}: ${d.frames}`, `${tr("Frame rate")}: ${fps}`,
@@ -636,6 +782,12 @@ export class DomView {
                `${tr("Fallbacks")}: ${d.fallbacks.join(", ") || "-"}`, `${tr("Last error")}: ${d.error || "-"}`);
     }
     return out;
+  }
+
+  /** #143: WebRTC brought no video for this camera: MJPEG / single frames for it from now on (this session). */
+  noWebrtcFor(cam) {
+    this.noWebrtc.add(cam);
+    if (this.deps.onNoWebrtc) this.deps.onNoWebrtc(cam);
   }
 
   /** A camera's MJPEG stream brought nothing: remember it (the extension keeps it for every alert window). */
@@ -676,7 +828,7 @@ export class DomView {
         el.appendChild(n);
       }
       body.appendChild(el);
-      const t = new Tile(this, cam, el, live);
+      const t = new Tile(this, cam, el, live, { webrtc: !live && !!this.deps.webrtc }); // not in the mosaic
       this.tiles.push(t);
       t.start();
     }

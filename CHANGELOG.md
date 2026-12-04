@@ -7,6 +7,14 @@ actions and blueprint inputs stay backwards compatible.
 
 ## [Unreleased]
 
+### Added
+
+- **Browser extension:** the alert window plays the camera's own video over WebRTC: full resolution and frame rate,
+  without converting the stream in go2rtc. A single picture stands in while it connects; a camera without WebRTC
+  shows the moving picture or single frames as before. **Test go2rtc** in the options says whether WebRTC works, and
+  the diagnostics show the resolution and frame rate of the video. go2rtc must make port 8555 (TCP and UDP)
+  reachable and announce its address (`webrtc` `candidates`), see the camera documentation (#143).
+
 ### Fixed
 
 - **Enigma2:** after an update from Home Assistant the TV stayed black (no picture, no sound) once the receiver was

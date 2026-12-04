@@ -44,6 +44,19 @@ if HAVE_HA:
         from custom_components.camalert import update
         monkeypatch.setattr(update, "RELEASE_URL", "http://127.0.0.1:9/releases/latest")
 
+    @pytest.fixture(autouse=True)
+    def go2rtc_only_on_loopback(monkeypatch):
+        """#137: the setup forms ask go2rtc for its cameras; in tests only a fake on 127.0.0.1 answers (the fake
+        players' default go2rtc 192.168.1.10 is never dialled)."""
+        from custom_components.camalert import go2rtc_setup
+        real = go2rtc_setup._streams
+
+        async def streams(hass, base):
+            if not base.startswith("http://127.0.0.1:"):
+                return None
+            return await real(hass, base)
+        monkeypatch.setattr(go2rtc_setup, "_streams", streams)
+
     @pytest.fixture
     async def player(socket_enabled):
         p = await FakePlayer().start()

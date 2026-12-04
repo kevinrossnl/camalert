@@ -2,15 +2,31 @@
 and later in the options (a player that is set up only takes a local-network address)."""
 from unittest.mock import AsyncMock, patch
 
+import pytest
+
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from conftest import DOMAIN
+from test_apps import FakeApp
 from test_config_flow import form_input
 from test_zeroconf import discover
 
 from custom_components.camalert import go2rtc_setup
+
+
+def field(result, key):
+    for k, v in result["data_schema"].schema.items():
+        if str(k) == key:
+            return v
+    raise KeyError(key)
+
+
+def offered(result, key):
+    """The options of a selector field; None for a free-text field (#137)."""
+    v = field(result, key)
+    return None if v is str else [o if isinstance(o, str) else o["value"] for o in v.config["options"]]
 
 
 def suggested(result, key="go2rtc_server"):
@@ -98,13 +114,14 @@ async def test_suggested_address_of_ha_itself(hass):
 
 
 async def test_options_send_the_address(hass, player, setup):
+    player.settings["server"] = "http://127.0.0.1:9"  # the go2rtc it uses (offered, #137): not reachable
     entry = await setup(hass, player)
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     assert {"go2rtc_server", "camera"} <= {str(k) for k in flow["data_schema"].schema}
     result = await hass.config_entries.options.async_configure(
         flow["flow_id"], {"parent_device": "auto", "go2rtc_server": "http://8.8.8.8:1984"})
     assert result["type"] is FlowResultType.FORM and result["errors"] == {"go2rtc_server": "already_set_up"}
-    assert player.settings["server"] == "http://192.168.1.10:1984"
+    assert player.settings["server"] == "http://127.0.0.1:9"
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"parent_device": "auto", "go2rtc_server": "http://192.168.1.20:1984", "camera": "garden"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -145,3 +162,100 @@ async def test_ha_address(hass):
             patch("homeassistant.helpers.network.get_url", side_effect=RuntimeError):
         assert await go2rtc_setup._ha_address(hass) is None
     assert go2rtc_setup._go2rtc_app_installed(hass) is False  # no Supervisor in tests
+
+
+@pytest.fixture
+async def go2rtc(socket_enabled):
+    """A go2rtc with front_door, garden and the helper front_door_jpeg (test_apps.STREAMS)."""
+    g = await FakeApp().start()
+    yield g
+    await g.stop()
+
+
+async def test_setup_offers_the_go2rtc_of_the_other_players(hass, player, kodi, go2rtc, setup):
+    """#137: one go2rtc known from the added players: preselected, its cameras offered, the default camera the one
+    the other players use."""
+    player.settings.update(server=go2rtc.server, camera="garden")
+    await setup(hass, player)
+    kodi.settings["server"] = ""
+    result = await add(hass, kodi)
+    assert result["step_id"] == "setup"
+    assert offered(result, "go2rtc_server") == [go2rtc.server]
+    assert suggested(result) == go2rtc.server
+    assert offered(result, "camera") == ["front_door", "garden"]  # no front_door_jpeg helper
+    assert suggested(result, "camera") == "garden"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"go2rtc_server": go2rtc.server, "camera": "garden"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert (kodi.settings["server"], kodi.settings["camera"]) == (go2rtc.server, "garden")
+    await hass.async_block_till_done()
+
+
+async def test_setup_with_several_go2rtc_servers(hass, player, kodi, go2rtc, setup):
+    """#137: several known: none preselected, the cameras of every reachable one offered; an address typed by hand
+    still works, and Home Assistant's own go2rtc comes last."""
+    player.settings.update(server=go2rtc.server, camera="garden")
+    await setup(hass, player)
+    MockConfigEntry(domain=DOMAIN, unique_id="app-1", data={  # a notification app on another, unreachable go2rtc
+        "type": "app", "app": "pipup", "host": "127.0.0.1", "port": 9, "go2rtc": "http://127.0.0.1:9",
+        "camera": "front_door"}).add_to_hass(hass)
+    kodi.settings["server"] = ""
+    with patch.object(go2rtc_setup, "suggested_go2rtc", AsyncMock(return_value="http://127.0.0.1:8/")):
+        result = await add(hass, kodi)  # Home Assistant's own go2rtc (not reachable either)
+    assert offered(result, "go2rtc_server") == [go2rtc.server, "http://127.0.0.1:9", "http://127.0.0.1:8"]
+    assert not suggested(result) and not suggested(result, "camera")
+    assert offered(result, "camera") == ["front_door", "garden"]
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"go2rtc_server": "127.0.0.1:7", "camera": "a,b"})
+    assert result["errors"] == {"camera": "invalid_camera"}
+    assert offered(result, "camera") is None  # the typed go2rtc cannot be asked: free text
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"go2rtc_server": "127.0.0.1:7"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY and kodi.settings["server"] == "http://127.0.0.1:7"
+    await hass.async_block_till_done()
+
+
+async def test_setup_without_a_known_go2rtc_is_free_text(hass, player):
+    """#137: nothing known: both fields free text, nothing filled in."""
+    player.settings["server"] = ""
+    result = await add(hass, player)
+    assert offered(result, "go2rtc_server") is None and offered(result, "camera") is None
+    assert not suggested(result) and not suggested(result, "camera")
+
+
+async def test_known_go2rtc_skips_unknown_and_scrubbed_addresses(hass, player, kodi, setup):
+    player.settings.update(server="http://***:***@192.168.1.10:1984", camera="garden")  # scrubbed by the report
+    await setup(hass, player)
+    kodi.capabilities = ["cameras", "post", "show", "status"]  # no report: nothing to read
+    await setup(hass, kodi)
+    known = await go2rtc_setup.known_go2rtc(hass)
+    assert known.servers == [] and known.preselected() == ""
+    assert known.camera("http://192.168.1.10:1984", None) == ""
+
+
+async def test_options_offer_the_known_go2rtc_without_preselecting(hass, player, go2rtc, setup):
+    player.settings.update(server=go2rtc.server)
+    entry = await setup(hass, player)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    assert offered(flow, "go2rtc_server") == [go2rtc.server]
+    assert offered(flow, "camera") == ["front_door", "garden"]
+    assert suggested(flow) is None  # saving the options must not send it again
+    await hass.async_block_till_done()
+
+
+async def test_go2rtc_cameras(hass, go2rtc):
+    assert await go2rtc_setup.go2rtc_cameras(hass, go2rtc.server) == ["front_door", "garden"]
+    assert await go2rtc_setup.go2rtc_cameras(hass, "http://8.8.8.8:1984") is None  # not in the local network
+    assert await go2rtc_setup.go2rtc_cameras(hass, go2rtc.server + "/nothing/") is None  # invalid address
+    with patch.object(go2rtc_setup, "LOOKUP_TIMEOUT", 0.01):
+        assert await go2rtc_setup.go2rtc_cameras(hass, "http://127.0.0.1:9") is None
+    assert await go2rtc_setup.all_cameras(hass, ["http://127.0.0.1:9"]) is None
+
+
+def test_browser_title():
+    assert go2rtc_setup.browser_title({"browser": "Chrome 131 (Windows)"}, "", "abcdef1234") == \
+        "CamAlert Chrome (Windows)"
+    assert go2rtc_setup.browser_title({"browser": "Firefox 140.0.1 (Linux)"}, "", "abcdef1234") == \
+        "CamAlert Firefox (Linux)"
+    assert go2rtc_setup.browser_title({"browser": "Chrome 131"}, "Kitchen tablet", "abcdef1234") == "Kitchen tablet"
+    for status in (None, {}, {"browser": "?"}, {"browser": "? (Windows)"}):
+        assert go2rtc_setup.browser_title(status, "", "abcdef1234") == "CamAlert browser 1234"

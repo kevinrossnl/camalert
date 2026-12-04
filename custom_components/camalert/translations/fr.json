@@ -112,8 +112,8 @@
           "camera": "Caméra par défaut"
         },
         "data_description": {
-          "go2rtc_server": "Adresse de votre serveur go2rtc, par ex. http://192.168.1.10:1984. Déjà remplie si Home Assistant connaît un go2rtc joignable.",
-          "camera": "Facultatif : le nom go2rtc de la caméra que le lecteur affiche si aucune caméra n'est indiquée, par ex. front_door."
+          "go2rtc_server": "Choisissez le go2rtc qu'utilisent vos autres lecteurs (déjà rempli s'il n'y en a qu'un) ou saisissez une adresse, par ex. http://192.168.1.10:1984.",
+          "camera": "Facultatif : la caméra que le lecteur affiche si aucune caméra n'est indiquée. Choisissez une des caméras de go2rtc ou saisissez son nom go2rtc, par ex. front_door."
         }
       }
     },

@@ -112,8 +112,8 @@
           "camera": "Telecamera predefinita"
         },
         "data_description": {
-          "go2rtc_server": "Indirizzo del server go2rtc, ad es. http://192.168.1.10:1984. Già compilato se Home Assistant conosce un go2rtc raggiungibile.",
-          "camera": "Facoltativo: il nome go2rtc della telecamera che il lettore mostra se non è indicata una telecamera, ad es. front_door."
+          "go2rtc_server": "Scegliere il go2rtc usato dagli altri lettori (già compilato se ce n'è uno solo) o digitare un indirizzo, ad es. http://192.168.1.10:1984.",
+          "camera": "Facoltativo: la telecamera che il lettore mostra se non è indicata una telecamera. Scegliere una delle telecamere di go2rtc o digitarne il nome go2rtc, ad es. front_door."
         }
       }
     },

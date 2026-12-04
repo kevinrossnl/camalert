@@ -52,6 +52,9 @@ class Backend(api.Backend):
         return [{"name": n, "title": n.replace("_", " ").capitalize(), "snapshot": True}
                 for n in self.player.cameras]
 
+    def report_settings(self):  # #132; #137 reads the go2rtc address and the default camera from it
+        return dict(self.player.settings)
+
     def set_webhook(self, url, secret=""):
         self.player.settings["ha_webhook"] = url
         self.player.settings["ha_webhook_secret"] = secret  # signs the colour keys (#82)

@@ -112,8 +112,8 @@
           "camera": "Standaardcamera"
         },
         "data_description": {
-          "go2rtc_server": "Adres van je go2rtc-server, bijv. http://192.168.1.10:1984. Al ingevuld als Home Assistant een go2rtc kent die bereikbaar is.",
-          "camera": "Optioneel: de go2rtc-naam van de camera die de speler toont als er geen camera is opgegeven, bijv. front_door."
+          "go2rtc_server": "Kies de go2rtc die je andere spelers gebruiken (al ingevuld als er maar één is) of typ een adres, bijv. http://192.168.1.10:1984.",
+          "camera": "Optioneel: de camera die de speler toont als er geen camera is opgegeven. Kies een van de camera's van go2rtc of typ de go2rtc-naam, bijv. front_door."
         }
       }
     },

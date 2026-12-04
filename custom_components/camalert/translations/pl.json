@@ -112,8 +112,8 @@
           "camera": "Domyślna kamera"
         },
         "data_description": {
-          "go2rtc_server": "Adres serwera go2rtc, np. http://192.168.1.10:1984. Wypełniony, jeśli Home Assistant zna osiągalny go2rtc.",
-          "camera": "Opcjonalnie: nazwa go2rtc kamery, którą odtwarzacz pokazuje, gdy nie podano kamery, np. front_door."
+          "go2rtc_server": "Wybierz go2rtc używany przez pozostałe odtwarzacze (wypełniony, gdy jest tylko jeden) lub wpisz adres, np. http://192.168.1.10:1984.",
+          "camera": "Opcjonalnie: kamera, którą odtwarzacz pokazuje, gdy nie podano kamery. Wybierz jedną z kamer go2rtc lub wpisz jej nazwę go2rtc, np. front_door."
         }
       }
     },

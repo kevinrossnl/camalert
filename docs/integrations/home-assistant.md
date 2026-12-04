@@ -30,9 +30,14 @@ the user interface, no YAML. It works the same for Enigma2 receivers, Kodi, the 
    the player (and the port, HTTPS and token if you changed them in CamAlert). Repeat for every player.
    *Reconfigure* on the entry changes the address, port, HTTPS or token later.
 6. **A new player is set up from Home Assistant:** when the player has no go2rtc address yet, Home Assistant offers
-   to send one right after adding it. The address is filled in when Home Assistant knows a go2rtc the player can
-   reach (the go2rtc integration with an address, or the go2rtc app); you can change it, add a default camera, or
-   leave it empty to skip. The player shows *Settings received from Home Assistant* and uses the address at once.
+   to send one right after adding it (also for a discovered player and a browser). *go2rtc address* lists the go2rtc
+   servers your other players use (read from their problem report, which has no passwords) and the go2rtc Home
+   Assistant knows the player can reach (the go2rtc integration with an address, or the go2rtc app); with only one
+   it is filled in. *Default camera* lists the cameras of that go2rtc (its `api/streams`, without helper streams
+   such as `<camera>_jpeg` and `<camera>_talk`, as on the players) with the camera most of your other players use
+   filled in. You can type another address or camera name in both fields (free text when go2rtc cannot be reached),
+   or leave the address empty to skip. The player shows *Settings received from Home Assistant* and uses the
+   address at once.
    Later, **Configure** on the entry (*Send go2rtc address*) sends another address; a player that is set up only
    accepts an address in your local network. The built-in go2rtc of Home Assistant only listens on Home Assistant
    itself, so it is not offered.
@@ -141,7 +146,8 @@ own WebSocket (they cannot be polled like the other players):
 | WebSocket `camalert/browser/connect` / `camalert/browser/reply` | the browser subscribes as a player and answers the normal CamAlert requests |
 
 A browser that connects for the first time is listed as discovered under **Settings › Devices & services**; nothing
-is shown in a browser that was not added. Its device has the buttons, sensor, Do not disturb, window selects, update
+is shown in a browser that was not added. Without a name of its own (the *Name* setting) it is named after the
+browser and system it runs in, for example *CamAlert Chrome (Windows)*. Its device has the buttons, sensor, Do not disturb, window selects, update
 entity and actions that its capabilities allow ([HTTP API › capabilities](api.md#capabilities-per-player)).
 
 ### Priority

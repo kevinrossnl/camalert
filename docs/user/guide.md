@@ -73,6 +73,10 @@ Program add-ons › CamAlert**; Android TV: the CamAlert app) and no go2rtc addr
 4. **Ready**: the wizard shows the name and address of the player. In Home Assistant, go to **Settings › Devices &
    services › Add integration › CamAlert** and enter that address.
 
+Home Assistant can do the setup too: a new player shows up as discovered under **Settings › Devices & services**.
+Adding it offers the go2rtc your other players use and a list of its cameras for the default camera
+([Home Assistant › install](../integrations/home-assistant.md#install)).
+
 Leaving the wizard (EXIT/BACK) at any point is fine: it does not open by itself again and you continue in the
 settings. Start it again from the settings menu with **Start the wizard again** (Enigma2: MENU in the settings;
 Kodi: the CamAlert menu; Android TV: the first settings screen). A player that already has a go2rtc address never

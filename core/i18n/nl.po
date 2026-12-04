@@ -2105,12 +2105,12 @@ msgid "{name} has not been set up yet. Home Assistant can send it the address of
 msgstr "{name} is nog niet ingesteld. Home Assistant kan het adres van go2rtc naar deze speler sturen, zodat hij je camera's meteen kan tonen. Laat het adres leeg om dit over te slaan; je kunt het later ook doen in de opties van de speler."
 
 #: ha:config.step.setup.data_description.go2rtc_server
-msgid "Address of your go2rtc server, e.g. http://192.168.1.10:1984. Filled in when Home Assistant knows a go2rtc it can reach."
-msgstr "Adres van je go2rtc-server, bijv. http://192.168.1.10:1984. Al ingevuld als Home Assistant een go2rtc kent die bereikbaar is."
+msgid "Pick the go2rtc your other players use (filled in when there is only one) or type an address, e.g. http://192.168.1.10:1984."
+msgstr "Kies de go2rtc die je andere spelers gebruiken (al ingevuld als er maar één is) of typ een adres, bijv. http://192.168.1.10:1984."
 
 #: ha:config.step.setup.data_description.camera
-msgid "Optional: the go2rtc name of the camera the player shows when no camera is given, e.g. front_door."
-msgstr "Optioneel: de go2rtc-naam van de camera die de speler toont als er geen camera is opgegeven, bijv. front_door."
+msgid "Optional: the camera the player shows when no camera is given. Pick one of the cameras of go2rtc or type its go2rtc name, e.g. front_door."
+msgstr "Optioneel: de camera die de speler toont als er geen camera is opgegeven. Kies een van de camera's van go2rtc of typ de go2rtc-naam, bijv. front_door."
 
 #: ha:config.error.cannot_connect ha:options.error.cannot_connect
 msgid "Cannot reach the player. Is it on, is CamAlert installed and is the port correct?"

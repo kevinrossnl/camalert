@@ -57,6 +57,21 @@ class TestCameras(unittest.TestCase):
         self.assertEqual(apps.derived_streams(STREAMS), urls.derived_streams(STREAMS))
         self.assertEqual(apps.stream_names("not json"), [])
 
+    def test_talk_streams_and_jpeg_helpers(self):
+        """#98: a talk-back stream is no camera; #137: the setup list also hides <camera>_jpeg helpers (#111)."""
+        data = {
+            "front_door": {"producers": [{"url": "rtsp://192.168.1.10:7447/abc"}]},
+            "front_door_talk": {"producers": [{"url": "exec:ffmpeg -i - -f adts udp://x:1#backchannel=1"}]},
+            "front_door_jpeg": {"producers": [{"url": "exec:ffmpeg -i rtsp://127.0.0.1:8554/front_door -f mjpeg -"}]},
+            "garden_jpeg": {"producers": [{"url": "rtsp://192.168.1.11/mjpeg"}]},
+        }
+        text = json.dumps(data)
+        self.assertEqual(apps.derived_streams(data), urls.derived_streams(data))
+        self.assertEqual(apps.stream_names(text), urls.streams_from_json(text))
+        self.assertEqual(apps.stream_names(text), ["front_door", "front_door_jpeg", "garden_jpeg"])
+        self.assertEqual(apps.setup_cameras(text), ["front_door", "garden_jpeg"])  # garden_jpeg has no "garden"
+        self.assertEqual(apps.setup_cameras("[]"), [])
+
     def test_titles_and_urls(self):
         self.assertEqual(apps.title("front_door"), "Front door")
         self.assertEqual(apps.normalize_server("192.168.1.10:1984/"), "http://192.168.1.10:1984")

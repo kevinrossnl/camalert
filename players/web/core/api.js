@@ -5,6 +5,7 @@
 // the other players (core/camalert_core/api.py), delivered over the Home Assistant WebSocket instead of HTTP.
 // handle() never throws: it answers {code, body} like an HTTP status and JSON body.
 import { DATA } from "./generated.js";
+import { browserName } from "./report.js";
 
 const NAME = /^[A-Za-z0-9_.-]+$/;
 const TRUE = ["1", "true", "on", "yes"];
@@ -135,6 +136,8 @@ export async function handle(player, action, params = {}) {
           result: true, version: DATA.version, id, name, platform: "browser", api_version: DATA.apiVersion,
           capabilities: DATA.capabilities, min_ha_version: DATA.minHaVersion, configured: player.configured(),
           position: s.position, size: s.size, dnd: !!s.dnd, mqtt: !!(player.link && player.link.direct),
+          // #137: Home Assistant names a new player without a name after it ("CamAlert Chrome (Windows)")
+          browser: browserName((globalThis.navigator && globalThis.navigator.userAgent) || ""),
         }));
       }
       case "show":

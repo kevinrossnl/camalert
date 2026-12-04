@@ -14,6 +14,11 @@ actions and blueprint inputs stay backwards compatible.
   shows the moving picture or single frames as before. **Test go2rtc** in the options says whether WebRTC works, and
   the diagnostics show the resolution and frame rate of the video. go2rtc must make port 8555 (TCP and UDP)
   reachable and announce its address (`webrtc` `candidates`), see the camera documentation (#143).
+- **Home Assistant:** setting up a new player (also a discovered player or a browser) offers the go2rtc servers your
+  other players use, filled in when there is only one, and a list of that go2rtc's cameras for the default camera,
+  with the camera most players use filled in. Typing another address or camera stays possible. The same lists are in
+  the player's options and in the form of a TV with a notification app. A browser player without a name of its own
+  is called after the browser and system, e.g. *CamAlert Chrome (Windows)* (#137).
 
 ### Fixed
 

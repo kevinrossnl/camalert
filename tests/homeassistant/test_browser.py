@@ -111,6 +111,22 @@ async def test_a_new_browser_is_discovered_and_added(hass, hass_ws_client):
     await b2.close()
 
 
+async def test_a_browser_without_a_name_is_named_after_the_browser(hass, hass_ws_client):
+    """#137: no name of its own: "CamAlert <browser> (<system>)" from its status, not "CamAlert browser <id>"."""
+    await _ha(hass)
+    b = FakeBrowser(await hass_ws_client(hass), name="")
+    b.answer = lambda action, params: (200, dict(b._default(action, params)[1], browser="Edge 142 (Windows)")) \
+        if action == "status" else None
+    await b.connect()
+    await hass.async_block_till_done()
+    flow = [f for f in hass.config_entries.flow.async_progress() if f["handler"] == DOMAIN][0]
+    assert flow["context"]["title_placeholders"] == {"name": "CamAlert browser 0001"}
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY and result["title"] == "CamAlert Edge (Windows)"
+    await hass.async_block_till_done()
+    await b.close()
+
+
 async def test_setup_step_and_options_send_the_go2rtc_address_to_a_browser(hass, hass_ws_client):
     """#122 for a browser player: the setup step after the discovery flow sends the go2rtc address and the default
     camera to the browser (request "setup"), and so do the options later (a local address)."""

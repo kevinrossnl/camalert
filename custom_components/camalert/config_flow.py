@@ -17,13 +17,31 @@ from homeassistant.helpers.selector import (EntitySelector, EntitySelectorConfig
 from .api import CamAlertCertificateError, CamAlertError, CamAlertForbidden
 from .const import BUTTONS, CONF_HTTPS, CONF_TOKEN, CONF_VERIFY_SSL, DEFAULT_PORT, DEFAULT_VERIFY_SSL, DOMAIN
 from .doorbell import CONF_DOORBELL, CONF_DOORBELL_CAMERA
-from .go2rtc_setup import CONF_CAMERA, CONF_GO2RTC, offer_setup, send, suggested_go2rtc
+from .go2rtc_setup import (CONF_CAMERA, CONF_GO2RTC, all_cameras, browser_title, go2rtc_cameras, known_go2rtc,
+                           offer_setup, send)
 from .parent import CONF_PARENT, PARENT_AUTO, PARENT_NONE, parent_choices
 from .reply import CONF_REPLY, CONF_REPLY_SPEAKER, CONF_REPLY_TTS, REPLY_MAX, SUGGESTED
 
 _LOGGER = logging.getLogger(__name__)
 _CAMERA = re.compile(r"^[A-Za-z0-9_.-]+$")  # one go2rtc name (#90)
 TXT_ID, TXT_NAME, TXT_HTTPS = "id", "name", "https"
+
+
+def _choice(options: list[str] | None):
+    """A list to pick from that still takes a typed value (#137); free text when there is nothing to offer."""
+    if not options:
+        return str
+    return SelectSelector(SelectSelectorConfig(options=list(options), custom_value=True,
+                                               mode=SelectSelectorMode.DROPDOWN))
+
+
+async def _offer(hass, server: str | None, known) -> tuple[list[str] | None, str]:
+    """(cameras to offer, default camera) for a go2rtc (#137): the cameras of that go2rtc, or of every known go2rtc
+    while none is chosen; the default camera is the one most players of that go2rtc use."""
+    if server:
+        cameras = await go2rtc_cameras(hass, server)
+        return cameras, known.camera(server, cameras)
+    return await all_cameras(hass, known.servers), ""
 
 
 def _schema(defaults: dict) -> vol.Schema:
@@ -54,8 +72,9 @@ async def _check(hass, data: dict) -> tuple[dict | None, dict]:
         return None, {"base": "unknown"}
 
 
-def _app_schema(defaults: dict) -> vol.Schema:
-    """A TV with an existing notification app (#95): which app, where it is, and the go2rtc it fetches from."""
+def _app_schema(defaults: dict, servers: list[str] | None = None, cameras: list[str] | None = None) -> vol.Schema:
+    """A TV with an existing notification app (#95): which app, where it is, and the go2rtc it fetches from (#137:
+    picked from the known go2rtc servers and their cameras, or typed)."""
     from .apps import APPS, CONF_APP, CONF_DEFAULT_CAMERA, CONF_NOTIFY_ENTITY, CONF_SERVER
     return vol.Schema({
         vol.Required(CONF_APP, default=defaults.get(CONF_APP, APPS[0])): SelectSelector(SelectSelectorConfig(
@@ -66,8 +85,8 @@ def _app_schema(defaults: dict) -> vol.Schema:
             vol.Coerce(int), vol.Range(min=1, max=65535)),
         vol.Optional(CONF_NOTIFY_ENTITY, description={"suggested_value": defaults.get(CONF_NOTIFY_ENTITY)}):
             EntitySelector(EntitySelectorConfig(domain="notify", integration="nfandroidtv")),
-        vol.Required(CONF_SERVER, default=defaults.get(CONF_SERVER, "")): str,
-        vol.Optional(CONF_DEFAULT_CAMERA, default=defaults.get(CONF_DEFAULT_CAMERA, "")): str,
+        vol.Required(CONF_SERVER, default=defaults.get(CONF_SERVER, "")): _choice(servers),
+        vol.Optional(CONF_DEFAULT_CAMERA, default=defaults.get(CONF_DEFAULT_CAMERA, "")): _choice(cameras),
     })
 
 
@@ -148,10 +167,16 @@ class CamAlertConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(node_id(data))
                 self._abort_if_unique_id_configured(updates=data)
                 return self.async_create_entry(title=_app_title(data), data=data)
+        from .apps import CONF_DEFAULT_CAMERA
+        known = await known_go2rtc(self.hass)
         defaults = dict(user_input or {})
         if user_input is None:
-            defaults[CONF_SERVER] = await suggested_go2rtc(self.hass)
-        return self.async_show_form(step_id="app", data_schema=_app_schema(defaults), errors=errors)
+            defaults[CONF_SERVER] = known.preselected()
+        cameras, camera = await _offer(self.hass, defaults.get(CONF_SERVER), known)
+        if user_input is None:
+            defaults[CONF_DEFAULT_CAMERA] = camera
+        return self.async_show_form(step_id="app", data_schema=_app_schema(defaults, known.servers, cameras),
+                                    errors=errors)
 
     async def async_step_zeroconf(self, discovery_info):
         """A player announced itself (#121): TXT id, name, platform, version, api_version, https."""
@@ -195,16 +220,19 @@ class CamAlertConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(bid)
         self._abort_if_unique_id_configured()
         self._discovered = {CONF_TYPE: BROWSER, CONF_BROWSER_ID: bid}
-        self._name = (discovery_info.get("name") or "").strip() or "CamAlert browser %s" % bid[-4:]
+        self._own_name = (discovery_info.get("name") or "").strip()
+        self._name = browser_title(None, self._own_name, bid)
         self.context["title_placeholders"] = {"name": self._name}
         return await self.async_step_browser_confirm()
 
     async def async_step_browser_confirm(self, user_input=None):
+        from .browser import CONF_BROWSER_ID
         errors = {}
         if user_input is not None:
             status, errors = await _check(self.hass, self._discovered)
-            if status is not None:
-                return await self._create(self._name, self._discovered, status)
+            if status is not None:  # #137: no name of its own: the browser and system it runs in
+                title = browser_title(status, self._own_name, self._discovered[CONF_BROWSER_ID])
+                return await self._create(title, self._discovered, status)
         return self.async_show_form(step_id="browser_confirm", data_schema=vol.Schema({}), errors=errors,
                                     description_placeholders={"name": self._name})
 
@@ -229,9 +257,14 @@ class CamAlertConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors = await send(api, server, user_input.get(CONF_CAMERA))
             if not errors:
                 return self.async_create_entry(title=title, data=data)
-        suggested = user_input if user_input is not None else {CONF_GO2RTC: await suggested_go2rtc(self.hass)}
+        # #137: the go2rtc servers the other players use (preselected when there is one) and that go2rtc's cameras
+        known = await known_go2rtc(self.hass)
+        server = known.preselected() if user_input is None else (user_input.get(CONF_GO2RTC) or "").strip()
+        cameras, camera = await _offer(self.hass, server, known)
+        suggested = user_input if user_input is not None else {CONF_GO2RTC: server, CONF_CAMERA: camera}
         schema = self.add_suggested_values_to_schema(vol.Schema({
-            vol.Optional(CONF_GO2RTC): str, vol.Optional(CONF_CAMERA): str}), suggested)
+            vol.Optional(CONF_GO2RTC): _choice(known.servers), vol.Optional(CONF_CAMERA): _choice(cameras)}),
+            suggested)
         return self.async_show_form(step_id="setup", data_schema=schema, errors=errors,
                                     description_placeholders={"name": title})
 
@@ -258,7 +291,7 @@ class CamAlertConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_reconfigure_app(self, user_input=None):
         """#95: another address, port, entity or go2rtc of the same notification app."""
-        from .apps import node_id
+        from .apps import CONF_SERVER, node_id
         entry = self._get_reconfigure_entry()
         errors = {}
         if user_input is not None:
@@ -267,8 +300,11 @@ class CamAlertConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if node_id(data) != entry.unique_id:
                     return self.async_abort(reason="wrong_player")
                 return self.async_update_reload_and_abort(entry, data=data, title=_app_title(data))
+        defaults = user_input or dict(entry.data)
+        known = await known_go2rtc(self.hass)
+        cameras, _camera = await _offer(self.hass, defaults.get(CONF_SERVER), known)
         return self.async_show_form(step_id="reconfigure_app", errors=errors,
-                                    data_schema=_app_schema(user_input or dict(entry.data)))
+                                    data_schema=_app_schema(defaults, known.servers, cameras))
 
 
 class CamAlertOptionsFlow(config_entries.OptionsFlow):
@@ -330,6 +366,7 @@ class CamAlertOptionsFlow(config_entries.OptionsFlow):
                 key = CONF_REPLY % colour
                 fields[vol.Optional(key, description={"suggested_value": opts.get(key, suggest.get(colour, ""))})] = str
         if can_setup:  # #122: send Home Assistant's go2rtc address to the player (empty = leave it alone)
-            fields[vol.Optional(CONF_GO2RTC)] = str
-            fields[vol.Optional(CONF_CAMERA)] = str
+            known = await known_go2rtc(self.hass)  # #137: offered, never preselected (that would send it)
+            fields[vol.Optional(CONF_GO2RTC)] = _choice(known.servers)
+            fields[vol.Optional(CONF_CAMERA)] = _choice(await all_cameras(self.hass, known.servers))
         return self.async_show_form(step_id="init", data_schema=vol.Schema(fields), errors=errors)

@@ -69,6 +69,7 @@ test("status has the contract keys", async () => {
     assert.ok(k in r.body, k);
   }
   assert.equal(r.body.platform, "browser");
+  assert.equal(typeof r.body.browser, "string"); // #137: "Chrome 131 (Windows)", "? " without a user agent
   assert.equal(r.body.screen, "none");
   assert.deepEqual(r.body.capabilities, DATA.capabilities);
 });

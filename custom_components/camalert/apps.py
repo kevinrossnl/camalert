@@ -148,7 +148,11 @@ def derived_streams(data):
         producers = info.get("producers") if isinstance(info, dict) else None
         if not isinstance(producers, list) or not producers:
             continue
-        bases = [_source_stream(p.get("url") if isinstance(p, dict) else None) for p in producers]
+        urls_ = [p.get("url") if isinstance(p, dict) else None for p in producers]
+        if all(isinstance(u, str) and "#backchannel=1" in u for u in urls_):  # #98: a talk-back stream
+            out.add(name)
+            continue
+        bases = [_source_stream(u) for u in urls_]
         if all(b is not None and b != name and b in data for b in bases):
             out.add(name)
     return out
@@ -164,6 +168,13 @@ def stream_names(text):
         return []
     skip = derived_streams(data)
     return sorted(k for k in data.keys() if NAME.match(k) and k not in skip)
+
+
+def setup_cameras(text):
+    """The cameras to choose a default camera from (#137): stream_names() without the ``<camera>_jpeg`` helpers
+    (#111), which the web player hides as well."""
+    names = stream_names(text)
+    return [n for n in names if not (n.endswith("_jpeg") and n[:-len("_jpeg")] in names)]
 
 
 def title(name):

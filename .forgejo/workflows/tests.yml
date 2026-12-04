@@ -178,7 +178,11 @@ jobs:
     container: {image: "node:22-bookworm"}
     timeout-minutes: 30
     env:
-      PACKAGES: python3 libicu72 xvfb xauth libvlc5 vlc-plugin-base imagemagick
+      # Pillow for the Store logos; ICU for .NET; Xvfb, the X11 and font libraries of Avalonia and libvlc for the
+      # end-to-end test of the Linux app
+      PACKAGES: >-
+        python3 python3-pil libicu72 xvfb xauth libx11-6 libice6 libsm6 libxext6 libxrandr2 libxi6 libxcursor1
+        libfontconfig1 fonts-dejavu-core libvlc5 vlc-plugin-base imagemagick
     steps:
       - uses: actions/checkout@v4
       - {name: tools, run: sh tools/ci.sh tools}

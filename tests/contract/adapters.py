@@ -8,6 +8,7 @@ against Enigma2 and Kodi:
 settings: enabled, allow, token, camera, duration, dnd (same names on both players).
 """
 import json
+import os
 from urllib.parse import urlencode
 
 import _paths
@@ -17,9 +18,16 @@ from fakes.controller import RecordingController
 dns.install()  # webhook host names under .example resolve without real DNS (#53)
 
 DEFAULTS = {"enabled": True, "allow": "lan", "token": "", "camera": "front_door", "duration": 30, "dnd": False,
-            "allow_update": True, "speak": "high",
+            "allow_update": True, "speak": "high", "chime": "off",
             "ha_webhook": "", "ha_webhook_secret": "", "position": "top_right", "size": "medium", "server": "", "source": "go2rtc",
             "guest_mode": False}
+
+
+def clear(folder):
+    """Removes the files in a settings backup folder (the folder stays)."""
+    if os.path.isdir(folder):
+        for name in os.listdir(folder):
+            os.remove(os.path.join(folder, name))
 
 
 class Request(object):
@@ -51,11 +59,13 @@ class KodiAdapter(object):
         self.klogic = _paths.kodi_module("klogic")
         self.controller = _paths.kodi_module("controller")
         self.api = _paths.kodi_module("camalert_core.api")
+        self.ksettingsio = _paths.kodi_module("ksettingsio")
         self.reset()
 
     def reset(self):
         self.api.LIMIT.seen.clear()
         self.api.WARNED.clear()
+        clear(self.ksettingsio.backups().folder)  # every row starts without settings backups (#147)
 
     def settings(self, values):
         self.store.clear()
@@ -153,6 +163,7 @@ class Enigma2Adapter(object):
         self.c = self.env.config.plugins.camalert
         import importlib
         self.api = importlib.import_module("CamAlert.camalert_core.api")
+        self.settingsio = importlib.import_module("CamAlert.settingsio")
         self.reset()
 
     def close(self):
@@ -161,6 +172,7 @@ class Enigma2Adapter(object):
     def reset(self):
         self.api.LIMIT.seen.clear()
         self.api.WARNED.clear()
+        clear(self.settingsio.BACKUP_DIR)  # every row starts without settings backups (#147)
 
     def set_cameras(self, names):
         if not hasattr(self, "_orig"):

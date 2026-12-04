@@ -116,4 +116,43 @@ class SettingsFileTest {
         assertEquals(3, backups.list().size)
         dir.deleteRecursively()
     }
+
+    /** #147: the HTTP routes use the same file, backups and apply as the menu; the body is never logged. */
+    @Test
+    fun throughTheHttpApi() {
+        val dir = Files.createTempDirectory("camalert-api").toFile()
+        val stored = LinkedHashMap(Schema.validate(emptyMap()).first).apply { put("token", "tok"); put("mqtt_password", "pw") }
+        val logged = ArrayList<String>()
+        val b = object : Backend by HttpContractTest.TestBackend(emptyMap(), RecordingController(), null, dir) {
+            override fun settings() = stored
+            override fun settingsValues() = LinkedHashMap(stored)
+            override fun applySettings(values: Map<String, Any?>): List<String> {
+                val changed = values.keys.filter { values[it] != stored[it] }.sorted()
+                stored.putAll(values)
+                return changed
+            }
+            override fun settingsBackups() = SettingsFile.Backups(dir)
+            override fun log(message: String, level: String) { logged.add(message) }
+        }
+        val api = Api()
+        fun call(method: String, path: String, body: String = "", query: Map<String, String> = emptyMap()) =
+            api.handle(b, Request(method, path, query, "192.168.1.5", "tok", "", body.toByteArray(), "application/json"))
+        val export = call("GET", "/camalert/settings_export").body as Map<String, Any?>
+        assertFalse("token" in (export["settings"] as Map<String, Any?>))
+        val withSecrets = call("GET", "/camalert/settings_export", query = mapOf("secrets" to "1")).body as Map<String, Any?>
+        assertEquals("pw", (withSecrets["settings"] as Map<String, Any?>)["mqtt_password"])
+        val file = LinkedHashMap(export).apply { put("settings", LinkedHashMap(export["settings"] as Map<String, Any?>).apply { put("duration", 45) }) }
+        val imported = call("POST", "/camalert/settings_import", Json.write(file))
+        assertEquals(200, imported.code)
+        assertEquals(listOf("duration"), (imported.body as Map<String, Any?>)["changed"])
+        assertEquals(45, stored["duration"])
+        assertEquals("tok", stored["token"])  // not in the file: kept
+        assertEquals(listOf("import"), SettingsFile.Backups(dir).list().map { it.reason })
+        assertTrue(logged.any { it.startsWith("settings imported by 192.168.1.5: 1 changed") })
+        assertFalse(logged.any { "45" in it })  // the body (the file) is never logged
+        val undone = call("POST", "/camalert/settings_undo")
+        assertEquals(listOf("duration"), (undone.body as Map<String, Any?>)["changed"])
+        assertEquals(30, stored["duration"])
+        dir.deleteRecursively()
+    }
 }

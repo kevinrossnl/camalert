@@ -9,6 +9,13 @@ actions and blueprint inputs stay backwards compatible.
 
 ### Added
 
+- **HTTP API (Enigma2, Kodi, Android TV):** settings export, import and undo through the API:
+  `GET /camalert/settings_export` gives the same `camalert-settings.json` as **Export settings** in the menu
+  (passwords and access token only with `secrets=1`, and only on a player with an access token),
+  `POST /camalert/settings_import` imports such a file like **Import settings** (checked, a file of an older
+  CamAlert updated, a file of a newer one refused, the current settings backed up first) and
+  `POST /camalert/settings_undo` goes back like **Undo the last import**. New capability `settings_file`; never
+  from outside the local network without a token (#147).
 - **Android TV / Fire TV:** **Export settings**, **Import settings** and **Undo the last import** in the app's
   settings, with the same `camalert-settings.json` as Enigma2 and Kodi (passwords and access token only when chosen;
   a file of a newer CamAlert is refused). The file goes to the device's Download folder, so the settings survive the

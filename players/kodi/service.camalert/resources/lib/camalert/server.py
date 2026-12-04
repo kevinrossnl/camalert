@@ -146,6 +146,22 @@ class Backend(api.Backend):
         from . import kupdater
         kupdater.start(version)
 
+    def settings_values(self):
+        """#147: the settings as the menu export writes them."""
+        from . import ksettingsio
+        return ksettingsio.current()
+
+    def apply_settings(self, values):
+        """#147: written like the menu import (ksettingsio.apply); Kodi then tells the service, which applies them
+        (and restarts the API when its settings changed) as after any settings change."""
+        from . import ksettingsio
+        return ksettingsio.apply(values)
+
+    def settings_backups(self):
+        """#147: the menu's backup folder (backups/ in the add-on data folder)."""
+        from . import ksettingsio
+        return ksettingsio.backups()
+
     def log(self, message, level="normal"):
         kodiapi.log(message, level)
 

@@ -128,6 +128,9 @@ Before every import CamAlert saves the current settings, and **Undo the last imp
 an update of CamAlert that changed the settings). The last 5 copies stay on the player: Enigma2
 `/etc/enigma2/camalert-backups/`, Kodi `addon_data/service.camalert/backups/`, Android TV the app's private storage.
 
+Export, import and undo also work through the HTTP API of every player, for example to copy the settings from a
+computer or to keep a copy of them in a script: see [Settings file](../integrations/api.md#settings-file).
+
 ## Step 5 – Show the camera automatically
 
 - **Home Assistant**: install the CamAlert integration and use a ready-made blueprint, see [Home Assistant](../integrations/home-assistant.md). No YAML needed.

@@ -6,6 +6,8 @@ Known differences between a player and the contract live in KNOWN in test_http_c
 issue; a fixed difference makes its KNOWN entry stale, which fails the test.
 """
 
+import json
+
 # A public address. Since #52 the RFC 5737 documentation ranges are outside the local network too (DOC below).
 WAN = "8.8.8.8"
 DOC = "203.0.113.9"
@@ -16,12 +18,15 @@ CAMERAS = ["front_door", "garden"]
 
 
 def row(name, path, args=None, code=200, json=None, calls=None, ip=LAN, header=None, user_agent="", settings=None,
-        method="POST", check=None, ctl=None, cameras=None, body=None, headers=None):
+        method="POST", check=None, ctl=None, cameras=None, body=None, headers=None, before=()):
     """method: POST for actions (the parameters go into a form body), GET for reads. body: raw JSON body.
-    headers: response headers that must be there ({name: value}, value None = must be absent)."""
+    headers: response headers that must be there ({name: value}, value None = must be absent).
+    before: [(path, raw JSON body)] POSTed first, from the same address with the default settings, each must answer
+    200 (#147: an import before an undo). Every row starts without settings backups."""
     return {"name": name, "path": path, "args": args or {}, "code": code, "json": json, "calls": calls, "ip": ip,
             "header": header, "user_agent": user_agent, "settings": settings or {}, "method": method,
-            "check": check, "ctl": ctl or {}, "cameras": cameras, "body": body, "headers": headers or {}}
+            "check": check, "ctl": ctl or {}, "cameras": cameras, "body": body, "headers": headers or {},
+            "before": list(before)}
 
 
 def get(name, path, args=None, **kw):
@@ -49,6 +54,36 @@ def report_ok(body):
             and isinstance(rep.get("settings"), dict) and "token" not in rep["settings"]
             and "secret" not in text and url.startswith("https://github.com/kevinrossnl/camalert/issues/new?")
             and len(url.encode("utf-8")) <= 600)
+
+
+# --- settings file (#147) ------------------------------------------------------------------------------------------
+SCHEMA_VERSION = 2  # camalert_core.schema.SCHEMA_VERSION (tests/core/test_api.py checks they agree)
+SECRET_IDS = ("ptz_password", "mqtt_password", "ha_webhook_secret", "token")  # settingsfile.SECRET_IDS (checked too)
+EXPORT_HEADERS = {"Content-Disposition": 'attachment; filename="camalert-settings.json"'}
+
+
+def settings_file(settings, version=SCHEMA_VERSION, **extra):
+    """A settings file as the players export it (the parts import reads), as the raw request body."""
+    return json.dumps(dict({"format": "camalert-settings", "format_version": 1, "schema_version": version,
+                            "platform": "enigma2", "settings": settings}, **extra), sort_keys=True).encode("utf-8")
+
+
+def _settings_file_ok(body, secrets):
+    s = body.get("settings") if isinstance(body, dict) else None
+    return (isinstance(s, dict) and body.get("format") == "camalert-settings" and body.get("format_version") == 1
+            and body.get("schema_version") == SCHEMA_VERSION and body.get("secrets") is secrets
+            and isinstance(body.get("player", ""), str) and isinstance(body.get("created"), str)
+            and s.get("position") == "bottom_left" and s.get("duration") == 30 and "ha_webhook" not in s
+            and "wizard_done" not in s and (s.get("token") == "secret" if secrets else
+                                            not any(k in s for k in SECRET_IDS)))
+
+
+def settings_file_without_secrets(body):
+    return _settings_file_ok(body, False)
+
+
+def settings_file_with_secrets(body):
+    return _settings_file_ok(body, True)
 
 
 def prometheus(body):
@@ -283,6 +318,53 @@ TABLE = [
     get("report_from_wan_needs_token", "/camalert/report", ip=WAN, settings={"allow": "any"}, code=403),
     get("log_from_wan_with_token", "/camalert/log", ip=WAN, header="secret",
         settings={"allow": "any", "token": "secret"}, json={"result": True}),
+    # --- settings file (#147): export, import, undo -------------------------------------------------------------
+    get("settings_export", "/camalert/settings_export", settings={"position": "bottom_left"},
+        check=settings_file_without_secrets, headers=EXPORT_HEADERS, calls=[]),
+    get("settings_export_secrets_off", "/camalert/settings_export", {"secrets": "0"},
+        settings={"position": "bottom_left"}, check=settings_file_without_secrets),
+    get("settings_export_secrets_need_a_token", "/camalert/settings_export", {"secrets": "1"}, code=403,
+        json={"result": False, "error": "secrets need an access token"}),
+    get("settings_export_with_secrets", "/camalert/settings_export", {"secrets": "1"}, header="secret",
+        settings={"token": "secret", "position": "bottom_left"}, check=settings_file_with_secrets),
+    get("settings_export_invalid_secrets", "/camalert/settings_export", {"secrets": "maybe"}, code=400,
+        json={"result": False, "error": "secrets must be 1 or 0"}),
+    get("settings_export_needs_the_token", "/camalert/settings_export", settings={"token": "secret"}, code=403),
+    get("settings_export_from_wan_needs_token", "/camalert/settings_export", ip=WAN, settings={"allow": "any"},
+        code=403),
+    row("settings_export_post_refused", "/camalert/settings_export", code=405, headers={"Allow": "GET"}),
+    row("settings_import", "/camalert/settings_import", body=settings_file(
+        {"position": "bottom_left", "size": "large", "duration": "soon", "ha_webhook": "http://192.0.2.1/x",
+         "no_such_setting": 1, "speak": "high"}),
+        json={"result": True, "changed": ["position", "size"], "problems": ["duration"], "skipped": ["ha_webhook"],
+              "unknown": ["no_such_setting"], "secrets": False}, calls=[]),
+    row("settings_import_with_token", "/camalert/settings_import", header="secret", settings={"token": "secret"},
+        body=settings_file({"size": "small"}), json={"result": True, "changed": ["size"]}),
+    row("settings_import_with_secrets", "/camalert/settings_import", header="secret",
+        settings={"token": "secret"}, body=settings_file({"token": "other", "size": "small"}, secrets=True),
+        json={"result": True, "changed": ["size", "token"], "secrets": True}),
+    row("settings_import_older_file", "/camalert/settings_import", body=settings_file({"chime": True}, version=1),
+        json={"result": True, "changed": ["chime"], "problems": []}),
+    row("settings_import_newer_file", "/camalert/settings_import",
+        body=settings_file({"size": "large"}, version=SCHEMA_VERSION + 1), code=409,
+        json={"result": False, "error": "made by a newer CamAlert"}, calls=[]),
+    row("settings_import_not_a_settings_file", "/camalert/settings_import", body=b'{"size": "large"}', code=400,
+        json={"result": False, "error": "not a settings file"}),
+    row("settings_import_broken_json", "/camalert/settings_import", body=b'{"format": "camalert-settings", ',
+        code=400, json={"result": False, "error": "not a settings file"}),
+    row("settings_import_empty", "/camalert/settings_import", code=400,
+        json={"result": False, "error": "settings file missing"}),
+    get("settings_import_get_refused", "/camalert/settings_import", code=405, headers={"Allow": "POST"}),
+    row("settings_import_needs_the_token", "/camalert/settings_import", settings={"token": "secret"},
+        body=settings_file({"size": "large"}), code=403),
+    row("settings_import_from_wan_needs_token", "/camalert/settings_import", ip=WAN, settings={"allow": "any"},
+        body=settings_file({"size": "large"}), code=403),
+    row("settings_undo_without_backup", "/camalert/settings_undo", code=409,
+        json={"result": False, "error": "no backup"}),
+    row("settings_undo", "/camalert/settings_undo", settings={"size": "large"},
+        before=[("/camalert/settings_import", settings_file({"size": "small"}))],
+        json={"result": True, "changed": ["size"], "problems": []}, calls=[]),
+    get("settings_undo_get_refused", "/camalert/settings_undo", code=405, headers={"Allow": "POST"}),
 ]
 
 ROUTES = sorted({r["path"].rsplit("/", 1)[-1] for r in TABLE})

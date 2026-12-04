@@ -22,6 +22,7 @@ from . import schema
 from .i18n import N_
 
 FORMAT = "camalert-settings"
+FILE_NAME = "camalert-settings.json"  # what the players' menu export writes (the HTTP export suggests it too)
 FORMAT_VERSION = 1
 NOT_A_FILE = N_("not a settings file")
 TOO_NEW = N_("made by a newer CamAlert")

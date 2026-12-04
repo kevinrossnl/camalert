@@ -113,7 +113,15 @@ object SettingsIo {
         return report
     }
 
-    private fun apply(store: Store, current: Map<String, Any?>, new: Map<String, Any?>) {
-        for ((k, v) in new) if (current[k] != v) store.set(k, v)
+    /** #147: the HTTP import and undo apply the same way; returns the changed ids. */
+    fun apply(ctx: Context, new: Map<String, Any?>): List<String> {
+        val store = Store(ctx)
+        return apply(store, store.values(), new)
+    }
+
+    private fun apply(store: Store, current: Map<String, Any?>, new: Map<String, Any?>): List<String> {
+        val changed = new.keys.filter { current[it] != new[it] }.sorted()
+        for (k in changed) store.set(k, new[k])
+        return changed
     }
 }

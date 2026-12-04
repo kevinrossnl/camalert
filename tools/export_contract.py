@@ -76,6 +76,7 @@ def http_contract():
             "calls": [list(c) for c in r["calls"]] if r["calls"] is not None else None,
             "headers": r["headers"], "check": r["check"].__name__ if r["check"] else None,
             "ctl": r["ctl"], "cameras": r["cameras"],
+            "before": [{"path": p, "body": b.decode("utf-8")} for p, b in r["before"]],  # #147
         })
     return {
         "_": HEADER,
@@ -184,7 +185,7 @@ def _qr_reference():
     return [{"text": t, "level": lv, "rows": qr.text_rows(qr.encode(t, lv), 0)} for t in QR_TEXTS for lv in ("L", "M")]
 
 
-SETTINGS_FILE_NAME = "camalert-settings.json"  # the name Enigma2 and Kodi use (#13)
+SETTINGS_FILE_NAME = settingsfile.FILE_NAME  # the name every player uses (#13)
 
 
 def settings_file_data():

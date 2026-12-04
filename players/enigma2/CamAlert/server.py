@@ -184,8 +184,37 @@ class Backend(api.Backend):
         from . import updater
         updater.start(version)
 
+    def settings_values(self):
+        """#147: the settings as the menu export writes them."""
+        from .settingsio import current
+        return current()
+
+    def apply_settings(self, values):
+        """#147: saved like the menu import (settingsio.apply, on the main thread: this route does not block);
+        then, as after the menu import, the API, MQTT and the camera list restart, a moment after the answer."""
+        from .settingsio import apply
+        changed = apply(values)
+        if changed:
+            reactor.callLater(1, restart_after_import)
+        return changed
+
+    def settings_backups(self):
+        """#147: the menu's backup folder (/etc/enigma2/camalert-backups)."""
+        from .settingsio import backups
+        return backups()
+
     def log(self, message, level="normal"):
         log(message, level=level)
+
+
+def restart_after_import():
+    """What the settings screen does after an import or undo (setup.settings_replaced), for the HTTP API (#147)."""
+    from . import mqtt
+    start()
+    mqtt.start()
+    refresh = getattr(Controller.instance, "refresh_names", None)
+    if refresh is not None:
+        refresh()
 
 
 BACKEND = Backend()

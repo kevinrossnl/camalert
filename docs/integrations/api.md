@@ -8,11 +8,13 @@ requests over its WebSocket and they answer the same way (`core/api.js`), with f
 
 **API version 1:**
 - Actions (they change something) use **`POST`**: `show`, `mosaic`, `tour`, `hide`, `dnd` with `on`, `ptz`,
-  `settings`, `setup`, `update`, `webhook`. Parameters as a JSON object body, a form body or in the query string.
+  `settings`, `setup`, `update`, `webhook`, `settings_import`, `settings_undo`. Parameters as a JSON object body, a
+  form body or in the query string.
 - Reads use **`GET`**: `status`, `cameras`, `dnd` (state), `settings` (state), `events`, `log`, `metrics`,
-  `report`.
+  `report`, `settings_export`.
 - `GET` for an action still works for now, but is **deprecated**: the answer has the header `Deprecation: true`
-  and the player logs it once per caller.
+  and the player logs it once per caller. The settings file routes (`settings_export`, `settings_import`,
+  `settings_undo`) only answer their own method (`405` with an `Allow` header otherwise).
 - The access token goes in the header **`X-CamAlert-Token`**. `?token=` in the URL still works but is deprecated
   (logged once, always removed from logs).
 
@@ -37,6 +39,9 @@ requests over its WebSocket and they answer the same way (`core/api.js`), with f
 | `GET /camalert/events` | The last 20 requests: time, camera, label, source, priority, what CamAlert did and why |
 | `GET /camalert/metrics` | Prometheus metrics (see [monitoring](monitoring.md)) |
 | `GET /camalert/log?lines=200` | The end of `camalert.log` (passwords and tokens are always removed) |
+| `GET /camalert/settings_export` | The settings file of the player (#147, capability `settings_file`): the same `camalert-settings.json` as **Export settings** in the player's menu (see [Settings file](#settings-file) below), with the header `Content-Disposition: attachment; filename="camalert-settings.json"`. Without passwords and the access token; `?secrets=1` adds them, only on a player that has an access token (`403` `secrets need an access token` otherwise) |
+| `POST /camalert/settings_import` | Imports a settings file (the request body, `Content-Type: application/json`) like **Import settings** in the menu: the current settings are backed up first, then the file is applied. Answers what changed (see below); `400` `not a settings file`, `409` `made by a newer CamAlert` (nothing changed) |
+| `POST /camalert/settings_undo` | Back to the settings from before the last import, like **Undo the last import** in the menu; `409` `no backup` when there is none |
 | `GET /camalert/report` | The problem report (#132, capability `report`): `report` with the version, platform, player versions, status, the settings (passwords, tokens and secrets removed, addresses with their user and password removed) and the last 100 log lines, and `issue_url`, the pre-filled GitHub issue that the players show as a QR code |
 
 Parameters: `cam` (go2rtc stream name, or several separated by commas; only letters, digits, `_`, `.`, `-`),
@@ -49,7 +54,7 @@ active hours and rules, `high` always, `alarm` always and may wake the player / 
 request: a test, e.g. of the [end-to-end runner](../dev/e2e.md): never plays the doorbell chime and is shown with
 the source *Test request* in the event list; Home Assistant automations can skip such events).
 
-Errors: `400` `{"result": false, "error": "invalid camera name"}` (also invalid `mode`, `priority`, `on`, `test`, `position`, `size`, PTZ
+Errors: `400` `{"result": false, "error": "invalid camera name"}` (also invalid `mode`, `priority`, `on`, `test`, `position`, `size`, `secrets`, PTZ
 move or webhook url), `403` forbidden (address or token), `404` unknown action, `405` other HTTP methods,
 `429` too many requests (30 per 10 s per caller), `500` internal error. A disabled CamAlert answers
 `{"result": false, "error": "disabled"}`.
@@ -70,6 +75,7 @@ Calling `show` again while the camera is on screen extends the time, so repeated
 
 | Player | Capabilities |
 |---|---|
+| Enigma2, Kodi, Android TV (1.5) | the list of 1.4 and `settings_file` (#147) |
 | Enigma2, Kodi, Android TV (1.4) | `cameras`, `dnd`, `events`, `guest`, `header_token`, `hide`, `hold`, `log`, `metrics`, `mosaic`, `post`, `ptz`, `report`, `screen`, `settings`, `setup`, `show`, `signed_buttons`, `speak`, `status`, `strip`, `test`, `tour`, `update`, `webhook`, `windows` |
 | Web player, browser extension | `cameras`, `dnd`, `events`, `hide`, `hold`, `log`, `mosaic`, `screen`, `settings`, `setup`, `show`, `status`, `test`: no camera control, tour, colour keys (webhook), updates, problem report (`report`) or extra windows (`windows`) |
 
@@ -89,8 +95,12 @@ If your go2rtc address starts with `https://` (for example behind a reverse prox
   including the documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, 2001:db8::/32).
 - Set an **access token** in the settings if other people use your network; send it in the `X-CamAlert-Token`
   header. Tokens are compared in constant time.
-- `log`, `report`, `events` and `metrics` never answer callers outside the local network unless a token is set (even with
+- `log`, `report`, `events`, `metrics` and the settings file routes (`settings_export`, `settings_import`,
+  `settings_undo`) never answer callers outside the local network unless a token is set (even with
   *Allowed callers: any address*).
+- `settings_export` gives passwords and the access token only when asked (`secrets=1`) **and** only on a player
+  with an access token: a player that anyone in the network may call never hands out its passwords. An import can
+  change every setting, the token and *Allowed callers* included: set a token if other people use your network.
 - CamAlert only fetches pictures and streams of the configured cameras (go2rtc server or camera file): requests
   name a camera, never a URL. The webhook must point into the local network: the caller's address, an address
   from the list above, a local host name (no dots, or ending in `.local`, `.lan`, `.home`, `.home.arpa`,
@@ -134,8 +144,43 @@ curl -X POST -H "X-CamAlert-Token: $TOKEN" -d cam=front_door -d sec=30 http://19
 curl -H "X-CamAlert-Token: $TOKEN" http://192.168.1.30:8099/camalert/status
 ```
 
+Settings file (#147): copy the settings of one player to another, or keep them in a backup.
+
+```sh
+curl -H "X-CamAlert-Token: $TOKEN" -o camalert-settings.json http://192.168.1.30:8099/camalert/settings_export
+curl -X POST -H "X-CamAlert-Token: $TOKEN" -H "Content-Type: application/json" --data-binary @camalert-settings.json http://192.168.1.31:8099/camalert/settings_import
+curl -X POST -H "X-CamAlert-Token: $TOKEN" http://192.168.1.31:8099/camalert/settings_undo
+```
+
 Node-RED: *http request* node, method POST, URL `http://192.168.1.30:8099/camalert/show`, payload
 `{"cam": "front_door"}`, header `X-CamAlert-Token`.
+
+## Settings file
+
+`GET /camalert/settings_export`, `POST /camalert/settings_import` and `POST /camalert/settings_undo` (#147) do
+through the API what **Export settings**, **Import settings** and **Undo the last import** do in the player's menu
+([guide](../user/guide.md#copy-the-settings-to-another-player-export-and-import)), with the same file, checks and
+backups on every player:
+
+- The file is a JSON object: `format` (`camalert-settings`), `format_version`, `schema_version` (the version of
+  the settings schema), `platform` (the player that wrote it), `player` (its name), `created`, `secrets` (whether
+  passwords and the token are in it) and `settings` (`{setting id: value}`, the ids of the
+  [settings table](../user/settings.md)). Internal settings (the Home Assistant webhook, the first-start wizard, update
+  checks) are never in it.
+- **Import** checks the file against the settings schema. A file of an older CamAlert (lower `schema_version`) is
+  updated first; a file of a newer CamAlert is refused (`409`). A setting the file does not hold keeps its value, so
+  a file without secrets keeps the passwords and the token of the player; settings of another kind of player are
+  skipped, an invalid value keeps the current one. Before anything changes, the player saves its current settings
+  as a backup (the last 5 stay, the same folder as the menu import). Then it applies the file the way the menu
+  does (when something changed, Enigma2 restarts the API, MQTT and the camera list a second after the answer; Kodi and Android TV pick the
+  changes up as after any settings change).
+- Answer of `settings_import` and `settings_undo`: `{"result": true, "changed": [...], "problems": [...],
+  "skipped": [...], "unknown": [...], "secrets": false, "backup": "settings-backup-20261204-201500.json"}`:
+  the ids that changed, that had an invalid value (not imported), that belong to another kind of player and that
+  this CamAlert does not know; `secrets` = the file held passwords and the token; `backup` = the backup made before
+  the import (for an undo: the backup that was restored).
+- **Undo** restores the newest backup and first saves the current settings as a backup, so a second undo goes back
+  again.
 
 ## Several windows
 

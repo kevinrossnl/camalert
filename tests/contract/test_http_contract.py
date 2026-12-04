@@ -23,13 +23,17 @@ def differences(adapter, r):
     adapter.reset()
     if r["cameras"] is not None:
         adapter.set_cameras(r["cameras"])
+    out = []
     try:
+        for path, body in r.get("before") or ():  # #147: e.g. an import before an undo, default settings
+            pre = adapter.call(Request(path, {}, r["ip"], None, "", None, "POST", body), RecordingController())
+            if pre.code != 200:
+                out.append("before %s: status %s" % (path, pre.code))
         ans = adapter.call(Request(r["path"], r["args"], r["ip"], r["header"], r["user_agent"], r["settings"],
                                    r["method"], r["body"]), ctl)
     finally:
         if r["cameras"] is not None:
             adapter.set_cameras(None)
-    out = []
     if ans.code != r["code"]:
         out.append("status %s, expected %s" % (ans.code, r["code"]))
     if r["json"] is not None:

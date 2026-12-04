@@ -123,6 +123,54 @@ class TestSettingsIO(unittest.TestCase):
         self.assertIn("cannot be imported (made by a newer CamAlert)", self.text())
 
 
+class TestHttpSettingsFile(unittest.TestCase):
+    """#147: the same export, import and undo through the HTTP API (the Twisted adapter and the core routes)."""
+    setUp, tearDown = TestSettingsIO.setUp, TestSettingsIO.tearDown
+
+    def http(self, path, method="GET", body=None, args=None):
+        from contract.adapters import FakeTwistedRequest, Request
+        tw = FakeTwistedRequest(Request(path, args, header="s3cret", method=method, body=body))
+        out = self.ca.server.Api().render(tw)
+        return tw.code, json.loads(out), tw.out_headers
+
+    def restarts(self):
+        return [c for c in self.env.reactor.calls if getattr(c.fn, "__name__", "") == "restart_after_import"]
+
+    def test_export_is_the_menu_file(self):
+        code, doc, headers = self.http("/camalert/settings_export")
+        with open(self.io.export()) as f:
+            menu = json.load(f)
+        for d in (doc, menu):
+            d.pop("created")
+        self.assertEqual((code, doc), (200, menu))
+        self.assertEqual(headers["content-disposition"], 'attachment; filename="camalert-settings.json"')
+        code, doc, _h = self.http("/camalert/settings_export", args={"secrets": "1"})
+        self.assertEqual((code, doc["settings"]["token"]), (200, "s3cret"))
+
+    def test_import_applies_like_the_menu_and_restarts_after_the_answer(self):
+        body = json.dumps({"format": "camalert-settings", "schema_version": 2,
+                           "settings": {"duration": 45, "from_time": "07:15", "server": "http://192.168.1.11:1984"}})
+        code, out, _h = self.http("/camalert/settings_import", "POST", body.encode())
+        self.assertEqual((code, out["changed"]), (200, ["duration", "from_time", "server"]))
+        self.assertEqual((self.c.duration.value, self.c.from_time.value, self.c.server.value),
+                         (45, [7, 15], "http://192.168.1.11:1984"))
+        self.assertEqual(self.io.backups().latest()["reason"], "import")
+        later = self.restarts()
+        self.assertEqual([c.delay for c in later], [1])
+        self.env.reactor.calls.remove(later[0])
+        later[0].fn()  # the API, MQTT and the camera list restart, as after the menu import
+        code, out, _h = self.http("/camalert/settings_undo", "POST")
+        self.assertEqual((code, out["changed"]), (200, ["duration", "from_time", "server"]))
+        self.assertEqual((self.c.duration.value, self.c.from_time.value), (30, [6, 30]))
+        self.assertEqual(self.c.server.value, "http://192.168.1.10:1984")
+
+    def test_nothing_changed_nothing_restarts(self):
+        code, doc, _h = self.http("/camalert/settings_export")
+        code, out, _h = self.http("/camalert/settings_import", "POST", json.dumps(doc).encode())
+        self.assertEqual((code, out["changed"]), (200, []))
+        self.assertEqual(self.restarts(), [])
+
+
 class TestMigrationBackup(unittest.TestCase):
     def tearDown(self):
         e2fake.uninstall()

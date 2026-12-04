@@ -91,6 +91,36 @@ class TestKodiSettingsIO(unittest.TestCase):
         self.assertEqual(self.said[-1], "There is no import to undo.")
 
 
+class TestKodiHttpSettingsFile(unittest.TestCase):
+    """#147: export, import and undo through the HTTP API of the add-on: the menu's file, backups and apply."""
+    setUp, tearDown = TestKodiSettingsIO.setUp, TestKodiSettingsIO.tearDown
+
+    def http(self, path, method="GET", body=b"", args=None):
+        api, server = _paths.kodi_module("camalert_core.api"), _paths.kodi_module("server")
+        api.LIMIT.seen.clear()
+        from fakes.controller import RecordingController
+        _paths.kodi_module("controller").Controller.instance = RecordingController()
+        resp = api.handle(server.BACKEND, api.Request(method, path, args, "192.168.1.5", "s3cret", "", body,
+                                                      "application/json"))
+        return resp.code, resp.body
+
+    def test_export_import_undo(self):
+        code, doc = self.http("/camalert/settings_export")
+        self.assertEqual((code, doc["platform"], doc["settings"]["from_time"]), (200, "kodi", "06:30"))
+        self.assertNotIn("token", doc["settings"])
+        self.assertEqual(self.http("/camalert/settings_export", args={"secrets": "1"})[1]["settings"]["token"],
+                         "s3cret")
+        doc["settings"].update(server="http://192.168.1.11:1984", size="large")
+        code, out = self.http("/camalert/settings_import", "POST", json.dumps(doc).encode())
+        self.assertEqual((code, out["changed"]), (200, ["server", "size"]))
+        self.assertEqual((self.store["server"], self.store["size"], self.store["token"]),
+                         ("http://192.168.1.11:1984", "large", "s3cret"))
+        self.assertEqual(len(os.listdir(os.path.join(self.profile, "backups"))), 1)  # the menu's backup folder
+        code, out = self.http("/camalert/settings_undo", "POST")
+        self.assertEqual((code, out["changed"]), (200, ["server", "size"]))
+        self.assertEqual((self.store["server"], self.store["size"]), ("http://192.168.1.10:1984", "medium"))
+
+
 class TestKodiMigrationBackup(unittest.TestCase):
     def test_version1_settings_are_backed_up_before_the_migration(self):
         tmp = tempfile.mkdtemp()

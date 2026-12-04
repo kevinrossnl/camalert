@@ -12,6 +12,11 @@ camera list, log, metrics); everything else happens here, so Enigma2 and Kodi an
     POST /camalert/setup      server=<go2rtc address> [camera=...]: Home Assistant sets the player up (#122)
     POST /camalert/update     version=X.Y.Z: install that CamAlert release (#126; fixed GitHub URL, newer only,
                               SHA256SUMS checked; setting allow_update). Progress in status: update_state
+    GET  /camalert/settings_export   [secrets=1] the settings file of this player (#147, camalert_core.settingsfile);
+                              secrets (passwords, token) only when asked and only when a token is set
+    POST /camalert/settings_import   body = a settings file: validated, an older one migrated, a newer one refused;
+                              the current settings are backed up first and applied like the menu import
+    POST /camalert/settings_undo     back to the newest backup, like the menu's "Undo the last import"
                               (GET of an action still works, but is deprecated and logged once per caller)
     Parameters: query string, form body or JSON object body.
     test=1 on any request (#62): the caller source becomes "test": no chime, the event is tagged "test".
@@ -19,11 +24,12 @@ camera list, log, metrics); everything else happens here, so Enigma2 and Kodi an
     Token: header X-CamAlert-Token (a token= query parameter still works: deprecated, logged once, redacted)
 
 Access: address allowlist (setting allow: lan / any) + token (if set), compared with hmac.compare_digest.
-log, events and metrics never answer callers outside the local network unless a token is set (and given).
+log, report, events, metrics and the settings file routes never answer callers outside the local network unless a token is set (and given).
 No server-side requests to caller-chosen addresses: cameras are names from the camera list (urls are built from
 the configured go2rtc server or camera file), the webhook must point into the local network.
 """
 import json
+import os
 import re
 import time
 from urllib.parse import parse_qs
@@ -35,6 +41,7 @@ from .events import TEST_SOURCE, caller_source
 from .obs.log import redact
 from .rules import MODES, PRIORITIES, clamp_seconds, has_seconds, show_seconds
 from .schema import BY_ID as _SCHEMA
+from . import settingsfile
 from .selfupdate import UpdateError, check_request
 from .speech import SpeechError, should_speak, speech_request
 from .urls import go2rtc_state, normalize_server
@@ -43,7 +50,7 @@ from .windows import window_id_param
 API_VERSION = 1
 MIN_HA_VERSION = "1.0.0"  # oldest Home Assistant integration that understands this API version
 CAPABILITIES = ("cameras", "dnd", "events", "guest", "header_token", "hide", "hold", "log", "metrics", "mosaic",
-                "post", "ptz", "report", "screen", "settings", "setup", "show", "signed_buttons", "speak", "status",
+                "post", "ptz", "report", "screen", "settings", "settings_file", "setup", "show", "signed_buttons", "speak", "status",
                 "strip", "test", "tour", "update", "webhook", "windows")
 # Settings a caller may change through /camalert/settings (#84), with their choices from the settings schema.
 DISPLAY_SETTINGS = {k: tuple(_SCHEMA[k].choices) for k in ("position", "size")}
@@ -51,6 +58,7 @@ DISPLAY_SETTINGS = {k: tuple(_SCHEMA[k].choices) for k in ("position", "size")}
 SCREENS = ("none", "photo", "strip", "notification", "live", "mosaic", "tour")
 NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
 TRUE, FALSE = ("1", "true", "on", "yes"), ("0", "false", "off", "no")
+METHODS = ("GET", "POST")
 
 
 class Request(object):
@@ -146,16 +154,34 @@ class Backend(object):
         "image": ..., "kodi": ..., "android": ...}. Never addresses, serial numbers or user names."""
         return {}
 
+    def settings_values(self):
+        """{platform key: value} of every setting of this player, for the settings file (#147): what the menu
+        export writes (settingsio.current() on Enigma2 and Kodi)."""
+        raise NotImplementedError
+
+    def apply_settings(self, values):
+        """Sets and saves values ({platform key: value} from settingsfile.read) exactly as the menu import does,
+        and restarts what depends on them (#147). Called on the main thread on Enigma2; may restart the API
+        after the answer is sent."""
+        raise NotImplementedError
+
+    def settings_backups(self):
+        """The settingsfile.Backups of this player: the same folder as the menu import and undo (#147)."""
+        raise NotImplementedError
+
     def log(self, message, level="normal"):
         pass
 
 
 class Route(object):
-    """writes: parameters that turn a read into a change (dnd: on; settings: position, size)."""
+    """writes: parameters that turn a read into a change (dnd: on; settings: position, size). methods: the HTTP
+    methods this route answers (newer routes take only the right one). raw_body: the POST body is handed to the
+    handler as it is (args["_body"]) instead of being parsed into parameters (and is never logged)."""
 
-    def __init__(self, name, handler, action=False, sensitive=False, blocking=False, writes=()):
+    def __init__(self, name, handler, action=False, sensitive=False, blocking=False, writes=(), methods=None,
+                 raw_body=False):
         self.name, self.handler, self.action, self.sensitive, self.blocking = name, handler, action, sensitive, blocking
-        self.writes = tuple(writes)
+        self.writes, self.methods, self.raw_body = tuple(writes), tuple(methods or METHODS), raw_body
 
     def changes(self, args):
         """True when this request changes something on the player (POST; GET still works but is deprecated)."""
@@ -415,6 +441,56 @@ def _metrics(b, ctl, a, s, source):
     return Response(200, b.metrics(), "text/plain; version=0.0.4")
 
 
+# --- settings file (#147): the same file, checks and backups as the menu export / import / undo (#7, #134) -------
+EXPORT_HEADERS = {"Content-Disposition": 'attachment; filename="%s"' % settingsfile.FILE_NAME}
+
+
+def _settings_export(b, ctl, a, s, source):
+    """The settings file; passwords and the token only with secrets=1, and only from a player with a token (so
+    they never leave a player that anyone in the network may call)."""
+    secrets = bool_param(a["secrets"], "secrets") if a.get("secrets", "") != "" else False
+    if secrets and not s["token"]:
+        return Response(403, {"result": False, "error": "secrets need an access token"})
+    doc = settingsfile.export(b.settings_values(), b.platform, secrets=secrets, player=b.node()[1])
+    b.log("settings exported%s for %s" % (" with passwords and token" if secrets else "", a.get("_ip")))
+    return Response(200, doc, headers=EXPORT_HEADERS)
+
+
+def _replaced(b, report, what, ip):
+    b.log("settings %s by %s: %d changed%s" % (what, ip, len(report["changed"]), (
+        ", not imported (invalid value): %s" % ", ".join(report["problems"])) if report["problems"] else ""))
+
+
+def _settings_import(b, ctl, a, s, source):
+    """body: a settings file. 400 not a settings file, 409 made by a newer CamAlert (nothing changed then);
+    otherwise the current settings are backed up and the file is applied like the menu import."""
+    body = a.get("_body") or b""
+    text = body.decode("utf-8", "replace") if isinstance(body, bytes) else str(body)
+    if not text.strip():
+        raise Invalid("settings file missing")
+    current = b.settings_values()
+    try:
+        new, report = settingsfile.read(text, b.platform, current)
+    except settingsfile.BadFile as e:
+        return Response(409 if str(e) == settingsfile.TOO_NEW else 400, {"result": False, "error": str(e)})
+    backup = b.settings_backups().save(current, b.platform, "import", b.node()[1])
+    b.apply_settings(new)
+    _replaced(b, report, "imported", a.get("_ip"))
+    return dict(report, result=True, backup=os.path.basename(backup))
+
+
+def _settings_undo(b, ctl, a, s, source):
+    """Back to the newest backup (the current settings become a backup first, so an undo can be undone);
+    409 without a backup."""
+    result = b.settings_backups().rollback(b.platform, b.settings_values(), b.node()[1])
+    if result is None:
+        return Response(409, {"result": False, "error": "no backup"})
+    new, report, used = result
+    b.apply_settings(new)
+    _replaced(b, report, "restored from %s" % os.path.basename(used["path"]), a.get("_ip"))
+    return dict(report, result=True, backup=os.path.basename(used["path"]))
+
+
 ROUTES = {r.name: r for r in (
     Route("show", _show, action=True), Route("camalert", _show, action=True), Route("hide", _hide, action=True),
     Route("mosaic", _mosaic, action=True), Route("tour", _tour, action=True), Route("ptz", _ptz, action=True),
@@ -424,6 +500,9 @@ ROUTES = {r.name: r for r in (
     Route("cameras", _cameras, blocking=True), Route("log", _log, sensitive=True),
     Route("report", _report, sensitive=True, blocking=True),
     Route("events", _events, sensitive=True), Route("metrics", _metrics, sensitive=True),
+    Route("settings_export", _settings_export, sensitive=True, methods=("GET",)),  # #147
+    Route("settings_import", _settings_import, action=True, sensitive=True, methods=("POST",), raw_body=True),
+    Route("settings_undo", _settings_undo, action=True, sensitive=True, methods=("POST",)),
 )}
 
 
@@ -438,7 +517,6 @@ def route_of(path):
 # --- the request pipeline ------------------------------------------------------------------------------------------
 LIMIT = RateLimiter(30, 10.0)
 WARNED = set()   # callers already warned about (exposure, deprecations): log once per caller
-METHODS = ("GET", "POST")
 
 
 def _once(b, key, message, level="normal"):
@@ -478,12 +556,14 @@ def handle(b, req, now=None):
         return error(404, "unknown action")
     if req.method not in METHODS:
         return Response(405, {"result": False, "error": "method not allowed"}, headers={"Allow": "GET, POST"})
+    if req.method not in route.methods:
+        return Response(405, {"result": False, "error": "method not allowed"}, headers={"Allow": ", ".join(route.methods)})
     if route.sensitive and not client_allowed(ip, "lan") and not s["token"]:
         return error(403, "forbidden")  # never readable from the internet without a token
     headers = {}
     try:
         args = dict(req.args)
-        if req.method == "POST":
+        if req.method == "POST" and not route.raw_body:
             args.update(parse_body(req.content_type, req.body))
             args.pop("token", None)
         is_action = route.changes(args)
@@ -498,6 +578,8 @@ def handle(b, req, now=None):
         b.log("API %s %s %s from %s (%s)" % (req.method, req.path, redact("&".join("%s=%s" % kv for kv in sorted(args.items()))), ip, source),
               "verbose")
         args["_ip"] = ip
+        if route.raw_body:
+            args["_body"] = req.body
         out = route.handler(b, ctl, args, s, source)
     except Invalid as e:
         return Response(400, {"result": False, "error": str(e)}, headers=headers)

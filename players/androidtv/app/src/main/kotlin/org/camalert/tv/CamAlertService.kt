@@ -210,6 +210,11 @@ class CamAlertService : Service(), SharedPreferences.OnSharedPreferenceChangeLis
         override fun updateStatus() = updateState.asStatus()
         override fun startUpdate(version: String) = this@CamAlertService.startUpdate(version)
         override fun log(message: String, level: String) = CamLog.log(message, level)
+        // #147: settings file through the API, exactly like the menu (SettingsIo): same values, backups and apply;
+        // the service picks the changes up through onSharedPreferenceChanged as after the menu import
+        override fun settingsValues() = settings()
+        override fun applySettings(values: Map<String, Any?>) = SettingsIo.apply(this@CamAlertService, values)
+        override fun settingsBackups() = SettingsIo.backups(this@CamAlertService)
     }
 
     // --- update from Home Assistant (#126) -------------------------------------------------------------------------

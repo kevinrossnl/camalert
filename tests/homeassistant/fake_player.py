@@ -20,7 +20,7 @@ from fakes import dns
 
 dns.install()  # webhook host names under .example (contract table) without real DNS; before the core binds it
 _paths.core()
-from camalert_core import api  # noqa: E402
+from camalert_core import api, schema, settingsfile  # noqa: E402
 from fakes.controller import RecordingController  # noqa: E402
 
 LAN = "192.168.1.5"
@@ -95,6 +95,19 @@ class Backend(api.Backend):
         self.player.ctl.calls.append(("update", version))
         self.player.update.update(update_state="downloading", update_version=version)
 
+    def settings_values(self):  # #147: every setting of the platform, like a real player
+        out = schema.defaults(self.platform)
+        out.update(self.player.settings)
+        return out
+
+    def apply_settings(self, values):
+        changed = sorted(k for k in values if self.player.settings.get(k) != values[k])
+        self.player.settings.update(values)
+        return changed
+
+    def settings_backups(self):
+        return settingsfile.Backups(self.player.backups)
+
     def log(self, message, level="normal"):
         self.logged.append((level, message))
 
@@ -116,6 +129,10 @@ class FakePlayer(object):
         self.min_ha_version = None  # None = the core's
         self.caller_ip = LAN
         self.backend = Backend(self)
+        self.backups = tempfile.mkdtemp(prefix="camalert-fake-backups-")  # settings backups (#147)
+        import atexit
+        import shutil
+        atexit.register(shutil.rmtree, self.backups, True)
         self._runner = self.port = None
         self.https = False
 
@@ -161,6 +178,9 @@ class FakePlayer(object):
     def reset(self):
         api.LIMIT.seen.clear()
         api.WARNED.clear()
+        import os
+        for name in os.listdir(self.backups):  # every contract row starts without settings backups (#147)
+            os.remove(os.path.join(self.backups, name))
         self.update.update(update_state="idle", update_version=None, update_error=None)
 
     async def _handle(self, request):

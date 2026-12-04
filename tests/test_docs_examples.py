@@ -96,6 +96,8 @@ class TestApiExamples(unittest.TestCase):
                         bad.append("%s: GET for the action %s (deprecated, document POST)" % (where, route))
                     if method == "POST" and not action and not r.writes:
                         bad.append("%s: POST for the read %s" % (where, route))
+                    if method not in r.methods:  # #147: newer routes answer only their own method
+                        bad.append("%s: %s is not answered for %s" % (where, method, route))
                     bad += ["%s: %s has no parameter %r" % (where, route, k) for k in keys - self.params[route]]
         self.assertGreater(seen, 10)
         self.assertEqual(bad, [])

@@ -8,6 +8,7 @@ import org.junit.Test
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.nio.file.Files
 
 /**
  * Every row of the shared HTTP API contract (tests/contract/api_table.py, exported to contract/http.json) against
@@ -24,7 +25,9 @@ class HttpContractTest {
 
     class Answer(val code: Int, val body: Any?, val headers: Map<String, String>)
 
-    class TestBackend(private val values: Map<String, Any?>, private val ctl: Controller, private val cams: List<String>?) : Backend {
+    class TestBackend(values: Map<String, Any?>, private val ctl: Controller, private val cams: List<String>?,
+                      private val backups: java.io.File = Files.createTempDirectory("camalert-backups").toFile()) : Backend {
+        private val values = LinkedHashMap(values)
         override val platform = "androidtv"
         override val version = "0.0.0-test"
         val logged = ArrayList<String>()
@@ -48,11 +51,32 @@ class HttpContractTest {
         override fun startUpdate(version: String) { (ctl as? RecordingController)?.calls?.add(listOf("update", version)) }
         override fun log(message: String, level: String) { logged.add(message) }
         override fun resolve(host: String) = Exported.resolve(host)
+        /** #147: like a real player every setting (the defaults where the row sets none); apply saves them. */
+        override fun settingsValues(): Map<String, Any?> = LinkedHashMap(Schema.validate(emptyMap()).first).apply { putAll(this@TestBackend.values) }
+        override fun applySettings(values: Map<String, Any?>): List<String> {
+            val changed = values.keys.filter { this.values[it] != values[it] }.sorted()
+            this.values.putAll(values)
+            return changed
+        }
+        override fun settingsBackups() = SettingsFile.Backups(backups)
     }
 
-    private fun backendFor(r: Map<String, Any?>, ctl: RecordingController) = TestBackend(
-        (r["settings"] as Map<String, Any?>).mapValues { if (it.value is Long) (it.value as Long).toInt() else it.value },
-        ctl, r["cameras"] as List<String>?)
+    private fun ints(m: Map<String, Any?>) = m.mapValues { if (it.value is Long) (it.value as Long).toInt() else it.value }
+
+    /** backups: the row's own folder (every row starts without backups, #147). */
+    private fun backendFor(r: Map<String, Any?>, ctl: RecordingController, backups: java.io.File = tempDir()) =
+        TestBackend(ints(r["settings"] as Map<String, Any?>), ctl, r["cameras"] as List<String>?, backups)
+
+    private fun tempDir(): java.io.File = Files.createTempDirectory("camalert-backups").toFile().apply { deleteOnExit() }
+
+    /** #147: the requests a row sends first (default settings, same address), each must answer 200. */
+    private fun before(r: Map<String, Any?>, backups: java.io.File, call: (Backend, Request) -> Answer): List<String> =
+        (r["before"] as List<Map<String, Any?>>).mapNotNull { step ->
+            val b = TestBackend(ints(Exported.http["defaults"] as Map<String, Any?>), RecordingController(), null, backups)
+            val ans = call(b, Request("POST", step["path"] as String, emptyMap(), r["ip"] as String, null, "",
+                (step["body"] as String).toByteArray(), "application/json"))
+            if (ans.code != 200) "before ${step["path"]}: status ${ans.code}" else null
+        }
 
     private fun ctlFor(r: Map<String, Any?>): RecordingController {
         val c = r["ctl"] as Map<String, Any?>
@@ -120,14 +144,30 @@ class HttpContractTest {
                 url.startsWith("https://github.com/kevinrossnl/camalert/issues/new?") && url.toByteArray().size <= 600
         }
         "no_spoken_key" -> body is Map<*, *> && "spoken" !in body  // #89
+        "settings_file_without_secrets" -> settingsFileOk(body, false)  // #147
+        "settings_file_with_secrets" -> settingsFileOk(body, true)
         "prometheus" -> body is String && "camalert_uptime_seconds" in body && "camalert_requests_total" in body
         else -> error("unknown check $name: add it here")
     }
 
-    private fun direct(api: Api, r: Map<String, Any?>, ctl: RecordingController): Answer {
-        val resp = api.handle(backendFor(r, ctl), request(r))
+    /** api_table._settings_file_ok: the settings file of the export (#147). */
+    private fun settingsFileOk(body: Any?, secrets: Boolean): Boolean {
+        val b = body as? Map<String, Any?> ?: return false
+        val s = b["settings"] as? Map<String, Any?> ?: return false
+        val secretIds = listOf("ptz_password", "mqtt_password", "ha_webhook_secret", "token")
+        return b["format"] == "camalert-settings" && (b["format_version"] as? Number)?.toInt() == 1 &&
+            (b["schema_version"] as? Number)?.toInt() == CoreData.load().schemaVersion &&
+            b["secrets"] == secrets && (b["player"] == null || b["player"] is String) && b["created"] is String &&
+            s["position"] == "bottom_left" && (s["duration"] as? Number)?.toInt() == 30 && "ha_webhook" !in s &&
+            "wizard_done" !in s && (if (secrets) s["token"] == "secret" else secretIds.none { it in s })
+    }
+
+    private fun direct(api: Api, r: Map<String, Any?>, ctl: RecordingController, backups: java.io.File): Answer {
+        val resp = api.handle(backendFor(r, ctl, backups), request(r))
         return Answer(resp.code, resp.body, resp.headers)
     }
+
+    private fun answer(resp: Response) = Answer(resp.code, resp.body, resp.headers)
 
     private fun runTable(call: (Map<String, Any?>, RecordingController) -> Answer?): Pair<List<String>, List<String>> {
         val unexpected = ArrayList<String>()
@@ -135,7 +175,7 @@ class HttpContractTest {
         for (r in rows) {
             val ctl = ctlFor(r)
             val ans = call(r, ctl) ?: continue
-            val diff = differences(r, ans, ctl)
+            val diff = differences(r, ans, ctl) + (preFailures.remove(r["name"]) ?: emptyList())
             val known = KNOWN[r["name"]]
             if (diff.isNotEmpty() && known == null) unexpected.add("${r["name"]}: ${diff.joinToString("; ")}")
             else if (known != null && diff.isEmpty()) stale.add("${r["name"]} ($known)")
@@ -143,10 +183,17 @@ class HttpContractTest {
         return Pair(unexpected, stale)
     }
 
+    private val preFailures = HashMap<Any?, List<String>>()
+
     @Test
     fun everyRowOfTheContract() {
         val api = Api()
-        val (unexpected, stale) = runTable { r, ctl -> api.reset(); direct(api, r, ctl) }
+        val (unexpected, stale) = runTable { r, ctl ->
+            api.reset()
+            val dir = tempDir()
+            preFailures[r["name"]] = before(r, dir) { b, req -> answer(api.handle(b, req)) }
+            direct(api, r, ctl, dir)
+        }
         assertEquals("androidtv differs from the API contract", emptyList<String>(), unexpected)
         assertEquals("fixed: remove from KNOWN", emptyList<String>(), stale)
         println("HTTP contract: ${rows.size} rows, ${rows.size - KNOWN.size} pass, ${KNOWN.size} KNOWN")
@@ -185,6 +232,9 @@ class HttpContractTest {
             override fun startUpdate(version: String) = current!!.startUpdate(version)
             override fun updateStatus() = current!!.updateStatus()
             override fun resolve(host: String) = Exported.resolve(host)
+            override fun settingsValues() = current!!.settingsValues()
+            override fun applySettings(values: Map<String, Any?>) = current!!.applySettings(values)
+            override fun settingsBackups() = current!!.settingsBackups()
         }
         val server = HttpServer(api, proxy, 0, java.net.InetAddress.getLoopbackAddress())
         server.start()
@@ -193,7 +243,9 @@ class HttpContractTest {
             val (unexpected, stale) = runTable { r, ctl ->
                 if (!Access.lanAddress(r["ip"] as String)) return@runTable null
                 api.reset()
-                current = backendFor(r, ctl)
+                val dir = tempDir()
+                preFailures[r["name"]] = before(r, dir) { b, req -> current = b as TestBackend; overHttp(server.localPort, req) }
+                current = backendFor(r, ctl, dir)
                 ran++
                 overHttp(server.localPort, request(r))
             }

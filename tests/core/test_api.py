@@ -1,24 +1,48 @@
 """camalert_core.api: the HTTP API in core (#5), run directly with a fake backend: the whole contract table
 (tests/contract/api_table.py) plus the parts the table does not reach."""
+import atexit
 import json
+import os
+import shutil
+import tempfile
 import unittest
 
 import _paths
 
 _paths.core()
-from camalert_core import api  # noqa: E402
+from camalert_core import api, schema, settingsfile  # noqa: E402
 from contract.api_table import TABLE  # noqa: E402
 from contract.test_http_contract import differences  # noqa: E402
-from contract.adapters import Answer, DEFAULTS  # noqa: E402
+from contract.adapters import Answer, DEFAULTS, clear  # noqa: E402
 from fakes.controller import RecordingController  # noqa: E402
 from urllib.parse import urlencode  # noqa: E402
 
 
 class FakeBackend(api.Backend):
-    platform, version = "test", "9.9"
+    platform, version = "enigma2", "9.9"  # a platform of the settings schema: the settings file (#147) needs one
+    BACKUPS = None
 
     def __init__(self):
         self.values, self.ctl, self.logged, self.webhook, self.camera_list = dict(DEFAULTS), None, [], None, []
+        if FakeBackend.BACKUPS is None:
+            FakeBackend.BACKUPS = tempfile.mkdtemp(prefix="camalert-core-backups-")
+            atexit.register(shutil.rmtree, FakeBackend.BACKUPS, True)
+        self.applied = []
+
+    def settings_values(self):
+        """Like a real player: every setting of the platform (the defaults where the row sets none)."""
+        out = schema.defaults(self.platform)
+        out.update(self.values)
+        return out
+
+    def apply_settings(self, values):
+        changed = sorted(k for k in values if self.values.get(k) != values[k])
+        self.values.update(values)
+        self.applied.append(changed)
+        return changed
+
+    def settings_backups(self):
+        return settingsfile.Backups(self.BACKUPS)
 
     def settings(self):
         return self.values
@@ -79,6 +103,7 @@ class CoreAdapter(object):
     def reset(self):
         api.LIMIT.seen.clear()
         api.WARNED.clear()
+        clear(self.b.settings_backups().folder)
 
     def set_cameras(self, names):
         self.b.camera_list = names or []
@@ -122,7 +147,7 @@ class TestApiDetails(unittest.TestCase):
 
     def test_status(self):
         out = self.call("/camalert/status").body
-        self.assertEqual((out["platform"], out["api_version"], out["min_ha_version"]), ("test", 1, api.MIN_HA_VERSION))
+        self.assertEqual((out["platform"], out["api_version"], out["min_ha_version"]), ("enigma2", 1, api.MIN_HA_VERSION))
         self.assertEqual(out["capabilities"], list(api.CAPABILITIES))
         self.assertEqual((out["id"], out["mqtt"]), ("node1", False))
 
@@ -228,6 +253,9 @@ class TestApiDetails(unittest.TestCase):
             b.set_setup("http://192.168.1.10:1984", None)
         with self.assertRaises(NotImplementedError):
             b.set_guest(True)
+        for call in (b.settings_values, b.settings_backups, lambda: b.apply_settings({})):  # #147
+            with self.assertRaises(NotImplementedError):
+                call()
         self.assertEqual(b.status_extra(), {})
         self.assertIsNone(b.log("x"))
 
@@ -288,6 +316,92 @@ class TestApiDetails(unittest.TestCase):
     def test_payload(self):
         self.assertEqual(json.loads(api.Response(200, {"a": 1}).payload()), {"a": 1})
         self.assertEqual(api.Response(200, "x", "text/plain").payload(), b"x")
+
+
+class TestSettingsFileRoutes(unittest.TestCase):
+    """#147: export, import and undo through the API: what the contract table does not reach."""
+
+    def setUp(self):
+        api.LIMIT.seen.clear()
+        api.WARNED.clear()
+        self.b = FakeBackend()
+        self.b.ctl = RecordingController()
+        self.folder = tempfile.mkdtemp(prefix="camalert-api-backups-")
+        self.addCleanup(shutil.rmtree, self.folder, True)
+        self.b.settings_backups = lambda: settingsfile.Backups(self.folder)
+
+    def call(self, path, method="GET", args=None, body=b"", token=None, ctype="application/json"):
+        return api.handle(self.b, api.Request(method, path, args, "192.168.1.5", token, "", body, ctype))
+
+    def file(self, settings, **extra):
+        return settingsfile.dumps(dict({"format": settingsfile.FORMAT, "format_version": 1,
+                                        "schema_version": schema.SCHEMA_VERSION, "settings": settings}, **extra))
+
+    def test_table_constants_follow_the_core(self):
+        from contract import api_table
+        self.assertEqual(api_table.SCHEMA_VERSION, schema.SCHEMA_VERSION)
+        self.assertEqual(tuple(api_table.SECRET_IDS), settingsfile.SECRET_IDS)
+        self.assertEqual(api_table.EXPORT_HEADERS, api.EXPORT_HEADERS)
+        self.assertIn("settings_file", api.CAPABILITIES)
+
+    def test_export_is_the_menu_file(self):
+        self.b.values.update(token="tok", mqtt_password="pw", duration=45)
+        r = self.call("/camalert/settings_export", token="tok")
+        self.assertEqual((r.code, r.content_type), (200, "application/json"))
+        doc = json.loads(r.payload())
+        self.assertEqual(doc["settings"]["duration"], 45)
+        self.assertNotIn("token", doc["settings"])
+        self.assertNotIn("mqtt_password", doc["settings"])
+        self.assertEqual(doc["player"], "CamAlert test")
+        new, report = settingsfile.read(r.payload().decode(), "enigma2", self.b.settings_values())
+        self.assertEqual(report["changed"], [])  # the export imports back without a change
+        doc = self.call("/camalert/settings_export", args={"secrets": "yes"}, token="tok").body
+        self.assertEqual((doc["secrets"], doc["settings"]["token"], doc["settings"]["mqtt_password"]),
+                         (True, "tok", "pw"))
+        self.assertIn(("normal", "settings exported with passwords and token for 192.168.1.5"), self.b.logged)
+
+    def test_import_applies_backs_up_and_undo_restores(self):
+        self.b.values.update(token="tok", mqtt_password="pw")
+        body = self.file({"duration": 60, "size": "large", "mqtt_password": "new"}, secrets=True).encode()
+        r = self.call("/camalert/settings_import", "POST", body=body, token="tok")
+        self.assertEqual(r.code, 200)
+        self.assertEqual(r.body["changed"], ["duration", "mqtt_password", "size"])
+        self.assertTrue(r.body["backup"].startswith("settings-backup-") and "/" not in r.body["backup"])
+        self.assertEqual((self.b.values["duration"], self.b.values["size"], self.b.values["mqtt_password"]),
+                         (60, "large", "new"))
+        self.assertEqual(self.b.values["token"], "tok")  # not in the file: kept
+        backups = settingsfile.Backups(self.folder).list()
+        self.assertEqual([b["reason"] for b in backups], ["import"])
+        self.assertTrue(any("settings imported by 192.168.1.5: 3 changed" in m for _, m in self.b.logged))
+        verbose = [m for lvl, m in self.b.logged if lvl == "verbose"]
+        self.assertTrue(verbose and not any("new" in m or "duration" in m for m in verbose))  # the body is not logged
+        r = self.call("/camalert/settings_undo", "POST", token="tok")
+        self.assertEqual((r.code, r.body["changed"]), (200, ["duration", "mqtt_password", "size"]))
+        self.assertEqual((self.b.values["duration"], self.b.values["size"], self.b.values["mqtt_password"]),
+                         (30, "medium", "pw"))
+        self.assertEqual(sorted(b["reason"] for b in settingsfile.Backups(self.folder).list()), ["import", "rollback"])
+
+    def test_import_problems_change_nothing(self):
+        for body, code, error in ((self.file({"size": "large"}).replace('"schema_version": %d' % schema.SCHEMA_VERSION,
+                                                                        '"schema_version": 99'), 409,
+                                   "made by a newer CamAlert"),
+                                  ("[1]", 400, "not a settings file"), ("  ", 400, "settings file missing")):
+            r = self.call("/camalert/settings_import", "POST", body=body.encode())
+            self.assertEqual((r.code, r.body), (code, {"result": False, "error": error}))
+        self.assertEqual(self.b.applied, [])
+        self.assertEqual(os.listdir(self.folder), [])
+
+    def test_import_ignores_the_token_parameter_in_the_body(self):
+        """The body is the file, never parameters: a "token" or "test" key in it is not a request parameter."""
+        r = self.call("/camalert/settings_import", "POST", body=self.file({"size": "small"}, token="x").encode())
+        self.assertEqual((r.code, r.body["changed"]), (200, ["size"]))
+
+    def test_import_of_an_older_file_migrates_it(self):
+        r = self.call("/camalert/settings_import", "POST", body=json.dumps({
+            "format": settingsfile.FORMAT, "schema_version": 1,
+            "settings": {"chime": "yes", "foscam_poll": True}}).encode())
+        self.assertEqual(r.body["changed"], ["chime", "foscam_enabled"])
+        self.assertEqual((self.b.values["chime"], self.b.values["foscam_enabled"]), ("high", True))
 
 
 if __name__ == "__main__":

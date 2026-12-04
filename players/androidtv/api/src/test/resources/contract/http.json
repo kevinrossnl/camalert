@@ -33,6 +33,7 @@
   "allow": "lan",
   "allow_update": true,
   "camera": "front_door",
+  "chime": "off",
   "dnd": false,
   "duration": 30,
   "enabled": true,
@@ -70,6 +71,7 @@
  "rows": [
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -94,6 +96,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -111,6 +114,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -131,6 +135,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -148,6 +153,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -165,6 +171,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -182,6 +189,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -203,6 +211,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -220,6 +229,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -241,6 +251,7 @@
     "allow": "any",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -258,6 +269,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -277,6 +289,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -294,6 +307,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -311,6 +325,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -328,6 +343,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -349,6 +365,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -368,6 +385,7 @@
    "args": {
     "token": "secret"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -387,6 +405,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -404,6 +423,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -424,6 +444,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": false,
@@ -441,6 +462,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -461,6 +483,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -478,6 +501,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -495,6 +519,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -512,6 +537,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -534,6 +560,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -556,6 +583,7 @@
     "priority": "alarm",
     "sec": "20"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -589,6 +617,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -606,6 +635,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -637,6 +667,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -657,6 +688,7 @@
     "cam": "garden",
     "label": "Person"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -684,6 +716,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -704,6 +737,7 @@
     "cam": "garden",
     "sec": "999"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -731,6 +765,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -751,6 +786,7 @@
     "cam": "garden",
     "sec": "0"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -778,6 +814,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -795,6 +832,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": "{\"cam\": \"garden\", \"sec\": 0}",
    "calls": [
     [
@@ -822,6 +860,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -842,6 +881,7 @@
     "cam": "garden, front_door",
     "mode": "strip"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -869,6 +909,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -889,6 +930,7 @@
     "cam": "garden",
     "id": "doorbell"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -922,6 +964,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -939,6 +982,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": "{\"cam\": \"garden\", \"id\": \"drive-way.2\", \"sec\": 0}",
    "calls": [
     [
@@ -967,6 +1011,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -987,6 +1032,7 @@
     "cam": "garden",
     "id": ""
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -1018,6 +1064,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1038,6 +1085,7 @@
     "cam": "garden",
     "id": "../x"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1058,6 +1106,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1078,6 +1127,7 @@
     "cam": "garden",
     "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1095,6 +1145,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1114,6 +1165,7 @@
    "args": {
     "id": "doorbell"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -1140,6 +1192,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1159,6 +1212,7 @@
    "args": {
     "id": "a b"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1176,6 +1230,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1193,6 +1248,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -1213,6 +1269,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1232,6 +1289,7 @@
    "args": {
     "cam": "garden"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -1256,6 +1314,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1275,6 +1334,7 @@
    "args": {
     "cam": "../etc/passwd"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1295,6 +1355,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1314,6 +1375,7 @@
    "args": {
     "cam": "http://203.0.113.9/x.jpg"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1331,6 +1393,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1351,6 +1414,7 @@
     "cam": "garden",
     "mode": "fullscreen"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1368,6 +1432,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1388,6 +1453,7 @@
     "cam": "garden",
     "say_url": "http://8.8.8.8/x.wav"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1407,6 +1473,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1427,6 +1494,7 @@
     "cam": "garden",
     "say_url": "https://tts.example.com/x.wav"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1446,6 +1514,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1466,6 +1535,7 @@
     "cam": "garden",
     "say_url": "file:///etc/passwd"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1483,6 +1553,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1506,6 +1577,7 @@
     "say_url": "http://192.168.1.20:8123/api/tts_proxy/abc.wav",
     "test": "1"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -1527,6 +1599,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1548,6 +1621,7 @@
     "say": "Motion",
     "say_url": "http://192.168.1.20:8123/api/tts_proxy/abc.wav"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -1569,6 +1643,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1590,6 +1665,7 @@
     "priority": "high",
     "say": "Someone is at the door"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -1611,6 +1687,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1630,6 +1707,7 @@
    "args": {
     "cam": "garden"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -1647,6 +1725,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1667,6 +1746,7 @@
     "cam": "garden",
     "priority": "urgent"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1684,6 +1764,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1701,6 +1782,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": "{\"cam\": \"garden\", \"sec\": 20, \"priority\": \"high\"}",
    "calls": [
     [
@@ -1728,6 +1810,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1745,6 +1828,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": "{\"cam\": ",
    "calls": [],
    "cameras": null,
@@ -1762,6 +1846,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1782,6 +1867,7 @@
     "cam": "garden",
     "test": "1"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -1812,6 +1898,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1832,6 +1919,7 @@
     "cam": "garden",
     "test": "true"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -1859,6 +1947,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1879,6 +1968,7 @@
     "cam": "garden",
     "test": "0"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -1906,6 +1996,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1926,6 +2017,7 @@
     "cam": "garden",
     "test": "x"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -1946,6 +2038,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -1965,6 +2058,7 @@
    "args": {
     "test": "1"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -1988,6 +2082,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2007,6 +2102,7 @@
    "args": {
     "cam": "garden"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -2038,6 +2134,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2057,6 +2154,7 @@
    "args": {
     "cam": "a,b"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -2083,6 +2181,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2102,6 +2201,7 @@
    "args": {
     "sec": "20"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -2125,6 +2225,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2144,6 +2245,7 @@
    "args": {
     "cam": "a,b/c"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -2161,6 +2263,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2180,6 +2283,7 @@
    "args": {
     "interval": "99"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -2203,6 +2307,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2222,6 +2327,7 @@
    "args": {
     "interval": "abc"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -2245,6 +2351,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2262,6 +2369,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2286,6 +2394,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2305,6 +2414,7 @@
    "args": {
     "on": "1"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -2330,6 +2440,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2349,6 +2460,7 @@
    "args": {
     "on": "0"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -2374,6 +2486,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2391,6 +2504,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -2413,6 +2527,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": true,
     "duration": 30,
     "enabled": true,
@@ -2432,6 +2547,7 @@
    "args": {
     "on": "maybe"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -2449,6 +2565,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2466,6 +2583,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -2489,6 +2607,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2508,6 +2627,7 @@
    "args": {
     "position": "top_left"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -2529,6 +2649,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2549,6 +2670,7 @@
     "position": "bottom_right",
     "size": "small"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2570,6 +2692,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2587,6 +2710,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": "{\"size\": \"large\"}",
    "calls": null,
    "cameras": null,
@@ -2608,6 +2732,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2627,6 +2752,7 @@
    "args": {
     "position": "middle"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2646,6 +2772,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2665,6 +2792,7 @@
    "args": {
     "size": "huge"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2684,6 +2812,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2703,6 +2832,7 @@
    "args": {
     "size": "small"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2725,6 +2855,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2742,6 +2873,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -2762,6 +2894,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2779,6 +2912,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2799,6 +2933,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2818,6 +2953,7 @@
    "args": {
     "guest_mode": "1"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2839,6 +2975,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2856,6 +2993,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": "{\"guest_mode\": false}",
    "calls": null,
    "cameras": null,
@@ -2876,6 +3014,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2895,6 +3034,7 @@
    "args": {
     "guest_mode": "maybe"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2914,6 +3054,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2931,6 +3072,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -2951,6 +3093,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -2971,6 +3114,7 @@
     "camera": "garden",
     "server": "http://192.168.1.10:1984"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -2993,6 +3137,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3012,6 +3157,7 @@
    "args": {
     "server": "192.168.1.10:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3033,6 +3179,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3052,6 +3199,7 @@
    "args": {
     "server": "https://ha.public.example:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3072,6 +3220,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3091,6 +3240,7 @@
    "args": {
     "server": "http://192.168.1.20:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3111,6 +3261,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3130,6 +3281,7 @@
    "args": {
     "server": "http://homeassistant.local:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3149,6 +3301,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3168,6 +3321,7 @@
    "args": {
     "server": "http://8.8.8.8:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3188,6 +3342,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3207,6 +3362,7 @@
    "args": {
     "server": "https://ha.public.example:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3226,6 +3382,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3245,6 +3402,7 @@
    "args": {
     "server": "http://8.8.8.8:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3264,6 +3422,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3283,6 +3442,7 @@
    "args": {
     "server": "ftp://192.168.1.10/x"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3303,6 +3463,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3320,6 +3481,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3339,6 +3501,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3359,6 +3522,7 @@
     "camera": "a,b",
     "server": "http://192.168.1.10:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3378,6 +3542,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3397,6 +3562,7 @@
    "args": {
     "server": "http://192.168.1.10:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3414,6 +3580,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3433,6 +3600,7 @@
    "args": {
     "server": "http://192.168.1.10:1984"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3450,6 +3618,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3469,6 +3638,7 @@
    "args": {
     "version": "99.0.0"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -3494,6 +3664,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3513,6 +3684,7 @@
    "args": {
     "version": "v99.0.1"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -3538,6 +3710,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3557,6 +3730,7 @@
    "args": {
     "version": "0.0.0"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3577,6 +3751,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3596,6 +3771,7 @@
    "args": {
     "version": "99.0"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3616,6 +3792,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3635,6 +3812,7 @@
    "args": {
     "version": "../99.0.0"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3654,6 +3832,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3671,6 +3850,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3690,6 +3870,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3709,6 +3890,7 @@
    "args": {
     "version": "99.0.0"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3729,6 +3911,7 @@
     "allow": "lan",
     "allow_update": false,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3748,6 +3931,7 @@
    "args": {
     "version": "99.0.0"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3765,6 +3949,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3784,6 +3969,7 @@
    "args": {
     "version": "99.0.0"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3801,6 +3987,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3821,6 +4008,7 @@
     "cam": "garden",
     "move": "left"
    },
+   "before": [],
    "body": null,
    "calls": [
     [
@@ -3848,6 +4036,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3868,6 +4057,7 @@
     "cam": "front_door",
     "move": "left"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3887,6 +4077,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3907,6 +4098,7 @@
     "cam": "garden",
     "move": "jump"
    },
+   "before": [],
    "body": null,
    "calls": [],
    "cameras": null,
@@ -3924,6 +4116,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3943,6 +4136,7 @@
    "args": {
     "url": "ftp://192.168.1.20/x"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -3962,6 +4156,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -3981,6 +4176,7 @@
    "args": {
     "url": "http://192.168.1.20:8123/api/webhook/abc"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4002,6 +4198,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4022,6 +4219,7 @@
     "secret": "abababababababababababababababababababababababababababababababab",
     "url": "http://192.168.1.20:8123/api/webhook/abc"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4043,6 +4241,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4063,6 +4262,7 @@
     "secret": "not hex",
     "url": "http://192.168.1.20:8123/api/webhook/abc"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4082,6 +4282,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4102,6 +4303,7 @@
     "secret": "abababababababababababababababababababababababababababababababab",
     "url": ""
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4123,6 +4325,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4142,6 +4345,7 @@
    "args": {
     "url": "http://homeassistant.local:8123/api/webhook/abc"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4162,6 +4366,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4181,6 +4386,7 @@
    "args": {
     "url": "http://8.8.8.8/api/webhook/abc"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4200,6 +4406,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4219,6 +4426,7 @@
    "args": {
     "url": "https://ha.public.example/hook"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4236,6 +4444,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4255,6 +4464,7 @@
    "args": {
     "url": "https://ha.mixed.example/hook"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4272,6 +4482,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4291,6 +4502,7 @@
    "args": {
     "url": "https://nothing.example/hook"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4308,6 +4520,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4327,6 +4540,7 @@
    "args": {
     "url": "https://ha.split-dns.example:8123/api/webhook/abc"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4347,6 +4561,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4366,6 +4581,7 @@
    "args": {
     "url": "http://203.0.113.9/hook"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4383,6 +4599,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4402,6 +4619,7 @@
    "args": {
     "url": ""
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4422,6 +4640,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4439,6 +4658,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4456,6 +4676,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4473,6 +4694,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": [
@@ -4507,6 +4729,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4524,6 +4747,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4543,6 +4767,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4562,6 +4787,7 @@
    "args": {
     "lines": "5"
    },
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4581,6 +4807,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4598,6 +4825,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4615,6 +4843,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4632,6 +4861,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4649,6 +4879,7 @@
     "allow": "any",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4666,6 +4897,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4683,6 +4915,7 @@
     "allow": "any",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4700,6 +4933,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4717,6 +4951,7 @@
     "allow": "any",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4734,6 +4969,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4751,6 +4987,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4768,6 +5005,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4785,6 +5023,7 @@
     "allow": "lan",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4802,6 +5041,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4819,6 +5059,7 @@
     "allow": "any",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4836,6 +5077,7 @@
   },
   {
    "args": {},
+   "before": [],
    "body": null,
    "calls": null,
    "cameras": null,
@@ -4855,6 +5097,7 @@
     "allow": "any",
     "allow_update": true,
     "camera": "front_door",
+    "chime": "off",
     "dnd": false,
     "duration": 30,
     "enabled": true,
@@ -4867,6 +5110,880 @@
     "source": "go2rtc",
     "speak": "high",
     "token": "secret"
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": null,
+   "calls": [],
+   "cameras": null,
+   "check": "settings_file_without_secrets",
+   "code": 200,
+   "ctl": {},
+   "header": null,
+   "headers": {
+    "Content-Disposition": "attachment; filename=\"camalert-settings.json\""
+   },
+   "ip": "192.168.1.5",
+   "json": null,
+   "method": "GET",
+   "name": "settings_export",
+   "path": "/camalert/settings_export",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "bottom_left",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {
+    "secrets": "0"
+   },
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": "settings_file_without_secrets",
+   "code": 200,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": null,
+   "method": "GET",
+   "name": "settings_export_secrets_off",
+   "path": "/camalert/settings_export",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "bottom_left",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {
+    "secrets": "1"
+   },
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 403,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "error": "secrets need an access token",
+    "result": false
+   },
+   "method": "GET",
+   "name": "settings_export_secrets_need_a_token",
+   "path": "/camalert/settings_export",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {
+    "secrets": "1"
+   },
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": "settings_file_with_secrets",
+   "code": 200,
+   "ctl": {},
+   "header": "secret",
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": null,
+   "method": "GET",
+   "name": "settings_export_with_secrets",
+   "path": "/camalert/settings_export",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "bottom_left",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": "secret"
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {
+    "secrets": "maybe"
+   },
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 400,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "error": "secrets must be 1 or 0",
+    "result": false
+   },
+   "method": "GET",
+   "name": "settings_export_invalid_secrets",
+   "path": "/camalert/settings_export",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 403,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": null,
+   "method": "GET",
+   "name": "settings_export_needs_the_token",
+   "path": "/camalert/settings_export",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": "secret"
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 403,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "8.8.8.8",
+   "json": null,
+   "method": "GET",
+   "name": "settings_export_from_wan_needs_token",
+   "path": "/camalert/settings_export",
+   "settings": {
+    "allow": "any",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 405,
+   "ctl": {},
+   "header": null,
+   "headers": {
+    "Allow": "GET"
+   },
+   "ip": "192.168.1.5",
+   "json": null,
+   "method": "POST",
+   "name": "settings_export_post_refused",
+   "path": "/camalert/settings_export",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"format\": \"camalert-settings\", \"format_version\": 1, \"platform\": \"enigma2\", \"schema_version\": 2, \"settings\": {\"duration\": \"soon\", \"ha_webhook\": \"http://192.0.2.1/x\", \"no_such_setting\": 1, \"position\": \"bottom_left\", \"size\": \"large\", \"speak\": \"high\"}}",
+   "calls": [],
+   "cameras": null,
+   "check": null,
+   "code": 200,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "changed": [
+     "position",
+     "size"
+    ],
+    "problems": [
+     "duration"
+    ],
+    "result": true,
+    "secrets": false,
+    "skipped": [
+     "ha_webhook"
+    ],
+    "unknown": [
+     "no_such_setting"
+    ]
+   },
+   "method": "POST",
+   "name": "settings_import",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"format\": \"camalert-settings\", \"format_version\": 1, \"platform\": \"enigma2\", \"schema_version\": 2, \"settings\": {\"size\": \"small\"}}",
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 200,
+   "ctl": {},
+   "header": "secret",
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "changed": [
+     "size"
+    ],
+    "result": true
+   },
+   "method": "POST",
+   "name": "settings_import_with_token",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": "secret"
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"format\": \"camalert-settings\", \"format_version\": 1, \"platform\": \"enigma2\", \"schema_version\": 2, \"secrets\": true, \"settings\": {\"size\": \"small\", \"token\": \"other\"}}",
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 200,
+   "ctl": {},
+   "header": "secret",
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "changed": [
+     "size",
+     "token"
+    ],
+    "result": true,
+    "secrets": true
+   },
+   "method": "POST",
+   "name": "settings_import_with_secrets",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": "secret"
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"format\": \"camalert-settings\", \"format_version\": 1, \"platform\": \"enigma2\", \"schema_version\": 1, \"settings\": {\"chime\": true}}",
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 200,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "changed": [
+     "chime"
+    ],
+    "problems": [],
+    "result": true
+   },
+   "method": "POST",
+   "name": "settings_import_older_file",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"format\": \"camalert-settings\", \"format_version\": 1, \"platform\": \"enigma2\", \"schema_version\": 3, \"settings\": {\"size\": \"large\"}}",
+   "calls": [],
+   "cameras": null,
+   "check": null,
+   "code": 409,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "error": "made by a newer CamAlert",
+    "result": false
+   },
+   "method": "POST",
+   "name": "settings_import_newer_file",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"size\": \"large\"}",
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 400,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "error": "not a settings file",
+    "result": false
+   },
+   "method": "POST",
+   "name": "settings_import_not_a_settings_file",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"format\": \"camalert-settings\", ",
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 400,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "error": "not a settings file",
+    "result": false
+   },
+   "method": "POST",
+   "name": "settings_import_broken_json",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 400,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "error": "settings file missing",
+    "result": false
+   },
+   "method": "POST",
+   "name": "settings_import_empty",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 405,
+   "ctl": {},
+   "header": null,
+   "headers": {
+    "Allow": "POST"
+   },
+   "ip": "192.168.1.5",
+   "json": null,
+   "method": "GET",
+   "name": "settings_import_get_refused",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"format\": \"camalert-settings\", \"format_version\": 1, \"platform\": \"enigma2\", \"schema_version\": 2, \"settings\": {\"size\": \"large\"}}",
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 403,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": null,
+   "method": "POST",
+   "name": "settings_import_needs_the_token",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": "secret"
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": "{\"format\": \"camalert-settings\", \"format_version\": 1, \"platform\": \"enigma2\", \"schema_version\": 2, \"settings\": {\"size\": \"large\"}}",
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 403,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "8.8.8.8",
+   "json": null,
+   "method": "POST",
+   "name": "settings_import_from_wan_needs_token",
+   "path": "/camalert/settings_import",
+   "settings": {
+    "allow": "any",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 409,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "error": "no backup",
+    "result": false
+   },
+   "method": "POST",
+   "name": "settings_undo_without_backup",
+   "path": "/camalert/settings_undo",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [
+    {
+     "body": "{\"format\": \"camalert-settings\", \"format_version\": 1, \"platform\": \"enigma2\", \"schema_version\": 2, \"settings\": {\"size\": \"small\"}}",
+     "path": "/camalert/settings_import"
+    }
+   ],
+   "body": null,
+   "calls": [],
+   "cameras": null,
+   "check": null,
+   "code": 200,
+   "ctl": {},
+   "header": null,
+   "headers": {},
+   "ip": "192.168.1.5",
+   "json": {
+    "changed": [
+     "size"
+    ],
+    "problems": [],
+    "result": true
+   },
+   "method": "POST",
+   "name": "settings_undo",
+   "path": "/camalert/settings_undo",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "large",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
+   },
+   "user_agent": ""
+  },
+  {
+   "args": {},
+   "before": [],
+   "body": null,
+   "calls": null,
+   "cameras": null,
+   "check": null,
+   "code": 405,
+   "ctl": {},
+   "header": null,
+   "headers": {
+    "Allow": "POST"
+   },
+   "ip": "192.168.1.5",
+   "json": null,
+   "method": "GET",
+   "name": "settings_undo_get_refused",
+   "path": "/camalert/settings_undo",
+   "settings": {
+    "allow": "lan",
+    "allow_update": true,
+    "camera": "front_door",
+    "chime": "off",
+    "dnd": false,
+    "duration": 30,
+    "enabled": true,
+    "guest_mode": false,
+    "ha_webhook": "",
+    "ha_webhook_secret": "",
+    "position": "top_right",
+    "server": "",
+    "size": "medium",
+    "source": "go2rtc",
+    "speak": "high",
+    "token": ""
    },
    "user_agent": ""
   }

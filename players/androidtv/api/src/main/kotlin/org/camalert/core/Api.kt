@@ -9,6 +9,8 @@ import java.net.URLDecoder
  *
  *     POST /camalert/<action>   actions: show, mosaic, tour, hide, dnd (with on=...), ptz, webhook
  *     GET  /camalert/<action>   reads: status, cameras, dnd (state), events, log, metrics
+ *     GET  /camalert/settings_export [secrets=1], POST /camalert/settings_import (body = the settings file),
+ *     POST /camalert/settings_undo: the settings file of SettingsFile, as in the settings menu (#147)
  *                               (GET of an action still works, but is deprecated and logged once per caller)
  *     Parameters: query string, form body or JSON object body.
  *     test=1 on any request (#62): the caller source becomes "test": no chime, the event is tagged "test".
@@ -87,10 +89,19 @@ interface Backend {
     fun speak(url: String?, text: String?, priority: String): Boolean = false
     /** Host name resolver for the webhook check (blocking). */
     fun resolve(host: String): List<String> = Access.resolve(host)
+    /** #147: {id: value} of every setting, as the menu export writes them. */
+    fun settingsValues(): Map<String, Any?> = throw UnsupportedOperationException("settings file")
+    /** #147: saves the values (from SettingsFile.read) as the menu import does; returns the changed ids. */
+    fun applySettings(values: Map<String, Any?>): List<String> = throw UnsupportedOperationException("settings file")
+    /** #147: the backups of the menu import and undo. */
+    fun settingsBackups(): SettingsFile.Backups = throw UnsupportedOperationException("settings file")
 }
 
 class Api(val data: CoreData = CoreData.load()) {
+    /** methods: the HTTP methods the route answers; rawBody: the POST body goes to the handler as it is
+     *  (args["_body"]), never parsed into parameters nor logged (#147). */
     private class Route(val name: String, val action: Boolean = false, val sensitive: Boolean = false,
+                        val methods: List<String> = listOf("GET", "POST"), val rawBody: Boolean = false,
                         val handler: (Backend, Controller, MutableMap<String, String>, Map<String, Any?>, String) -> Any)
 
     val limit = RateLimiter(30, 10.0)
@@ -106,6 +117,9 @@ class Api(val data: CoreData = CoreData.load()) {
         Route("status", handler = ::status), Route("settings", handler = ::settings), Route("cameras", handler = ::cameras),
         Route("log", sensitive = true, handler = ::log), Route("report", sensitive = true, handler = ::report), Route("events", sensitive = true, handler = ::events),
         Route("metrics", sensitive = true, handler = ::metrics),
+        Route("settings_export", sensitive = true, methods = listOf("GET"), handler = ::settingsExport),  // #147
+        Route("settings_import", action = true, sensitive = true, methods = listOf("POST"), rawBody = true, handler = ::settingsImport),
+        Route("settings_undo", action = true, sensitive = true, methods = listOf("POST"), handler = ::settingsUndo),
     ).associateBy { it.name }
 
     /** Settings a caller may change through /camalert/settings (#84), with their choices from the schema. */
@@ -369,6 +383,48 @@ class Api(val data: CoreData = CoreData.load()) {
     private fun metrics(b: Backend, ctl: Controller, a: MutableMap<String, String>, s: Map<String, Any?>, source: String): Any =
         Response(200, b.metrics(), "text/plain; version=0.0.4")
 
+    // --- settings file (#147): the same file, checks and backups as the menu export / import / undo (#134) --------
+    private fun player(b: Backend): String? = b.node().second.takeIf { it.isNotEmpty() }
+
+    /** The settings file; passwords and token only with secrets=1 and only from a player with a token. */
+    private fun settingsExport(b: Backend, ctl: Controller, a: MutableMap<String, String>, s: Map<String, Any?>, source: String): Any {
+        val secrets = a["secrets"]?.takeIf { it.isNotEmpty() }?.let { boolParam(it, "secrets") } ?: false
+        if (secrets && (s["token"]?.toString() ?: "").isEmpty())
+            return Response(403, mapOf("result" to false, "error" to "secrets need an access token"))
+        val doc = SettingsFile.export(b.settingsValues(), secrets, player(b), data = data)
+        b.log("settings exported${if (secrets) " with passwords and token" else ""} for ${a["_ip"]}")
+        return Response(200, doc, headers = mapOf("Content-Disposition" to "attachment; filename=\"${SettingsFile.fileName(data)}\""))
+    }
+
+    private fun replaced(b: Backend, report: SettingsFile.Report, what: String, ip: String?) {
+        val problems = if (report.problems.isNotEmpty()) ", not imported (invalid value): ${report.problems.joinToString(", ")}" else ""
+        b.log("settings $what by $ip: ${report.changed.size} changed$problems")
+    }
+
+    /** body: a settings file. 400 not a settings file, 409 made by a newer CamAlert (nothing changed then). */
+    private fun settingsImport(b: Backend, ctl: Controller, a: MutableMap<String, String>, s: Map<String, Any?>, source: String): Any {
+        val text = a["_body"] ?: ""
+        if (text.isBlank()) throw Invalid("settings file missing")
+        val current = b.settingsValues()
+        val (new, report) = try { SettingsFile.read(text, current, data) } catch (e: SettingsFile.BadFile) {
+            val tooNew = e.message == SettingsFile.texts(data)["too_new"]
+            return Response(if (tooNew) 409 else 400, mapOf("result" to false, "error" to e.message))
+        }
+        val backup = b.settingsBackups().save(current, "import", player(b))
+        b.applySettings(new)
+        replaced(b, report, "imported", a["_ip"])
+        return LinkedHashMap(report.asMap()).apply { put("result", true); put("backup", backup.name) }
+    }
+
+    /** Back to the newest backup (the current settings become a backup first); 409 without one. */
+    private fun settingsUndo(b: Backend, ctl: Controller, a: MutableMap<String, String>, s: Map<String, Any?>, source: String): Any {
+        val (new, report, used) = b.settingsBackups().rollback(b.settingsValues(), player(b))
+            ?: return Response(409, mapOf("result" to false, "error" to "no backup"))
+        b.applySettings(new)
+        replaced(b, report, "restored from ${used.file.name}", a["_ip"])
+        return LinkedHashMap(report.asMap()).apply { put("result", true); put("backup", used.file.name) }
+    }
+
     fun routeOf(path: String?): String? {
         val p = (path ?: "").trimEnd('/')
         if (!(p == "/camalert" || p.startsWith("/camalert/"))) return null
@@ -406,12 +462,15 @@ class Api(val data: CoreData = CoreData.load()) {
         if (req.method != "GET" && req.method != "POST") {
             return Response(405, mapOf("result" to false, "error" to "method not allowed"), headers = mapOf("Allow" to "GET, POST"))
         }
+        if (req.method !in route.methods) {
+            return Response(405, mapOf("result" to false, "error" to "method not allowed"), headers = mapOf("Allow" to route.methods.joinToString(", ")))
+        }
         if (route.sensitive && !Access.clientAllowed(ip, "lan") && token.isEmpty()) return error(403, "forbidden")
         val headers = LinkedHashMap<String, String>()
         val out: Any
         try {
             val args = LinkedHashMap(req.args)
-            if (req.method == "POST") {
+            if (req.method == "POST" && !route.rawBody) {
                 args.putAll(parseBody(req.contentType, req.body))
                 args.remove("token")
             }
@@ -427,6 +486,7 @@ class Api(val data: CoreData = CoreData.load()) {
             ctl.lastCaller = Triple(now, ip, source)
             b.log("API ${req.method} ${req.path} ${Obs.redact(args.entries.sortedBy { it.key }.joinToString("&") { "${it.key}=${it.value}" })} from $ip ($source)", "verbose")
             args["_ip"] = ip
+            if (route.rawBody) args["_body"] = String(req.body, Charsets.UTF_8)
             out = route.handler(b, ctl, args, s, source)
         } catch (e: Invalid) {
             return Response(400, mapOf("result" to false, "error" to (e.message ?: "invalid")), headers = headers)

@@ -20,7 +20,7 @@ Python 3.8 (Kodi 19) needs `pip install "pytest<8.4"`. Optional: `pyyaml` (bluep
 - Privacy: `test_private.py` only finds personal words with the private denylist in `CAMALERT_DENYLIST`
   (see `DEVELOPMENT.md`).
 - `contract/`: the HTTP API table (`api_table.py`) runs against `camalert_core.api` directly (`core/test_api.py`),
-  the Enigma2 adapter (via e2fake) and the Kodi adapter. Known differences are listed in `KNOWN` with the issue that fixes them; a stale entry fails.
+  the Enigma2 adapter (via e2fake) and the Kodi adapter. Known differences are listed in `KNOWN` with the issue that fixes them; a stale entry fails. A row can send requests `before` itself (#147: an import before an undo); every row starts without settings backups.
   "Outside the network" can be any public address; since #52 the RFC 5737 / RFC 3849 documentation ranges count as outside too (`access.LAN_NETWORKS`). Webhook host names under `.example` resolve through `tests/fakes/dns.py` (no real DNS).
 - `fakes/broker.py`: in-process MQTT 3.1.1 broker (127.0.0.1, random port) on the shared codec;
   `contract/test_mqtt_contract.py` runs both MQTT clients against it and checks `contract/mqtt_table.py`.

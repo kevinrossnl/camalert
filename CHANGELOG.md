@@ -9,6 +9,10 @@ actions and blueprint inputs stay backwards compatible.
 
 ### Added
 
+- **Android TV / Fire TV:** **Export settings**, **Import settings** and **Undo the last import** in the app's
+  settings, with the same `camalert-settings.json` as Enigma2 and Kodi (passwords and access token only when chosen;
+  a file of a newer CamAlert is refused). The file goes to the device's Download folder, so the settings survive the
+  uninstall needed to switch between a self-built and a release APK (#134).
 - **Browser extension:** the alert window plays the camera's own video over WebRTC: full resolution and frame rate,
   without converting the stream in go2rtc. A single picture stands in while it connects; a camera without WebRTC
   shows the moving picture or single frames as before. **Test go2rtc** in the options says whether WebRTC works, and

@@ -106,5 +106,21 @@
  "wizard_addr": "Address: %s",
  "wizard_again": "Start the wizard again",
  "wizard_yes": "Yes",
- "wizard_no": "No"
+ "wizard_no": "No",
+ "settings_export": "Export settings",
+ "settings_import": "Import settings",
+ "settings_undo": "Undo the last import",
+ "settings_without_secrets": "Without passwords and access token",
+ "settings_with_secrets": "With passwords and access token",
+ "settings_saved": "Settings saved in %s",
+ "settings_import_ask": "Import the settings from %s?\nThe current settings are saved first, so you can undo this.",
+ "settings_undo_ask": "Go back to the settings from before the last import?",
+ "settings_changed": "%d settings changed.",
+ "settings_problems": "Not imported (invalid value): %s",
+ "settings_bad_file": "This file cannot be imported (%s).",
+ "settings_save_failed": "Could not save the settings: %s",
+ "settings_read_failed": "Could not read the settings: %s",
+ "settings_no_undo": "There is no import to undo.",
+ "settings_not_found": "no settings file in %s",
+ "settings_no_permission": "no access to the Download folder"
 }

@@ -30,6 +30,11 @@ import org.camalert.core.Setting
  * "Show expert settings" is on; internal settings are never shown. Opening the app also starts the service.
  */
 class SettingsActivity : FragmentActivity() {
+    companion object {
+        private const val REQUEST_STORAGE = 134
+        private const val REQUEST_PICK = 135
+    }
+
     /** #10: the language this screen was built in (null = device language). */
     private var shown: String? = null
     private var rebuilding = false
@@ -64,6 +69,118 @@ class SettingsActivity : FragmentActivity() {
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction().replace(android.R.id.content, Root()).commit()
         }
+    }
+
+    // --- #134: export, import and undo ----------------------------------------------------------------------------
+    private var afterPermission: (() -> Unit)? = null
+
+    /** Runs action once the Download folder may be used (Android 10 and older ask for the storage permission). */
+    private fun withStorage(action: () -> Unit) {
+        if (!SettingsIo.needsPermission(this)) return action()
+        afterPermission = action
+        requestPermissions(arrayOf(android.Manifest.permission.WRITE_EXTERNAL_STORAGE), REQUEST_STORAGE)
+    }
+
+    @Deprecated("the fragment API needs more dependencies; this is enough for one permission")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQUEST_STORAGE) return
+        val action = afterPermission
+        afterPermission = null
+        if (grantResults.isNotEmpty() && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) action?.invoke()
+        else message(getString(R.string.settings_read_failed, getString(R.string.settings_no_permission)))
+    }
+
+    private fun message(text: String, then: (() -> Unit)? = null) {
+        android.app.AlertDialog.Builder(this).setTitle("CamAlert").setMessage(text)
+            .setPositiveButton(android.R.string.ok) { _, _ -> then?.invoke() }
+            .setOnCancelListener { then?.invoke() }.show()
+    }
+
+    private fun confirm(text: String, action: () -> Unit) {
+        android.app.AlertDialog.Builder(this).setTitle("CamAlert").setMessage(text)
+            .setPositiveButton(android.R.string.ok) { _, _ -> action() }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    fun exportSettings() {
+        val choices = arrayOf(getString(R.string.settings_without_secrets), getString(R.string.settings_with_secrets))
+        android.app.AlertDialog.Builder(this).setTitle(getString(R.string.settings_export)).setItems(choices) { _, which ->
+            withStorage {
+                try {
+                    val where = SettingsIo.export(this, secrets = which == 1)
+                    CamLog.log("settings exported to $where" + if (which == 1) " (with passwords and token)" else "")
+                    message(getString(R.string.settings_saved, where))
+                } catch (e: Exception) {
+                    message(getString(R.string.settings_save_failed, e.message ?: e.toString()))
+                }
+            }
+        }.show()
+    }
+
+    fun importSettings() {
+        withStorage {
+            val found = try { SettingsIo.findText(this) } catch (e: Exception) {
+                return@withStorage message(getString(R.string.settings_read_failed, e.message ?: e.toString()))
+            }
+            if (found != null) return@withStorage askImport(found.first, found.second)
+            val notFound = getString(R.string.settings_read_failed, getString(R.string.settings_not_found, SettingsIo.place()))
+            if (SettingsIo.legacy()) return@withStorage message(notFound)
+            try {  // Android 11+: a file this app did not write (after a reinstall) only through the file picker
+                @Suppress("DEPRECATION")
+                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*"), REQUEST_PICK)
+            } catch (e: android.content.ActivityNotFoundException) {  // many TVs have no file picker
+                message(notFound)
+            }
+        }
+    }
+
+    @Deprecated("startActivityForResult is enough for one picker")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != REQUEST_PICK || resultCode != RESULT_OK || uri == null) return
+        try {
+            askImport(SettingsIo.readUri(this, uri), uri.lastPathSegment ?: SettingsIo.fileName)
+        } catch (e: Exception) {
+            message(getString(R.string.settings_read_failed, e.message ?: e.toString()))
+        }
+    }
+
+    private fun askImport(text: String, where: String) {
+        confirm(getString(R.string.settings_import_ask, where)) {
+            try {
+                val report = SettingsIo.import(this, text)
+                CamLog.log("settings imported from $where: ${report.changed.size} changed")
+                done(report)
+            } catch (e: org.camalert.core.SettingsFile.BadFile) {
+                message(getString(R.string.settings_bad_file, Tr(this)(e.message ?: "")))
+            } catch (e: Exception) {
+                message(getString(R.string.settings_read_failed, e.message ?: e.toString()))
+            }
+        }
+    }
+
+    fun undoImport() {
+        if (SettingsIo.backups(this).latest() == null) return message(getString(R.string.settings_no_undo))
+        confirm(getString(R.string.settings_undo_ask)) {
+            try {
+                val report = SettingsIo.undo(this) ?: return@confirm message(getString(R.string.settings_no_undo))
+                CamLog.log("last settings import undone")
+                done(report)
+            } catch (e: Exception) {
+                message(getString(R.string.settings_read_failed, e.message ?: e.toString()))
+            }
+        }
+    }
+
+    /** What changed, then the settings screens again with the new values (and language). */
+    private fun done(report: org.camalert.core.SettingsFile.Report) {
+        var text = getString(R.string.settings_changed, report.changed.size)
+        if (report.problems.isNotEmpty()) text += "\n" + getString(R.string.settings_problems, report.problems.joinToString(", "))
+        message(text) { recreate() }
     }
 
     class Root : LeanbackSettingsFragmentCompat() {
@@ -138,6 +255,20 @@ class SettingsActivity : FragmentActivity() {
             screen.addPreference(Preference(ctx).apply {  // #132
                 title = Tr(ctx)("Report a problem")
                 intent = Intent(ctx, ReportActivity::class.java)
+            })
+            val act = activity as SettingsActivity
+            screen.addPreference(Preference(ctx).apply {  // #134
+                title = getString(R.string.settings_export)
+                summary = SettingsIo.place()
+                setOnPreferenceClickListener { act.exportSettings(); true }
+            })
+            screen.addPreference(Preference(ctx).apply {
+                title = getString(R.string.settings_import)
+                setOnPreferenceClickListener { act.importSettings(); true }
+            })
+            screen.addPreference(Preference(ctx).apply {
+                title = getString(R.string.settings_undo)
+                setOnPreferenceClickListener { act.undoImport(); true }
             })
             preferenceScreen = screen
             summaries()

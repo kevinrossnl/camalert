@@ -25,6 +25,36 @@ object Json {
 
     fun write(value: Any?, sortKeys: Boolean = false): String = StringBuilder().also { w(it, value, sortKeys) }.toString()
 
+    /** Indented by two spaces with sorted keys, like Python's json.dumps(indent=2, sort_keys=True) (#134). */
+    fun pretty(value: Any?): String = StringBuilder().also { p(it, value, "") }.toString()
+
+    private fun p(sb: StringBuilder, v: Any?, indent: String) {
+        val inner = "$indent  "
+        when {
+            v is Map<*, *> && v.isNotEmpty() -> {
+                sb.append("{\n")
+                v.keys.map { it.toString() }.sorted().forEachIndexed { n, k ->
+                    if (n > 0) sb.append(",\n")
+                    sb.append(inner)
+                    str(sb, k)
+                    sb.append(": ")
+                    p(sb, v[k], inner)
+                }
+                sb.append('\n').append(indent).append('}')
+            }
+            v is Iterable<*> && v.any() -> {
+                sb.append("[\n")
+                v.forEachIndexed { n, x ->
+                    if (n > 0) sb.append(",\n")
+                    sb.append(inner)
+                    p(sb, x, inner)
+                }
+                sb.append('\n').append(indent).append(']')
+            }
+            else -> w(sb, v, true)
+        }
+    }
+
     private fun w(sb: StringBuilder, v: Any?, sort: Boolean) {
         when (v) {
             null -> sb.append("null")

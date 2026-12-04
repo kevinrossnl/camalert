@@ -30,7 +30,7 @@ for p in (os.path.join(ROOT, "core"), TESTS):
         sys.path.insert(0, p)
 
 from camalert_core import (access, api, discovery, frames, keymap, layout, present, privacy, rules, schema,  # noqa: E402
-                           settingsui, style)
+                           settingsfile, settingsui, style)
 from camalert_core import windows as win  # noqa: E402
 from camalert_core.devices.config import PTZ_ACTIONS  # noqa: E402
 from camalert_core.mqtt import topics as mqtt_topics  # noqa: E402
@@ -182,6 +182,58 @@ QR_TEXTS = ("a", "CamAlert", "https://github.com/kevinrossnl/camalert/issues/new
 def _qr_reference():
     from camalert_core import qr
     return [{"text": t, "level": lv, "rows": qr.text_rows(qr.encode(t, lv), 0)} for t in QR_TEXTS for lv in ("L", "M")]
+
+
+SETTINGS_FILE_NAME = "camalert-settings.json"  # the name Enigma2 and Kodi use (#13)
+
+
+def settings_file_data():
+    """#134: what the Kotlin port of camalert_core.settingsfile needs."""
+    return {"format": settingsfile.FORMAT, "format_version": settingsfile.FORMAT_VERSION,
+            "secret_ids": list(settingsfile.SECRET_IDS), "file_name": SETTINGS_FILE_NAME,
+            "known_ids": [s.id for s in schema.SETTINGS],
+            "renamed_v1": schema.RENAMED_V1.get(PLATFORM, {}),
+            "texts": {"not_a_file": settingsfile.NOT_A_FILE, "too_new": settingsfile.TOO_NEW}}
+
+
+def _settings_file_reference():
+    """#134: export, import (read) and migrate answers of camalert_core.settingsfile for the Android TV player.
+    "created" depends on the time zone: the Kotlin test leaves it out."""
+    current = schema.defaults(PLATFORM)
+    current.update({"server": "http://192.168.1.10:1984", "camera": "front_door", "duration": 45,
+                    "mqtt_password": "secret1", "token": "tok3n", "wizard_done": True})
+    exports = []
+    for values, secrets, player in ((current, False, "Living room"), (current, True, None),
+                                    ({"duration": "abc", "dnd": "yes", "from_time": "7:5"}, False, None)):
+        doc = settingsfile.export(values, PLATFORM, secrets=secrets, player=player, created=1795000000)
+        exports.append({"values": values, "secrets": secrets, "player": player, "out": doc})
+
+    def doc(settings, version=schema.SCHEMA_VERSION, **extra):
+        return json.dumps(dict({"format": settingsfile.FORMAT, "format_version": 1, "schema_version": version,
+                                "platform": "kodi", "settings": settings}, **extra))
+    texts = [
+        doc({"duration": 60, "camera": "garden", "token": "new", "secrets_only": 1}, secrets=True),
+        doc({"duration": "999999", "dnd": "maybe", "position": "top_left", "camera_file": "/x", "wizard_done": False}),
+        doc({"chime": True, "skip_media": "yes", "duration": 30}, version=1),
+        doc({"chime": "no", "skip_media": False, "skip_playing": "audio"}, version=1),
+        doc({"duration": 60}, version=schema.SCHEMA_VERSION + 1),
+        doc({}, version=True), doc({}, version=0), doc({}, version="2"), doc({}, version=2.0),
+        json.dumps({"format": "other", "schema_version": 2, "settings": {}}),
+        json.dumps({"format": settingsfile.FORMAT, "schema_version": 2, "settings": []}),
+        "[1, 2]", "{broken", "",
+        settingsfile.dumps(exports[1]["out"]),
+    ]
+    reads = []
+    for text in texts:
+        try:
+            new, report = settingsfile.read(text, PLATFORM, current)
+            reads.append({"text": text, "new": new, "report": report})
+        except settingsfile.BadFile as e:
+            reads.append({"text": text, "error": str(e)})
+    migrate = [{"values": v, "out": schema.migrate(v, PLATFORM)} for v in (
+        {"chime": True}, {"chime": "yes"}, {"chime": "0"}, {"chime": ""}, {"chime": "alarm"},
+        {"skip_media": True}, {"skip_media": "no", "skip_playing": "audio"}, {"x": 1})]
+    return {"current": current, "export": exports, "read": reads, "migrate": migrate}
 
 
 def _report_reference():
@@ -351,6 +403,7 @@ def core_reference():
         "metrics": metrics,
         "qr": _qr_reference(),
         "report": _report_reference(),
+        "settings_file": _settings_file_reference(),  # #134
         "action_menu": [{"has_ptz": p, "ptz_key": k, "ha_buttons": b,
                          "out": [[kind, colour] for kind, colour in keymap.action_menu(p, k, b)],
                          "labels": [present.action_label(kind, colour, lambda t: t)
@@ -613,6 +666,7 @@ def runtime():
         "frame_cache_seconds": frames.CACHE_SECONDS,
         "still_max_seconds": frames.STILL_MAX_SECONDS,
         "report": __import__("camalert_core.report", fromlist=["x"]).constants(),  # #132
+        "settings_file": settings_file_data(),  # #134
         "text_sizes": layout.TEXT_SIZES,
         "border_modes": list(style.BORDER_MODES),
         "priority_colours": style.PRIORITY_COLOURS,

@@ -116,6 +116,8 @@ Set up one player, then copy its settings to the others:
   those places and choose **MENU › Import settings**.
 - **Kodi**: open the add-on (**Add-ons › Program add-ons › CamAlert**) and choose **Export settings** or **Import
   settings**; you pick the folder or file yourself, so a USB stick or a network share works.
+- **Android TV / Fire TV**: on the first settings screen choose **Export settings** or **Import settings**; the file
+  is in the device's **Download** folder ([details](../players/androidtv.md#export-and-import-the-settings)).
 
 The export leaves the passwords and the access token out, unless you choose *With passwords and access token*
 (then keep the file to yourself). A setting the file does not hold keeps its value, so importing an export without
@@ -124,9 +126,7 @@ of an older CamAlert is updated on import; a file of a newer CamAlert is refused
 
 Before every import CamAlert saves the current settings, and **Undo the last import** brings them back (also after
 an update of CamAlert that changed the settings). The last 5 copies stay on the player: Enigma2
-`/etc/enigma2/camalert-backups/`, Kodi `addon_data/service.camalert/backups/`.
-
-The Android TV app has no export or import yet.
+`/etc/enigma2/camalert-backups/`, Kodi `addon_data/service.camalert/backups/`, Android TV the app's private storage.
 
 ## Step 5 – Show the camera automatically
 

@@ -108,6 +108,22 @@
     <string name="wizard_again" formatted="false">Assistenten erneut starten</string>
     <string name="wizard_yes" formatted="false">Ja</string>
     <string name="wizard_no" formatted="false">Nein</string>
+    <string name="settings_export" formatted="false">Einstellungen exportieren</string>
+    <string name="settings_import" formatted="false">Einstellungen importieren</string>
+    <string name="settings_undo" formatted="false">Letzten Import rückgängig machen</string>
+    <string name="settings_without_secrets" formatted="false">Ohne Passwörter und Zugriffstoken</string>
+    <string name="settings_with_secrets" formatted="false">Mit Passwörtern und Zugriffstoken</string>
+    <string name="settings_saved">Einstellungen gespeichert in %s</string>
+    <string name="settings_import_ask">Die Einstellungen aus %s importieren\?\nDie aktuellen Einstellungen werden vorher gesichert, damit du das rückgängig machen kannst.</string>
+    <string name="settings_undo_ask" formatted="false">Zurück zu den Einstellungen vor dem letzten Import\?</string>
+    <string name="settings_changed">%d Einstellungen geändert.</string>
+    <string name="settings_problems">Nicht importiert (ungültiger Wert): %s</string>
+    <string name="settings_bad_file">Diese Datei kann nicht importiert werden (%s).</string>
+    <string name="settings_save_failed">Die Einstellungen konnten nicht gespeichert werden: %s</string>
+    <string name="settings_read_failed">Die Einstellungen konnten nicht gelesen werden: %s</string>
+    <string name="settings_no_undo" formatted="false">Es gibt keinen Import zum Rückgängigmachen.</string>
+    <string name="settings_not_found">keine Einstellungsdatei in %s</string>
+    <string name="settings_no_permission" formatted="false">kein Zugriff auf den Ordner Download</string>
     <string name="t_bfb3a49f" formatted="false">CamAlert aktivieren</string>
     <string name="t_61786bb1" formatted="false">Schaltet die HTTP-API und die Kameraanzeige ein oder aus.</string>
     <string name="t_57c6d47e" formatted="false">Kameras über</string>

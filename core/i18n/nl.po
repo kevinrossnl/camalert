@@ -468,15 +468,15 @@ msgstr "Gebeurtenissen"
 msgid "Start the wizard again"
 msgstr "Wizard opnieuw starten"
 
-#: e2 kodi:30780
+#: e2 kodi:30780 atv:settings_export
 msgid "Export settings"
 msgstr "Instellingen exporteren"
 
-#: e2 kodi:30781
+#: e2 kodi:30781 atv:settings_import
 msgid "Import settings"
 msgstr "Instellingen importeren"
 
-#: e2 kodi:30782
+#: e2 kodi:30782 atv:settings_undo
 msgid "Undo the last import"
 msgstr "Laatste import ongedaan maken"
 
@@ -484,11 +484,11 @@ msgstr "Laatste import ongedaan maken"
 msgid "Save and show the default camera"
 msgstr "Opslaan en de standaardcamera tonen"
 
-#: e2 kodi:30783
+#: e2 kodi:30783 atv:settings_without_secrets
 msgid "Without passwords and access token"
 msgstr "Zonder wachtwoorden en toegangstoken"
 
-#: e2 kodi:30784
+#: e2 kodi:30784 atv:settings_with_secrets
 msgid "With passwords and access token"
 msgstr "Met wachtwoorden en toegangstoken"
 
@@ -496,35 +496,35 @@ msgstr "Met wachtwoorden en toegangstoken"
 msgid "No %s found on a USB stick, the hard disk or in /home/root."
 msgstr "Geen %s gevonden op een USB-stick, de harde schijf of in /home/root."
 
-#: e2 kodi:30788
+#: e2 kodi:30788 atv:settings_import_ask
 msgid "Import the settings from %s?\nThe current settings are saved first, so you can undo this."
 msgstr "De instellingen uit %s importeren?\nDe huidige instellingen worden eerst bewaard, zodat je dit ongedaan kunt maken."
 
-#: e2 kodi:30789
+#: e2 kodi:30789 atv:settings_undo_ask
 msgid "Go back to the settings from before the last import?"
 msgstr "Terug naar de instellingen van vóór de laatste import?"
 
-#: e2 kodi:30793
+#: e2 kodi:30793 atv:settings_save_failed
 msgid "Could not save the settings: %s"
 msgstr "Kan de instellingen niet opslaan: %s"
 
-#: e2 kodi:30787
+#: e2 kodi:30787 atv:settings_saved
 msgid "Settings saved in %s"
 msgstr "Instellingen opgeslagen in %s"
 
-#: e2 kodi:30792
+#: e2 kodi:30792 atv:settings_bad_file
 msgid "This file cannot be imported (%s)."
 msgstr "Dit bestand kan niet worden geïmporteerd (%s)."
 
-#: e2 kodi:30794
+#: e2 kodi:30794 atv:settings_read_failed
 msgid "Could not read the settings: %s"
 msgstr "Kan de instellingen niet lezen: %s"
 
-#: e2 kodi:30790
+#: e2 kodi:30790 atv:settings_changed
 msgid "%d settings changed."
 msgstr "%d instellingen gewijzigd."
 
-#: e2 kodi:30791
+#: e2 kodi:30791 atv:settings_problems
 msgid "Not imported (invalid value): %s"
 msgstr "Niet geïmporteerd (ongeldige waarde): %s"
 
@@ -1928,7 +1928,7 @@ msgstr "Kies een map voor het instellingenbestand"
 msgid "Choose the settings file"
 msgstr "Kies het instellingenbestand"
 
-#: kodi:30795
+#: kodi:30795 atv:settings_no_undo
 msgid "There is no import to undo."
 msgstr "Er is geen import om ongedaan te maken."
 
@@ -2579,6 +2579,14 @@ msgstr "Ja"
 #: atv:wizard_no
 msgid "No"
 msgstr "Nee"
+
+#: atv:settings_not_found
+msgid "no settings file in %s"
+msgstr "geen instellingenbestand in %s"
+
+#: atv:settings_no_permission
+msgid "no access to the Download folder"
+msgstr "geen toegang tot de map Download"
 
 #: web
 msgid "Also show alerts on Home Assistant dashboards in this browser"

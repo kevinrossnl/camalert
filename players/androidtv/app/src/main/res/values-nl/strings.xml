@@ -108,6 +108,22 @@
     <string name="wizard_again" formatted="false">Wizard opnieuw starten</string>
     <string name="wizard_yes" formatted="false">Ja</string>
     <string name="wizard_no" formatted="false">Nee</string>
+    <string name="settings_export" formatted="false">Instellingen exporteren</string>
+    <string name="settings_import" formatted="false">Instellingen importeren</string>
+    <string name="settings_undo" formatted="false">Laatste import ongedaan maken</string>
+    <string name="settings_without_secrets" formatted="false">Zonder wachtwoorden en toegangstoken</string>
+    <string name="settings_with_secrets" formatted="false">Met wachtwoorden en toegangstoken</string>
+    <string name="settings_saved">Instellingen opgeslagen in %s</string>
+    <string name="settings_import_ask">De instellingen uit %s importeren\?\nDe huidige instellingen worden eerst bewaard, zodat je dit ongedaan kunt maken.</string>
+    <string name="settings_undo_ask" formatted="false">Terug naar de instellingen van vóór de laatste import\?</string>
+    <string name="settings_changed">%d instellingen gewijzigd.</string>
+    <string name="settings_problems">Niet geïmporteerd (ongeldige waarde): %s</string>
+    <string name="settings_bad_file">Dit bestand kan niet worden geïmporteerd (%s).</string>
+    <string name="settings_save_failed">Kan de instellingen niet opslaan: %s</string>
+    <string name="settings_read_failed">Kan de instellingen niet lezen: %s</string>
+    <string name="settings_no_undo" formatted="false">Er is geen import om ongedaan te maken.</string>
+    <string name="settings_not_found">geen instellingenbestand in %s</string>
+    <string name="settings_no_permission" formatted="false">geen toegang tot de map Download</string>
     <string name="t_bfb3a49f" formatted="false">CamAlert inschakelen</string>
     <string name="t_61786bb1" formatted="false">Zet de HTTP-API en de cameraweergave aan of uit.</string>
     <string name="t_57c6d47e" formatted="false">Camera\'s via</string>

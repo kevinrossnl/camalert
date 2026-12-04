@@ -108,6 +108,22 @@
     <string name="wizard_again" formatted="false">Relancer l\'assistant</string>
     <string name="wizard_yes" formatted="false">Oui</string>
     <string name="wizard_no" formatted="false">Non</string>
+    <string name="settings_export" formatted="false">Exporter les paramètres</string>
+    <string name="settings_import" formatted="false">Importer les paramètres</string>
+    <string name="settings_undo" formatted="false">Annuler la dernière importation</string>
+    <string name="settings_without_secrets" formatted="false">Sans mots de passe ni jeton d\'accès</string>
+    <string name="settings_with_secrets" formatted="false">Avec mots de passe et jeton d\'accès</string>
+    <string name="settings_saved">Paramètres enregistrés dans %s</string>
+    <string name="settings_import_ask">Importer les paramètres de %s \?\nLes paramètres actuels sont d\'abord sauvegardés, vous pouvez donc annuler.</string>
+    <string name="settings_undo_ask" formatted="false">Revenir aux paramètres d\'avant la dernière importation \?</string>
+    <string name="settings_changed">%d paramètres modifiés.</string>
+    <string name="settings_problems">Non importé (valeur non valide) : %s</string>
+    <string name="settings_bad_file">Ce fichier ne peut pas être importé (%s).</string>
+    <string name="settings_save_failed">Impossible d\'enregistrer les paramètres : %s</string>
+    <string name="settings_read_failed">Impossible de lire les paramètres : %s</string>
+    <string name="settings_no_undo" formatted="false">Il n\'y a aucune importation à annuler.</string>
+    <string name="settings_not_found">aucun fichier de réglages dans %s</string>
+    <string name="settings_no_permission" formatted="false">pas d\'accès au dossier Download</string>
     <string name="t_bfb3a49f" formatted="false">Activer CamAlert</string>
     <string name="t_61786bb1" formatted="false">Active ou désactive l\'API HTTP et l\'affichage des caméras.</string>
     <string name="t_57c6d47e" formatted="false">Caméras via</string>

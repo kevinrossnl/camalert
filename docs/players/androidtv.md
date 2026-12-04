@@ -42,7 +42,8 @@ apps that may start automatically (Settings › Apps › Special app access › 
 opens the system installer on the TV; confirm **Install** there (#126). Fire TV asks once to allow CamAlert to install
 apps (Android 8+: *Install unknown apps*). A debug or self-built APK has
 another signature: replacing it with the release APK (or back) needs `adb uninstall org.camalert.tv` first, which
-removes the app's settings. **Remove:** `adb uninstall org.camalert.tv`.
+removes the app's settings: [export them](#export-and-import-the-settings) first and import them again afterwards.
+**Remove:** `adb uninstall org.camalert.tv`.
 
 ## Settings
 
@@ -85,6 +86,26 @@ settings, and never appear in the log or in `/camalert/status`. CamAlert only re
 console's self-signed certificate is accepted, so use it in your own network only. A refused login is not retried
 at every check (30 s, 1 min, 2 min, 5 min, then every 15 min). *Diagnostics* shows the last check, the last
 event and, while it waits, the next login attempt.
+
+### Export and import the settings
+
+The first settings screen has **Export settings**, **Import settings** and **Undo the last import** (#134): the
+same `camalert-settings.json` as on Enigma2 and Kodi ([copy the settings to another player](../user/guide.md#copy-the-settings-to-another-player-export-and-import)),
+so a file of another player works too.
+
+- **Export settings** writes `camalert-settings.json` to the device's **Download** folder. Choose *Without
+  passwords and access token* (normal) or *With passwords and access token* (then keep the file to yourself).
+  Android 10 and older (Fire OS 6 and 7) ask once for access to the storage.
+- **Import settings** reads `camalert-settings.json` from the Download folder. On Android 11 and newer the app only
+  sees a file it wrote itself; after a reinstall it opens the system file picker when the TV has one. Without a
+  picker, copy the file with ADB and import it again: `adb push camalert-settings.json /sdcard/Download/` works on
+  Android 10 and older.
+- **Undo the last import** brings back the settings from before the last import (or undo). The last 5 copies stay
+  in the app's private storage, so an uninstall removes them; the exported file in Download stays.
+
+Settings another kind of player does not have are skipped, a file of an older CamAlert is updated, a file of a newer
+CamAlert is refused. The camera devices, the UniFi Protect console and the camera list without go2rtc are kept
+apart from the settings and are not in the file.
 
 ## What you see
 
@@ -158,6 +179,6 @@ Keep the keystore and its password safe (a later update must be signed with the 
 the repository secrets `ANDROID_KEYSTORE_B64` (the keystore in base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
 and `ANDROID_KEY_PASSWORD`, and adds it to the release. Its versionCode follows the version (`tools/android_version.py`:
 1.2.0 → 10200). Without the secrets the release has no APK. A debug build and a release build have different
-signatures: switching from one to the other needs one uninstall (the app's settings are lost), later releases update
-normally. Local release build: set `CAMALERT_KEYSTORE`, `CAMALERT_KEYSTORE_PASSWORD`, `CAMALERT_KEY_ALIAS`,
+signatures: switching from one to the other needs one uninstall (the app's settings are lost: export them first),
+later releases update normally. Local release build: set `CAMALERT_KEYSTORE`, `CAMALERT_KEYSTORE_PASSWORD`, `CAMALERT_KEY_ALIAS`,
 `CAMALERT_KEY_PASSWORD` and run `./gradlew :app:assembleRelease -PcamalertVersion=X.Y.Z -PcamalertVersionCode=…`.

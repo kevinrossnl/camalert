@@ -109,6 +109,22 @@
     <string name="wizard_again" formatted="false">Start the wizard again</string>
     <string name="wizard_yes" formatted="false">Yes</string>
     <string name="wizard_no" formatted="false">No</string>
+    <string name="settings_export" formatted="false">Export settings</string>
+    <string name="settings_import" formatted="false">Import settings</string>
+    <string name="settings_undo" formatted="false">Undo the last import</string>
+    <string name="settings_without_secrets" formatted="false">Without passwords and access token</string>
+    <string name="settings_with_secrets" formatted="false">With passwords and access token</string>
+    <string name="settings_saved">Settings saved in %s</string>
+    <string name="settings_import_ask">Import the settings from %s\?\nThe current settings are saved first, so you can undo this.</string>
+    <string name="settings_undo_ask" formatted="false">Go back to the settings from before the last import\?</string>
+    <string name="settings_changed">%d settings changed.</string>
+    <string name="settings_problems">Not imported (invalid value): %s</string>
+    <string name="settings_bad_file">This file cannot be imported (%s).</string>
+    <string name="settings_save_failed">Could not save the settings: %s</string>
+    <string name="settings_read_failed">Could not read the settings: %s</string>
+    <string name="settings_no_undo" formatted="false">There is no import to undo.</string>
+    <string name="settings_not_found">no settings file in %s</string>
+    <string name="settings_no_permission" formatted="false">no access to the Download folder</string>
     <string name="t_bfb3a49f" formatted="false">Enable CamAlert</string>
     <string name="t_61786bb1" formatted="false">Turn the HTTP API and the camera display on or off.</string>
     <string name="t_57c6d47e" formatted="false">Cameras via</string>

@@ -108,6 +108,22 @@
     <string name="wizard_again" formatted="false">Ponowne uruchomienie kreatora</string>
     <string name="wizard_yes" formatted="false">Tak</string>
     <string name="wizard_no" formatted="false">Nie</string>
+    <string name="settings_export" formatted="false">Eksportuj ustawienia</string>
+    <string name="settings_import" formatted="false">Importuj ustawienia</string>
+    <string name="settings_undo" formatted="false">Cofnij ostatni import</string>
+    <string name="settings_without_secrets" formatted="false">Bez haseł i tokenu dostępu</string>
+    <string name="settings_with_secrets" formatted="false">Z hasłami i tokenem dostępu</string>
+    <string name="settings_saved">Ustawienia zapisano w %s</string>
+    <string name="settings_import_ask">Zaimportować ustawienia z %s\?\nObecne ustawienia zostaną najpierw zapisane, więc można to cofnąć.</string>
+    <string name="settings_undo_ask" formatted="false">Przywrócić ustawienia sprzed ostatniego importu\?</string>
+    <string name="settings_changed">Zmienione ustawienia: %d.</string>
+    <string name="settings_problems">Nie zaimportowano (nieprawidłowa wartość): %s</string>
+    <string name="settings_bad_file">Tego pliku nie można zaimportować (%s).</string>
+    <string name="settings_save_failed">Nie można zapisać ustawień: %s</string>
+    <string name="settings_read_failed">Nie można odczytać ustawień: %s</string>
+    <string name="settings_no_undo" formatted="false">Brak importu do cofnięcia.</string>
+    <string name="settings_not_found">brak pliku ustawień w %s</string>
+    <string name="settings_no_permission" formatted="false">brak dostępu do folderu Download</string>
     <string name="t_bfb3a49f" formatted="false">Włącz CamAlert</string>
     <string name="t_61786bb1" formatted="false">Włącza lub wyłącza API HTTP i wyświetlanie kamer.</string>
     <string name="t_57c6d47e" formatted="false">Kamery przez</string>

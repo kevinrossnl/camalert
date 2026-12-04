@@ -4,7 +4,7 @@ CamAlert for Windows is a desktop player (#144): an icon in the notification are
 a camera in a window on top of everything (also over full-screen video) when Home Assistant asks. It talks to Home
 Assistant like the [browser extension](web.md) does, so Home Assistant discovers it by itself, and it plays the
 camera straight from go2rtc over RTSP: full resolution and frame rate, decoded by the graphics card. The same code
-base builds a Linux app (#145, Flathub later); macOS follows later (#146).
+base builds the [Linux app](linux.md) (#145); macOS follows later (#146).
 
 ## Install
 

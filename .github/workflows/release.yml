@@ -6,7 +6,8 @@ name: build and release
 # While the repository is private the HACS check and Pages are skipped (not failed).
 # The Pages site only holds the packages of the LATEST release; older versions stay available as release assets.
 # A tag also adds the release-signed Android TV APK (job android, #65) when the signing secrets exist, and the desktop
-# app (jobs desktop + desktop-windows, #144/#145): Windows installer, zip and MSIX (for the Microsoft Store), Linux tar.gz.
+# app (jobs desktop + desktop-windows, #144/#145): Windows installer, zip and MSIX (for the Microsoft Store), Linux tar.gz
+# and the Flathub files (artifact flathub).
 # Only a NEW tag releases (github.event.created): a tag pushed again (e.g. a rewritten public history) builds and
 # tests but never re-releases an old version or puts it on Pages.
 on:
@@ -202,6 +203,11 @@ jobs:
           python3 tools/build_desktop.py check
           dotnet test players/desktop/tests/CamAlert.Desktop.Tests
           python3 tools/build_desktop.py dist dist
+          python3 tools/build_desktop.py flatpak dist/flatpak
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flathub
+          path: dist/flatpak/
       - uses: actions/upload-artifact@v7
         with:
           name: desktop

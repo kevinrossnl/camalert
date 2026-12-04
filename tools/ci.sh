@@ -124,6 +124,11 @@ print("commit history: %d problems" % len(bad)); sys.exit(1 if bad else 0)'
     dotnet test players/desktop/tests/CamAlert.Desktop.Tests --logger "trx;LogFileName=desktop.trx" \
       --results-directory desktop-test-results
     python3 tools/build_desktop.py dist dist
+    python3 tools/build_desktop.py flatpak dist/flatpak   # the Flathub files (#145), NuGet sources included
+    if command -v appstreamcli > /dev/null; then
+      appstreamcli validate --no-net dist/flatpak/io.github.kevinrossnl.CamAlert.metainfo.xml
+      desktop-file-validate players/desktop/packaging/linux/io.github.kevinrossnl.CamAlert.desktop
+    fi
     if command -v xvfb-run > /dev/null && ls /usr/lib/*/libvlc.so.5 > /dev/null 2>&1; then
       xvfb-run -a -s "-screen 0 1920x1080x24" node players/desktop/tests/e2e/run.mjs dist/publish-linux-x64 desktop-shots
     else

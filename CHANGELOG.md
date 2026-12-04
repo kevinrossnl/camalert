@@ -34,7 +34,10 @@ actions and blueprint inputs stay backwards compatible.
   picture comes straight from go2rtc over RTSP (full resolution and frame rate), else MJPEG or single frames. Home
   Assistant discovers it like the browser extension (access token), or it uses MQTT with discovery. Settings window
   with test alert, diagnostics and Report a problem; light and dark like Windows. Installer and zip in the release;
-  Microsoft Store to follow. The same app builds for Linux (#145).
+  Microsoft Store to follow. Sign in with Home Assistant (its own login page) instead of pasting a token.
+- **Linux app** (new player, #145): the same desktop app for Linux, as a tarball in the release (Flathub to follow).
+  Notification-area icon on KDE, Xfce and GNOME (with the AppIndicator extension); the alert window stays on top
+  where the desktop allows it (KDE: a window rule keeps it above full-screen windows too).
 
 ### Fixed
 

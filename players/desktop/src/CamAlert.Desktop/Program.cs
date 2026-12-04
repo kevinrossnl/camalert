@@ -15,5 +15,7 @@ internal static class Program
     }
 
     public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace();
+        => AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().LogToTrace()
+            // X11 window class: the desktop entry's StartupWMClass and a KDE window rule match it (#145)
+            .With(new X11PlatformOptions { WmClass = "CamAlert" });
 }

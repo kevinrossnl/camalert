@@ -11,9 +11,15 @@
                                                (Windows) or .tar.gz (Linux); for Windows also DIR/msix-win-x64/ (the
                                                files plus AppxManifest.xml and the Store logos) for makeappx
     python3 tools/build_desktop.py manifest    prints the MSIX AppxManifest.xml (Microsoft Store identity below)
+    python3 tools/build_desktop.py flatpak DIR [--no-sources]
+                                               the Flathub files (#145) in DIR: the manifest and the metainfo for this
+                                               version, the live555 patches and nuget-sources.json (every NuGet package
+                                               of the offline linux-x64 build with its sha512; needs dotnet)
 
 Needs the .NET SDK of players/desktop/global.json for dist (tools/ci.sh desktop installs it).
 """
+import base64
+import datetime
 import gzip
 import json
 import os
@@ -21,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -36,6 +43,9 @@ import build_web  # noqa: E402
 # the settings of the desktop player: those of the browser player plus the RTSP port of go2rtc (LibVLC plays RTSP)
 SETTINGS = build_web.SETTINGS + ("rtsp_port",)
 RIDS = ("win-x64", "linux-x64")
+APP_ID = "io.github.kevinrossnl.CamAlert"  # Flathub (#145): reverse DNS of the GitHub Pages domain
+LINUX = os.path.join(PACKAGING, "linux")
+NUGET = "https://api.nuget.org/v3-flatcontainer"
 
 # Microsoft Store (Partner Center) identity of the reserved app name "CamAlert". Not secret. PUBLISHER_DISPLAY_NAME
 # must equal the publisher display name in Partner Center at submission time (one place: change it here only).
@@ -121,6 +131,57 @@ def store_logos(target):
     canvas.save(os.path.join(target, "Wide310x150Logo.png"))
 
 
+def metainfo(v=None, date=None):
+    with open(os.path.join(LINUX, APP_ID + ".metainfo.xml"), encoding="utf-8") as f:
+        text = f.read()
+    return text.replace("{version}", v or version()).replace("{date}", date or datetime.date.today().isoformat())
+
+
+def flatpak_manifest(v=None):
+    with open(os.path.join(LINUX, APP_ID + ".yml"), encoding="utf-8") as f:
+        return f.read().replace("{version}", v or version())
+
+
+def nuget_sources(packages):
+    """flatpak-builder sources of every package in a NuGet packages folder (as flatpak-dotnet-generator writes)."""
+    out = []
+    for name in sorted(os.listdir(packages)):
+        for ver in sorted(os.listdir(os.path.join(packages, name))):
+            folder = os.path.join(packages, name, ver)
+            sha = [f for f in os.listdir(folder) if f.endswith(".nupkg.sha512")]
+            if not sha:
+                continue
+            with open(os.path.join(folder, sha[0])) as f:
+                digest = base64.b64decode(f.read().strip()).hex()
+            file_name = "%s.%s.nupkg" % (name, ver)
+            out.append({"type": "file", "url": "%s/%s/%s/%s" % (NUGET, name, ver, file_name), "sha512": digest,
+                        "dest": "nuget-sources", "dest-filename": file_name})
+    return out
+
+
+def flatpak(target, sources=True):
+    """The Flathub files of this version in target; returns the manifest path."""
+    os.makedirs(target, exist_ok=True)
+    path = os.path.join(target, APP_ID + ".yml")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(flatpak_manifest())
+    with open(os.path.join(target, APP_ID + ".metainfo.xml"), "w", encoding="utf-8") as f:
+        f.write(metainfo())
+    for name in os.listdir(LINUX):
+        if name.endswith(".patch"):
+            shutil.copy(os.path.join(LINUX, name), target)
+    if sources:
+        if shutil.which("dotnet") is None:
+            raise SystemExit("dotnet not found: install the .NET SDK (players/desktop/global.json)")
+        with tempfile.TemporaryDirectory() as packages:
+            subprocess.run(["dotnet", "restore", os.path.join(APP, "CamAlert.Desktop.csproj"), "-r", "linux-x64",
+                            "-p:PublishReadyToRun=false", "-p:SelfContained=true", "--packages", packages], check=True)
+            with open(os.path.join(target, "nuget-sources.json"), "w", encoding="utf-8") as f:
+                json.dump(nuget_sources(packages), f, indent=2)
+                f.write("\n")
+    return path
+
+
 def publish(rid, out):
     if shutil.which("dotnet") is None:
         raise SystemExit("dotnet not found: install the .NET SDK (players/desktop/global.json)")
@@ -174,6 +235,9 @@ def dist(target, rids=RIDS):
                 f.write(manifest())
             store_logos(os.path.join(msix, "Assets", "Store"))
         else:
+            # the desktop entry and the icon next to the app (docs/players/linux.md: install for one user)
+            shutil.copy(os.path.join(LINUX, APP_ID + ".desktop"), out)
+            shutil.copy(os.path.join(APP, "Assets", "camalert-256.png"), os.path.join(out, APP_ID + ".png"))
             path = os.path.join(target, name + ".tar.gz")
             _tar(out, path, "camalert")
         made.append(path)
@@ -192,6 +256,9 @@ def main(argv):
         return 1 if bad else 0
     if cmd == "manifest":
         sys.stdout.write(manifest())
+        return 0
+    if cmd == "flatpak":
+        print(flatpak(argv[2], "--no-sources" not in argv))
         return 0
     if cmd == "dist":
         target = argv[2] if len(argv) > 2 else os.path.join(ROOT, "dist")

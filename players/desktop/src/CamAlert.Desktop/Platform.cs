@@ -87,10 +87,12 @@ internal static class Autostart
     {
         get
         {
-            var xdg = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+            // in a Flatpak XDG_CONFIG_HOME is the app's own folder: the session reads ~/.config/autostart
+            var xdg = Environment.GetEnvironmentVariable("FLATPAK_ID") is { Length: > 0 } ? null
+                : Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
             var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             return Path.Combine(string.IsNullOrEmpty(xdg) ? Path.Combine(home, ".config") : xdg, "autostart",
-                                "camalert.desktop");
+                                Environment.GetEnvironmentVariable("FLATPAK_ID") is { Length: > 0 } id ? id + ".desktop" : "camalert.desktop");
         }
     }
 
@@ -125,8 +127,8 @@ internal static class Autostart
             var exec = Environment.GetEnvironmentVariable("FLATPAK_ID") is { Length: > 0 } id
                 ? $"flatpak run {id} {AppArgs.AutostartFlag}"
                 : $"\"{Environment.ProcessPath}\" {AppArgs.AutostartFlag}";
-            File.WriteAllText(DesktopFile, "[Desktop Entry]\nType=Application\nName=CamAlert\nExec=" + exec
-                                           + "\nX-GNOME-Autostart-enabled=true\n");
+            File.WriteAllText(DesktopFile, "[Desktop Entry]\nType=Application\nName=CamAlert\nIcon=io.github.kevinrossnl.CamAlert\nExec="
+                                           + exec + "\nX-GNOME-Autostart-enabled=true\n");
         }
         else if (File.Exists(DesktopFile)) File.Delete(DesktopFile);
         return on;

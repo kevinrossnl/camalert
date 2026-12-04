@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CamAlert desktop app for Linux (#145): AppStream metadata for Flathub and software centres. -->
+<component type="desktop-application">
+  <id>io.github.kevinrossnl.CamAlert</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-only</project_license>
+  <name>CamAlert</name>
+  <summary>Your cameras on top of everything, driven by Home Assistant</summary>
+  <developer id="io.github.kevinrossnl">
+    <name>CamAlert developers</name>
+  </developer>
+  <description>
+    <p>CamAlert shows an IP camera (through go2rtc) in a window on top of your other windows when Home Assistant
+      asks: someone rings the doorbell, motion at the front door, an alarm. It is the desktop player of CamAlert,
+      next to the players for Enigma2 receivers, Kodi, Android TV and the browser.</p>
+    <ul>
+      <li>An icon in the notification area; starts when you sign in</li>
+      <li>The camera plays straight from go2rtc over RTSP at full resolution and frame rate</li>
+      <li>Home Assistant discovers it by itself; sign in with Home Assistant, or use MQTT</li>
+      <li>Doorbell chime, Do not disturb, mosaic, test alert, diagnostics</li>
+    </ul>
+    <p>Needs Home Assistant with the CamAlert integration and go2rtc in your local network.</p>
+  </description>
+  <launchable type="desktop-id">io.github.kevinrossnl.CamAlert.desktop</launchable>
+  <url type="homepage">https://github.com/kevinrossnl/camalert</url>
+  <url type="bugtracker">https://github.com/kevinrossnl/camalert/issues</url>
+  <url type="help">https://github.com/kevinrossnl/camalert/blob/main/docs/players/linux.md</url>
+  <url type="vcs-browser">https://github.com/kevinrossnl/camalert</url>
+  <content_rating type="oars-1.1" />
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <branding>
+    <color type="primary" scheme_preference="light">#e8eef4</color>
+    <color type="primary" scheme_preference="dark">#1f2735</color>
+  </branding>
+  <releases>
+    <release version="{version}" date="{date}" />
+  </releases>
+</component>

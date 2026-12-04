@@ -92,6 +92,54 @@ class TestDesktop(unittest.TestCase):
         self.assertIn("PrivilegesRequired=lowest", iss)
         self.assertIn("uninsdeletevalue", iss)
 
+    def test_linux_packaging(self):
+        """#145: Flathub manifest, metainfo and desktop entry of the app id, with the version filled in."""
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("pyyaml missing")
+        m = yaml.safe_load(build_desktop.flatpak_manifest("1.5.0"))
+        self.assertEqual(m["app-id"], build_desktop.APP_ID)
+        self.assertEqual(m["command"], "camalert")
+        self.assertIn("org.freedesktop.Sdk.Extension.dotnet10", m["sdk-extensions"])
+        self.assertNotIn("--filesystem=host", m["finish-args"])
+        self.assertNotIn("--filesystem=home", m["finish-args"])
+        names = [x["name"] for x in m["modules"]]
+        self.assertEqual(names[-1], "camalert")
+        self.assertIn("vlc", names)
+        app = m["modules"][-1]
+        self.assertIn("nuget-sources.json", app["sources"])
+        self.assertEqual(app["sources"][0]["tag"], "v1.5.0")
+        self.assertIn("--source ./nuget-sources", " ".join(app["build-commands"]))
+        for mod in m["modules"]:
+            for src in mod.get("sources", []):
+                if isinstance(src, dict) and src.get("type") == "archive":
+                    self.assertRegex(src["sha256"], "^[0-9a-f]{64}$")
+                if isinstance(src, dict) and src.get("type") == "patch":
+                    self.assertTrue(os.path.exists(os.path.join(build_desktop.LINUX, src["path"])))
+        meta = build_desktop.metainfo("1.5.0", "2026-12-24")
+        self.assertIn('<release version="1.5.0" date="2026-12-24" />', meta)
+        root = ET.fromstring(meta.encode("utf-8"))
+        self.assertEqual(root.find("id").text, build_desktop.APP_ID)
+        desktop = open(os.path.join(build_desktop.LINUX, build_desktop.APP_ID + ".desktop"), encoding="utf-8").read()
+        self.assertIn("Icon=%s\n" % build_desktop.APP_ID, desktop)
+        self.assertIn("Exec=camalert\n", desktop)
+        platform = open(os.path.join(DESKTOP, "src", "CamAlert.Desktop", "Platform.cs"), encoding="utf-8").read()
+        self.assertIn("Icon=" + build_desktop.APP_ID, platform)
+        self.assertIn('"FLATPAK_ID"', platform)
+
+    def test_nuget_sources(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            folder = os.path.join(d, "avalonia", "11.3.23")
+            os.makedirs(folder)
+            with open(os.path.join(folder, "avalonia.11.3.23.nupkg.sha512"), "w") as f:
+                f.write("AAEC")
+            os.makedirs(os.path.join(d, "empty", "1.0.0"))
+            self.assertEqual(build_desktop.nuget_sources(d), [{
+                "type": "file", "url": "https://api.nuget.org/v3-flatcontainer/avalonia/11.3.23/avalonia.11.3.23.nupkg",
+                "sha512": "000102", "dest": "nuget-sources", "dest-filename": "avalonia.11.3.23.nupkg"}])
+
     def test_release_jobs(self):
         try:
             import yaml

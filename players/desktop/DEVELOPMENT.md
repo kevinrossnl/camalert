@@ -1,7 +1,8 @@
 # players/desktop/ – desktop app for Windows and Linux (#144, #145; macOS later, #146)
 
 Read the root [DEVELOPMENT.md](../../DEVELOPMENT.md) first (privacy, how we work, CI). User documentation:
-[docs/players/windows.md](../../docs/players/windows.md) (stack decision, Microsoft Store steps included).
+[docs/players/windows.md](../../docs/players/windows.md) (stack decision, Microsoft Store steps included) and
+[docs/players/linux.md](../../docs/players/linux.md) (Flathub, desktops).
 
 ## Rules
 - .NET 10 (LTS, `global.json`) + Avalonia 11 (Fluent theme) + LibVLC. One code base for Windows and Linux: no
@@ -35,6 +36,7 @@ Read the root [DEVELOPMENT.md](../../DEVELOPMENT.md) first (privacy, how we work
 | `tests/contract/` | `browser_api.mjs` (writes `browser_api.json` from the JS core) |
 | `tests/e2e/run.mjs` | the published Linux app against the fake Home Assistant (`xvfb-run`) |
 | `packaging/` | `AppxManifest.xml` (MSIX template, filled by `tools/build_desktop.py`), `installer.iss` (Inno Setup) |
+| `packaging/linux/` | desktop entry, AppStream metainfo and Flatpak manifest of `io.github.kevinrossnl.CamAlert` (#145), live555 patches (from Flathub's VLC) |
 | `i18n/strings.json` | the English texts of the app |
 
 ## CI and release

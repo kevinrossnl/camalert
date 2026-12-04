@@ -77,6 +77,8 @@ public class FilesTests : IDisposable
         Assert.DoesNotContain("refresh-secret", raw);
         Assert.Equal(c, f.LoadConnection());
         Assert.False(File.Exists(Path.Combine(_dir, AppFiles.ConnectionFile + ".tmp")));
+        if (!OperatingSystem.IsWindows()) // readable by the user only (Linux: the secrets are only encoded)
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(Path.Combine(_dir, AppFiles.ConnectionFile)));
         // a token of another user or computer cannot be read: empty, not garbage
         File.WriteAllText(Path.Combine(_dir, AppFiles.ConnectionFile), "{\"mode\":\"ha\",\"url\":\"http://x\",\"token\":\"other\"}");
         Assert.Equal("", f.LoadConnection().Token);

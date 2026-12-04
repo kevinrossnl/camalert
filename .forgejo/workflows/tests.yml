@@ -182,7 +182,7 @@ jobs:
       # end-to-end test of the Linux app
       PACKAGES: >-
         python3 python3-pil libicu72 xvfb xauth libx11-6 libice6 libsm6 libxext6 libxrandr2 libxi6 libxcursor1
-        libfontconfig1 fonts-dejavu-core libvlc5 vlc-plugin-base imagemagick
+        libfontconfig1 fonts-dejavu-core libvlc5 vlc-plugin-base imagemagick appstream desktop-file-utils
     steps:
       - uses: actions/checkout@v4
       - {name: tools, run: sh tools/ci.sh tools}
@@ -196,6 +196,7 @@ jobs:
             desktop-shots/
             dist/camalert-desktop-*.zip
             dist/camalert-desktop-*.tar.gz
+            dist/flatpak/
 
   pymatrix:
     # Python 3.8 .. 3.13 compatibility matrix (#21): only in mode parallel = on the workstation runner (decision

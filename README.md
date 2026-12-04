@@ -13,7 +13,7 @@ APK: see [Android TV and Fire TV](docs/players/androidtv.md). A **web player** f
 **browser extension** for desktop PCs come with the Home Assistant integration: see
 [Web player and browser extension](docs/players/web.md). A **Windows app** (notification area, alert window on top
 of everything, video straight from go2rtc) comes from the Microsoft Store or the release: see
-[Windows app](docs/players/windows.md).
+[Windows app](docs/players/windows.md); the same app for Linux: [Linux app](docs/players/linux.md).
 
 ![CamAlert photo window on top of a TV programme](docs/images/hero.jpg)
 
@@ -84,6 +84,7 @@ More: [Enigma2 receiver](docs/players/enigma2.md), [illustrated mosaic](docs/ima
 | **Android TV / Fire TV** | the signed `camalert-androidtv-X.Y.Z.apk` from the latest release, sideloaded with ADB: [Android TV and Fire TV](docs/players/androidtv.md#install-sideload-with-adb) |
 | **Web player / browser extension** | the web player comes with the Home Assistant integration; the extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/camalert/mkgplmdefbmoeanomlbicdafpmmljlmi), [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/camalert/fhceiahaaakejgpmfglcchicnkpodanc) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/camalert/): [Web player and browser extension](docs/players/web.md) |
 | **Windows** | the installer or zip `camalert-desktop-X.Y.Z-win-x64` from the latest release (Microsoft Store once published): [Windows app](docs/players/windows.md#install) |
+| **Linux** | `camalert-desktop-X.Y.Z-linux-x64.tar.gz` from the latest release (Flathub once published): [Linux app](docs/players/linux.md#install) |
 | **Home Assistant** | **Settings › Marketplace** (HACS): search for **CamAlert** and install it. Fallback: add `https://github.com/kevinrossnl/camalert` as a custom repository (Integration): [Home Assistant](docs/integrations/home-assistant.md#install) |
 
 ## Documentation
@@ -94,7 +95,7 @@ All pages: **[docs/index.md](docs/index.md)**. Most used:
 |---|---|
 | [Step-by-step guide](docs/user/guide.md) | From nothing to a camera in the photo window on your TV |
 | [go2rtc](docs/user/go2rtc-home-assistant.md) | As Home Assistant app, or [in Docker / TrueNAS / Synology](docs/user/go2rtc-docker.md) |
-| [Enigma2 receiver](docs/players/enigma2.md) / [Kodi](docs/players/kodi.md) / [Android TV](docs/players/androidtv.md) / [web player](docs/players/web.md) / [Windows](docs/players/windows.md) | Install, settings, what is different |
+| [Enigma2 receiver](docs/players/enigma2.md) / [Kodi](docs/players/kodi.md) / [Android TV](docs/players/androidtv.md) / [web player](docs/players/web.md) / [Windows](docs/players/windows.md) / [Linux](docs/players/linux.md) | Install, settings, what is different |
 | [Home Assistant](docs/integrations/home-assistant.md) | Integration, actions, blueprints |
 | [Remote keys](docs/user/keys.md) | Which key does what, on every player with a remote |
 | [Troubleshooting (FAQ)](docs/user/troubleshooting.md) | Black picture, slow start, nothing appears, ... |

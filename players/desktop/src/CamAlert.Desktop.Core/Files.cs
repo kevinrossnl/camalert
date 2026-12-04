@@ -97,6 +97,8 @@ public sealed class AppFiles(string folder, ISecretProtector protector)
         Directory.CreateDirectory(Folder);
         var path = Path.Combine(Folder, name);
         var tmp = path + ".tmp";
+        File.WriteAllText(tmp, "", new UTF8Encoding(false));
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(tmp, UnixFileMode.UserRead | UnixFileMode.UserWrite); // 0600
         File.WriteAllText(tmp, o.ToJsonString(Indented), new UTF8Encoding(false));
         File.Move(tmp, path, overwrite: true);
     }

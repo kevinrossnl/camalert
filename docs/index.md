@@ -31,6 +31,7 @@ words used on screen and in these pages are listed in the [glossary](user/glossa
 | [Android TV and Fire TV](players/androidtv.md) | The app without Kodi: sideload with ADB, overlay permission, start at boot |
 | [Web player and browser extension](players/web.md) | Wall tablets, TV browsers and desktop browsers, served by the Home Assistant integration |
 | [Windows app](players/windows.md) | Desktop player in the notification area: alert window on top of everything, Microsoft Store, installer |
+| [Linux app](players/linux.md) | The desktop player on Linux: Flathub, tarball, GNOME and KDE (tray, window on top) |
 
 ## Integrations
 

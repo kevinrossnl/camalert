@@ -1,0 +1,118 @@
+# CamAlert desktop app for Linux (#145): Flatpak manifest for Flathub. The {placeholders} are filled by
+# `python3 tools/build_desktop.py flatpak DIR`, which also writes nuget-sources.json (every NuGet package of the
+# offline .NET build, with its sha512) next to it. live555 and its two patches and the VLC sources follow Flathub's
+# org.videolan.VLC; LibVLC is built with only what a camera needs (RTSP, HTTP, H.264/H.265, MJPEG, audio).
+app-id: io.github.kevinrossnl.CamAlert
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.dotnet10
+command: camalert
+finish-args:
+  # Avalonia 11 draws through X11 (XWayland on a Wayland session)
+  - --socket=x11
+  - --share=ipc
+  - --device=dri
+  # Home Assistant, the MQTT broker and go2rtc in the local network
+  - --share=network
+  # the doorbell chime and live sound
+  - --socket=pulseaudio
+  # the icon in the notification area (StatusNotifierItem)
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # "Start when I sign in": the XDG autostart entry
+  - --filesystem=xdg-config/autostart:create
+build-options:
+  append-path: /usr/lib/sdk/dotnet10/bin
+  append-ld-library-path: /usr/lib/sdk/dotnet10/lib
+  env:
+    DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    DOTNET_NOLOGO: 'true'
+    DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/doc
+  - /share/man
+  - '*.a'
+  - '*.la'
+modules:
+  - name: ffmpeg
+    config-opts:
+      - --enable-pic
+      - --enable-shared
+      - --disable-static
+      - --disable-doc
+      - --disable-programs
+      - --disable-everything
+      - --enable-decoder=h264,hevc,mjpeg,aac,opus,pcm_alaw,pcm_mulaw,pcm_s16le,adpcm_g726
+      - --enable-parser=h264,hevc,mjpeg,aac,opus
+      - --enable-hwaccel=h264_vaapi,hevc_vaapi
+      - --enable-vaapi
+      - --enable-swscale
+      - --enable-swresample
+    sources:
+      - type: archive
+        url: https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz
+        sha256: 7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3
+  - name: live555
+    buildsystem: simple
+    build-commands:
+      - CXXFLAGS=`sed "s/'/\"/g" /etc/flatpak-builder/defaults.json | jq -r .cxxflags` ; sed -i -e "s|-O2|$CXXFLAGS|" config.linux-with-shared-libraries
+      - ./genMakefiles linux-with-shared-libraries
+      - LDFLAGS=`sed "s/'/\"/g" /etc/flatpak-builder/defaults.json | jq -r .ldflags` ; make -j4 PREFIX=/app LIBDIR=/app/lib install
+      - chmod +x /app/lib/libliveMedia.so* /app/lib/libUsageEnvironment.so* /app/lib/libBasicUsageEnvironment.so* /app/lib/libgroupsock.so*
+    cleanup:
+      - /bin
+    sources:
+      - type: archive
+        url: https://download.videolan.org/contrib/live555/live.2020.11.05.tar.gz
+        sha256: 89bdfba7fd215e16be2c9d46a797bf85c5f7f7c46b53dc8af2d1171a658da5b7
+      - type: patch
+        path: live555-add-pkgconfig-file.patch
+      - type: patch
+        path: live555-nosignal.patch
+  - name: vlc
+    config-opts:
+      - BUILDCC=/usr/bin/gcc -std=gnu99
+      - --disable-static
+      - --disable-qt
+      - --disable-skins2
+      - --disable-lua
+      - --disable-vlc
+      - --disable-a52
+      - --disable-update-check
+      - --disable-nls
+      - --disable-dbus
+      - --disable-xcb-randr
+      - --enable-live555
+      - --enable-avcodec
+      - --enable-swscale
+      - --enable-pulse
+      - --enable-vaapi
+    cleanup:
+      - /bin
+      - /share/applications
+      - /share/icons
+      - /share/metainfo
+      - /share/vlc/lua
+    sources:
+      - type: archive
+        url: https://download.videolan.org/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz
+        sha256: e7cab503d1d7d5849b89d2cf0e1ee60d0ef6d012407791b644b9cfc0cc225fdf
+  - name: camalert
+    buildsystem: simple
+    build-commands:
+      - dotnet publish players/desktop/src/CamAlert.Desktop/CamAlert.Desktop.csproj -c Release -r linux-x64 --self-contained
+        --source ./nuget-sources -p:Version={version} -p:DebugType=none -o /app/lib/camalert
+      - mkdir -p /app/bin && ln -s /app/lib/camalert/CamAlert /app/bin/camalert
+      - install -Dm644 players/desktop/packaging/linux/io.github.kevinrossnl.CamAlert.desktop -t /app/share/applications
+      - install -Dm644 io.github.kevinrossnl.CamAlert.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 players/desktop/src/CamAlert.Desktop/Assets/camalert-256.png /app/share/icons/hicolor/256x256/apps/io.github.kevinrossnl.CamAlert.png
+    sources:
+      - type: git
+        url: https://github.com/kevinrossnl/camalert.git
+        tag: v{version}
+      - nuget-sources.json
+      - type: file
+        path: io.github.kevinrossnl.CamAlert.metainfo.xml

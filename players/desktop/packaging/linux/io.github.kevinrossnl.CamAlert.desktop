@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=CamAlert
+GenericName=Camera alerts
+Comment=Shows your IP cameras on top of everything when Home Assistant asks
+Comment[nl]=Toont je IP-camera's bovenop alles als Home Assistant erom vraagt
+Comment[de]=Zeigt deine IP-Kameras über allem an, wenn Home Assistant darum bittet
+Exec=camalert
+Icon=io.github.kevinrossnl.CamAlert
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=camera;doorbell;go2rtc;Home Assistant;
+StartupWMClass=CamAlert
+SingleMainWindow=true

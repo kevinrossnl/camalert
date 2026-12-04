@@ -34,3 +34,4 @@ players/desktop/**/obj/
 /.dotnet/
 /desktop-test-results/
 /desktop-shots/
+/appstream.txt

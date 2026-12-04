@@ -126,7 +126,10 @@ print("commit history: %d problems" % len(bad)); sys.exit(1 if bad else 0)'
     python3 tools/build_desktop.py dist dist
     python3 tools/build_desktop.py flatpak dist/flatpak   # the Flathub files (#145), NuGet sources included
     if command -v appstreamcli > /dev/null; then
-      appstreamcli validate --no-net dist/flatpak/io.github.kevinrossnl.CamAlert.metainfo.xml
+      # errors fail; warnings of an older appstream (Debian 12 does not know <developer> or <branding>) are only shown
+      appstreamcli validate --no-net dist/flatpak/io.github.kevinrossnl.CamAlert.metainfo.xml > appstream.txt 2>&1 || true
+      cat appstream.txt
+      if grep -q "^E:" appstream.txt; then exit 1; fi
       desktop-file-validate players/desktop/packaging/linux/io.github.kevinrossnl.CamAlert.desktop
     fi
     if command -v xvfb-run > /dev/null && ls /usr/lib/*/libvlc.so.5 > /dev/null 2>&1; then

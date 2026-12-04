@@ -11,4 +11,3 @@ Terminal=false
 Categories=AudioVideo;Video;
 Keywords=camera;doorbell;go2rtc;Home Assistant;
 StartupWMClass=CamAlert
-SingleMainWindow=true

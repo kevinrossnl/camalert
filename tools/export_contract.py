@@ -191,7 +191,8 @@ SETTINGS_FILE_NAME = settingsfile.FILE_NAME  # the name every player uses (#13)
 def settings_file_data():
     """#134: what the Kotlin port of camalert_core.settingsfile needs."""
     return {"format": settingsfile.FORMAT, "format_version": settingsfile.FORMAT_VERSION,
-            "secret_ids": list(settingsfile.SECRET_IDS), "file_name": SETTINGS_FILE_NAME,
+            "secret_ids": list(settingsfile.SECRET_IDS), "address_ids": list(settingsfile.ADDRESS_IDS),
+            "file_name": SETTINGS_FILE_NAME,
             "known_ids": [s.id for s in schema.SETTINGS],
             "renamed_v1": schema.RENAMED_V1.get(PLATFORM, {}),
             "texts": {"not_a_file": settingsfile.NOT_A_FILE, "too_new": settingsfile.TOO_NEW}}
@@ -204,7 +205,9 @@ def _settings_file_reference():
     current.update({"server": "http://192.168.1.10:1984", "camera": "front_door", "duration": 45,
                     "mqtt_password": "secret1", "token": "tok3n", "wizard_done": True})
     exports = []
-    for values, secrets, player in ((current, False, "Living room"), (current, True, None),
+    login = dict(current, server="http://viewer:%s@192.168.1.10:1984" % "password", titles="garden=G@rden",
+                 more_servers="viewer:a/%s@192.168.1.11:1984" % "password", frigate_url="http://192.168.1.12:5000/?token=secret2")
+    for values, secrets, player in ((current, False, "Living room"), (current, True, None), (login, False, None), (login, True, None),
                                     ({"duration": "abc", "dnd": "yes", "from_time": "7:5"}, False, None)):
         doc = settingsfile.export(values, PLATFORM, secrets=secrets, player=player, created=1795000000)
         exports.append({"values": values, "secrets": secrets, "player": player, "out": doc})

@@ -47,7 +47,7 @@ class Wizard(object):
         self.session, self.on_close = session, on_close
         self.found, self.server, self.cameras, self.camera = [], None, [], None
         self.stop = threading.Event()
-        self.searching = None
+        self.searching, self.search_ended = None, False
         self.finished = False
 
     # --- step 1: go2rtc ---------------------------------------------------------------------------------------------
@@ -57,16 +57,19 @@ class Wizard(object):
         threads.deferToThread(search, self.stop).addCallbacks(self.search_done, lambda err: self.search_done([]))
 
     def search_closed(self, *ret):
-        if self.searching is not None:  # closed with OK / EXIT before the search ended: use what was found
-            self.searching = None
-            self.stop.set()
+        """The message is gone: the search ended, or the viewer closed it. Only now the list can open: Enigma2 closes
+        a screen a moment after close(), and would close a list that was opened in the meantime."""
+        self.searching = None
+        self.stop.set()  # closed before the search ended: it gives what it found so far
+        if self.search_ended:
+            self.choose_server()
 
     def search_done(self, found):
+        self.found, self.search_ended = found or [], True
         if self.searching is not None:
-            box, self.searching = self.searching, None
-            box.close()
-        self.found = found or []
-        self.choose_server()
+            self.searching.close()  # goes on in search_closed()
+        else:
+            self.choose_server()
 
     def choose_server(self):
         choices = [("%s (%s)" % (srv, _("%d cameras") % len(cams)), ("server", srv, cams)) for srv, cams in self.found]
@@ -133,10 +136,11 @@ class Wizard(object):
             return self.finish()
         from .display import Controller
         self.camera = choice[1]
-        if Controller.instance is not None:
-            Controller.instance.show(self.camera, 15, "photo", "high", source=TEST_SOURCE)  # preview
         self.session.openWithCallback(self.camera_confirmed, MessageBox, _("Is this the right camera?"),
                                       MessageBox.TYPE_YESNO)
+        # after the question: a window that opens while no menu is open takes the remote control (OK = live)
+        if Controller.instance is not None:
+            Controller.instance.show(self.camera, 15, "photo", "high", source=TEST_SOURCE)  # preview
 
     def camera_confirmed(self, yes):
         from .display import Controller

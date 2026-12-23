@@ -52,6 +52,51 @@ class TestSetupScreen(unittest.TestCase):
         s = self.open()
         self.assertTrue(any(t.startswith("No valid go2rtc address. ") for t in s.help_texts))
 
+    def test_typing_a_number_keeps_the_list(self):
+        """A new list at every digit marked the whole number again, so each digit replaced the one before."""
+        self.c.mqtt_enabled.value = True
+        s = self.session.open(self.ca.setup.CamAlertSetup, "home_assistant")
+        s.shown = True  # Enigma2 itself sets this on every screen that it shows
+        before = s["config"].list
+        self.c.mqtt_port.value = 18
+        s.on_change()
+        self.assertIs(s["config"].list, before)
+        self.c.mqtt_enabled.value = False  # hides the other MQTT settings: that does need a new list
+        s.on_change()
+        self.assertIsNot(s["config"].list, before)
+        self.assertNotIn(self.c.mqtt_port, [row[1] for row in s["config"].list])
+
+    def test_help_of_the_address_follows_what_is_typed(self):
+        s = self.open()
+        self.c.server.value = "ftp://x"
+        s.on_change()
+        self.assertTrue(any(t.startswith("No valid go2rtc address. ") for t in s.help_texts))
+
+    def test_frigate_starts_mqtt_again(self):
+        """The topics of Frigate are only asked for when CamAlert connects to the broker."""
+        self.c.mqtt_enabled.value = True
+        for name in ("frigate_enabled", "frigate_prefix"):
+            for el in self.c.content.items.values():
+                el.isChanged = lambda el=el, old=el.value: el.value != old
+            started = []
+            self.ca.setup.mqtt.start = lambda: started.append(name)
+            s = self.open()
+            getattr(self.c, name).value = True if name == "frigate_enabled" else "nvr"
+            s.save()
+            self.assertEqual(started, [name])
+
+    def test_lists_say_that_there_are_no_cameras(self):
+        """OK on a list of cameras did nothing when go2rtc had none, and the mosaic lost its cameras."""
+        self.c.mosaic.value = "front_door,garden"
+        s = self.open()
+        s.map_setting = "orientation"
+        for fn in (s.choose_camera, s.choose_title_camera, s.choose_map_camera, s.choose_mosaic):
+            n = len(self.session.opened)
+            fn([])
+            self.assertEqual(len(self.session.opened), n + 1, fn.__name__)
+            self.assertEqual(type(self.session.opened[-1]).__name__, "MessageBox")
+        self.assertEqual(self.c.mosaic.value, "front_door,garden")
+
     def test_configured_address_is_not_asked_for(self):
         s = self.open()
         for fn in s.onLayoutFinish:

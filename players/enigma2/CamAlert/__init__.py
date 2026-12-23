@@ -2,6 +2,7 @@
 # CamAlert - show IP cameras (via go2rtc) on an Enigma2 receiver.
 # Copyright (C) 2026 CamAlert developers. Licensed under the GNU GPL v2 (see LICENSE).
 import gettext
+import time
 
 from Components.Language import language
 from Tools.Directories import resolveFilename, SCOPE_PLUGINS
@@ -92,6 +93,12 @@ def PRIORITIES():
     return [("normal", _("Normal")), ("high", _("High (doorbell)")), ("alarm", _("Alarm"))]
 
 
+def _clock(hour):
+    """Default of a ConfigClock: a moment that is this hour in local time. (Seconds since midnight are a moment in
+    UTC: 07:00 became 08:00 in Amsterdam.)"""
+    return time.mktime((2000, 1, 1, hour, 0, 0, 0, 0, -1))
+
+
 def _add(name, factory):
     """Adds a setting. A broken saved value (e.g. edited by hand) must never stop the plugin from loading:
     then the saved value is dropped and the default is used."""
@@ -140,8 +147,8 @@ _add("pause_tv", lambda: ConfigYesNo(default=False))
 _add("live_volume", lambda: ConfigSelectionNumber(0, 100, 10, default=100))
 _add("skip_recording", lambda: ConfigYesNo(default=False))
 _add("limit_hours", lambda: ConfigYesNo(default=False))
-_add("from_time", lambda: ConfigClock(default=7 * 3600))
-_add("until_time", lambda: ConfigClock(default=23 * 3600))
+_add("from_time", lambda: ConfigClock(default=_clock(7)))
+_add("until_time", lambda: ConfigClock(default=_clock(23)))
 _add("verify_ssl", lambda: ConfigYesNo(default=True))
 _add("api_https", lambda: ConfigYesNo(default=False))
 _add("http_port", lambda: ConfigNumber(default=8099))

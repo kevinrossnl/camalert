@@ -419,6 +419,9 @@ msgstr ""
 msgid "every %s seconds"
 msgstr ""
 
+msgid "go2rtc has no cameras configured."
+msgstr ""
+
 msgid "Choose camera"
 msgstr ""
 
@@ -426,9 +429,6 @@ msgid "Install python3-pillow to turn or mirror images:\nopkg install python3-pi
 msgstr ""
 
 msgid "Could not reach go2rtc:\n%s"
-msgstr ""
-
-msgid "go2rtc has no cameras configured."
 msgstr ""
 
 msgid "Camera names"

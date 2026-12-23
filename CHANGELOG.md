@@ -52,6 +52,24 @@ actions and blueprint inputs stay backwards compatible.
 
 ### Fixed
 
+- **Enigma2:** "Only between certain times" starts with 07:00 to 23:00 in every time zone; outside UTC the times were
+  shifted (#152).
+- **Enigma2:** an answer that is no picture (empty, a web page, damaged) says "Camera not reachable" instead of an empty
+  window (#153).
+- **HTTP API:** an access token with a letter like é works; every request gave an internal error (#154).
+- **Settings export:** without passwords, an address with a login (`http://user:password@...`) is left out too, on
+  every player (#155).
+- **Enigma2:** switching Frigate on works at once, without a restart (#156).
+- **Enigma2:** a port number can be typed with the number keys (#157).
+- **Enigma2:** the picture in the window no longer stands still when nothing else happens on the receiver (#158).
+- **Enigma2:** the lists for camera names, orientation, refresh and mosaic say so when go2rtc has no cameras; the
+  mosaic keeps its cameras (#159).
+- **Enigma2:** the titles of notifications and of the tour fit with extra large text (#160).
+- **Enigma2:** removing the package also removes the backups of the settings, because they hold passwords, and the key
+  and certificate it made for https (#161). The settings themselves and the channel list stay.
+- **Enigma2:** the first-start wizard goes on after searching for go2rtc; it disappeared (#164). OK on "Is this the right
+  camera?" answers the question instead of opening the live view (#165).
+- **Enigma2:** an access token in the address of a request is no longer in the debug log of Enigma2 (#162).
 - **Browser extension and web player:** an alert that came in just after the name or the go2rtc address was changed
   could get lost, or show no picture: the player closed its connection to Home Assistant for a moment to sign on
   again. It now stays connected (#163).

@@ -122,7 +122,7 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         self.help_texts = []
         self["description"] = Label("")
         self["footnote"] = Label("CamAlert %s" % __version__)
-        ConfigListScreen.__init__(self, [], session=session, on_change=self.build)
+        ConfigListScreen.__init__(self, [], session=session, on_change=self.value_changed)
         self["key_red"] = StaticText(_("Cancel"))
         self["key_green"] = StaticText(_("Save") if section is None else _("OK"))
         self["key_yellow"] = StaticText(_("Create channel list") if section is None else "")
@@ -171,9 +171,33 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
                 text = "%s. %s" % (problem, text)
         return _(s.label), el, text
 
+    def layout(self, v):
+        """Which lines this screen has with these values, and how many BLUE would add."""
+        expert = bool(config.plugins.camalert.all_settings.value)
+        if self.section is None:
+            shown = settingsui.main_settings("enigma2", v)
+            hidden = sum(settingsui.hidden_expert(section, "enigma2", v) for section in settingsui.sections("enigma2"))
+        else:
+            shown = settingsui.section_settings(self.section, "enigma2", v, expert)
+            hidden = settingsui.hidden_expert(self.section, "enigma2", v)
+        return [s.id for s in shown], hidden, expert
+
+    def value_changed(self):
+        """A key changed a value. Only build the list again when other lines must show: a new list marks the whole
+        value again, so while typing a number every digit would replace the one before."""
+        c = config.plugins.camalert
+        if self.layout(values(c)) != self.lines_shown:
+            self.build()
+            return
+        for i, row in enumerate(self["config"].list):
+            if row[1] is c.server:  # its help says whether the address is good
+                self.help_texts[i] = self.item(schema.BY_ID["server"], c)[2]
+        self.update_help()
+
     def build(self):
         c = config.plugins.camalert
         v = values(c)
+        self.lines_shown = self.layout(v)
         rows, group = [], None
         self.section_rows = {}
         if self.section is None:
@@ -389,9 +413,12 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
                     (_("turned 180 degrees"), "rot180")]
         return [(_("as fast as possible"), "")] + [(_("every %s seconds") % v, v) for v in ("1", "2", "5", "10", "30", "60")]
 
+    def no_cameras(self):
+        self.session.open(MessageBox, _("go2rtc has no cameras configured."), MessageBox.TYPE_WARNING)
+
     def choose_map_camera(self, streams):
         if not streams:
-            return
+            return self.no_cameras()
         setting = getattr(config.plugins.camalert, self.map_setting)
         current = parse_map(setting.value)
         labels = dict((v, l) for l, v in self.map_values())
@@ -431,8 +458,7 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
 
     def choose_camera(self, streams):
         if not streams:
-            self.session.open(MessageBox, _("go2rtc has no cameras configured."), MessageBox.TYPE_WARNING)
-            return
+            return self.no_cameras()
         self.session.openWithCallback(self.camera_chosen, ChoiceBox, title=_("Choose camera"),
                                       list=[(self.titles().get(s, display_name(s)), s) for s in streams])
 
@@ -443,7 +469,7 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
 
     def choose_title_camera(self, streams):
         if not streams:
-            return
+            return self.no_cameras()
         titles = parse_titles(config.plugins.camalert.titles.value)
         self.session.openWithCallback(self.title_camera_chosen, ChoiceBox, title=_("Camera names"),
                                       list=[("%s  ->  %s" % (s, title_for(s, titles)), s) for s in streams])
@@ -470,6 +496,8 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
 
     def choose_mosaic(self, streams):
         """Up to 9 cameras for self.pick_setting (the mosaic, or the radio #149)."""
+        if not streams:
+            return self.no_cameras()
         self.mosaic_pick = [s for s in parse_cams(self.pick_setting.value) if s in streams]
         self.mosaic_all = streams
         self.pick_next()
@@ -504,8 +532,7 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
 
     def bouquet_done(self, changed, count):
         if not count:
-            self.session.open(MessageBox, _("go2rtc has no cameras configured."), MessageBox.TYPE_WARNING)
-            return
+            return self.no_cameras()
         if config.plugins.camalert.mqtt_enabled.value and config.plugins.camalert.mqtt_discovery.value:
             mqtt.announce()
         self.session.open(MessageBox, _("Channel list '%s' with %d cameras created.") % (
@@ -536,7 +563,8 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         c = config.plugins.camalert
         port_changed = c.http_port.isChanged() or c.api_https.isChanged()
         mqtt_changed = any(x.isChanged() for x in (c.mqtt_enabled, c.mqtt_host, c.mqtt_port, c.mqtt_user, c.mqtt_password,
-                                                   c.mqtt_discovery, c.mqtt_name, c.source, c.server))
+                                                   c.mqtt_discovery, c.mqtt_name, c.source, c.server,
+                                                   c.frigate_enabled, c.frigate_prefix))  # its topics
         for x in self["config"].list:
             x[1].save()
         config.plugins.camalert.titles.save()

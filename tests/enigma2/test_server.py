@@ -7,6 +7,7 @@ this file checks what only the Twisted adapter does: headers, the threaded camer
 import unittest
 
 import _paths  # noqa: F401
+from enigma2.harness import e2fake
 from contract.adapters import Enigma2Adapter, FakeTwistedRequest, Request
 from fakes.controller import RecordingController
 
@@ -97,6 +98,17 @@ class TestEnigma2Server(unittest.TestCase):
         self.assertEqual(popups[-1][1][0], "Settings received from Home Assistant")
         st = self.a.call(Request("/camalert/status", settings={"server": "http://192.168.1.10:1984"})).body
         self.assertTrue(st["configured"])
+
+
+class TestAccessLog(unittest.TestCase):
+    def test_requests_are_not_in_the_log_of_enigma2(self):
+        """Twisted writes the whole address of every request in the debug log of Enigma2, with ?token=... in it."""
+        ca = e2fake.install("openatv").camalert
+        try:
+            site = ca.server.site_of(object())
+            self.assertIsNone(site.log(None))  # Twisted's own log() would need a request
+        finally:
+            e2fake.uninstall()
 
 
 if __name__ == "__main__":

@@ -420,6 +420,9 @@ msgstr "180 graden gedraaid"
 msgid "every %s seconds"
 msgstr "elke %s seconden"
 
+msgid "go2rtc has no cameras configured."
+msgstr "Er staan geen camera's in go2rtc."
+
 msgid "Choose camera"
 msgstr "Camera kiezen"
 
@@ -428,9 +431,6 @@ msgstr "Installeer python3-pillow om beelden te draaien of spiegelen:\nopkg inst
 
 msgid "Could not reach go2rtc:\n%s"
 msgstr "go2rtc is niet bereikbaar:\n%s"
-
-msgid "go2rtc has no cameras configured."
-msgstr "Er staan geen camera's in go2rtc."
 
 msgid "Camera names"
 msgstr "Cameranamen"

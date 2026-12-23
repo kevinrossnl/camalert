@@ -89,7 +89,8 @@ def token_ok(expected, given):
     import hmac
     if not expected:
         return True
-    return bool(given) and hmac.compare_digest(str(expected), str(given))
+    # as bytes: compare_digest refuses text with letters outside ASCII
+    return bool(given) and hmac.compare_digest(str(expected).encode("utf-8", "replace"), str(given).encode("utf-8", "replace"))
 
 
 class RateLimiter(object):

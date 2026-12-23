@@ -28,6 +28,12 @@ object SettingsFile {
     private fun meta(data: CoreData) = data.raw["settings_file"] as Map<String, Any?>
     fun fileName(data: CoreData = CoreData.load()) = meta(data)["file_name"] as String
     fun secretIds(data: CoreData = CoreData.load()) = (meta(data)["secret_ids"] as List<String>).toSet()
+    private fun addressIds(data: CoreData) = (meta(data)["address_ids"] as List<String>).toSet()
+
+    /** A login (user:password@) or a token in an address (settingsfile.has_login): any @ in an address counts. */
+    fun hasLogin(id: String, value: Any?, data: CoreData = CoreData.load()): Boolean =
+        value is String && ("://" in value || id in addressIds(data)) && ("@" in value || Obs.redact(value) != value)
+
     /** The English reason texts (translated by the app through the catalogue). */
     fun texts(data: CoreData = CoreData.load()) = meta(data)["texts"] as Map<String, String>
 
@@ -45,6 +51,8 @@ object SettingsFile {
         for (s in exported(data)) {
             if (s.id in secret && !secrets) continue
             out[s.id] = try { s.coerce(if (s.id in values) values[s.id] else s.default) } catch (e: Exception) { s.default }
+            // an address with user:password@ is a secret too; without it an import keeps the one of the player
+            if (!secrets && hasLogin(s.id, out[s.id], data)) out.remove(s.id)
         }
         val m = meta(data)
         val doc = linkedMapOf<String, Any?>("format" to m["format"], "format_version" to m["format_version"],

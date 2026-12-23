@@ -2046,6 +2046,11 @@
   ]
  },
  "settings_file": {
+  "address_ids": [
+   "server",
+   "more_servers",
+   "frigate_url"
+  ],
   "file_name": "camalert-settings.json",
   "format": "camalert-settings",
   "format_version": 1,

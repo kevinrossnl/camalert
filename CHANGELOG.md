@@ -7,6 +7,33 @@ actions and blueprint inputs stay backwards compatible.
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-24
+
+This release only repairs faults.
+
+### Security
+
+- **Enigma2 (1.0.0 to 1.4.1):** if a request to CamAlert had the access token in its address (`?token=...`), that token
+  could end up in the debug log of Enigma2. It no longer does. If you shared such a log, choose a new access token. Home
+  Assistant and other callers that send the token in the `X-CamAlert-Token` header were not affected.
+- **Enigma2 and Kodi (1.3.0 to 1.4.1):** a settings export without passwords still held a login that was part of an
+  address, such as `http://user:password@...` for go2rtc or Frigate. Such an address is now left out. If you shared an
+  exported file with a login in an address, change that password.
+
+### Fixed
+
+- **Enigma2:** the picture in the camera window could stand still when nothing else happened on the receiver.
+- **Enigma2:** the first-start wizard disappeared after searching for go2rtc, and OK on "Is this the right camera?"
+  opened the live view.
+- **Enigma2:** "Only between certain times" starts with 07:00 to 23:00 in every time zone.
+- **Enigma2:** switching Frigate on works without a restart, and a port number can be typed with the number keys.
+- **Enigma2:** clear messages when a camera sends no picture or go2rtc has no cameras; titles fit with extra large text.
+- **Enigma2:** removing the package also removes the backups of the settings, because they hold passwords, and the key
+  and certificate CamAlert made for https. Your settings, the camera channel list and your own camera files stay.
+- **Enigma2 and Kodi:** an access token with a letter like é works.
+
+The Android TV app, the browser extension, the web player and the Home Assistant integration have no changes.
+
 ## [1.4.1] - 2026-11-29
 
 ### Fixed
@@ -435,7 +462,8 @@ device (Kodi 19 or newer), controlled by Home Assistant, MQTT, Frigate, UniFi Pr
 - Every player and the Home Assistant integration in English, Dutch, German, French, Italian and Polish, from one
   master catalogue with a shared glossary ([Translating](docs/dev/translating.md)).
 
-[Unreleased]: https://github.com/kevinrossnl/camalert/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/kevinrossnl/camalert/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.2
 [1.4.1]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.1
 [1.4.0]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.0
 [1.3.1]: https://github.com/kevinrossnl/camalert/releases/tag/v1.3.1

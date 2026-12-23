@@ -1,2 +1,5 @@
 # Home Assistant runtime tests (#33), latest Home Assistant: Python 3.14. Raise both pins together.
 pytest-homeassistant-custom-component==0.13.375
+# the version Home Assistant 2026.10 itself uses (package_constraints.txt): newer ones lack what the package above
+# patches (#150). Raise it together with that pin.
+habluetooth==7.1.2

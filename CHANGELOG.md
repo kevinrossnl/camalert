@@ -7,6 +7,8 @@ actions and blueprint inputs stay backwards compatible.
 
 ## [Unreleased]
 
+## [1.5.0] - YYYY-MM-DD
+
 ### Added
 
 - **Enigma2:** cameras during radio: while a radio station plays, the TV shows your cameras instead of the radio
@@ -52,25 +54,9 @@ actions and blueprint inputs stay backwards compatible.
 
 ### Fixed
 
-- **Enigma2:** "Only between certain times" starts with 07:00 to 23:00 in every time zone; outside UTC the times were
-  shifted (#152).
-- **Enigma2:** an answer that is no picture (empty, a web page, damaged) says "Camera not reachable" instead of an empty
-  window (#153).
-- **HTTP API:** an access token with a letter like é works; every request gave an internal error (#154).
-- **Settings export:** without passwords, an address with a login (`http://user:password@...`) is left out too, on
-  every player (#155).
-- **Enigma2:** switching Frigate on works at once, without a restart (#156).
-- **Enigma2:** a port number can be typed with the number keys (#157).
-- **Enigma2:** the picture in the window no longer stands still when nothing else happens on the receiver (#158).
-- **Enigma2:** the lists for camera names, orientation, refresh and mosaic say so when go2rtc has no cameras; the
-  mosaic keeps its cameras (#159).
-- **Enigma2:** the titles of notifications and of the tour fit with extra large text (#160).
-- **Enigma2:** removing the package also removes the backups of the settings, because they hold passwords, and the key
-  and certificate it made for https (#161), the camera channel list, and `camalert_devices.conf` with the logins of
-  cameras (#167). The settings themselves and `camalert_cameras.conf` stay; an update keeps everything.
-- **Enigma2:** the first-start wizard goes on after searching for go2rtc; it disappeared (#164). OK on "Is this the right
-  camera?" answers the question instead of opening the live view (#165).
-- **Enigma2:** an access token in the address of a request is no longer in the debug log of Enigma2 (#162).
+- **Enigma2:** removing the package also removes the camera channel list, when it is still as CamAlert made it. A list
+  with changes of your own stays, and so do `camalert_devices.conf` and `camalert_cameras.conf`; the package says that
+  they can hold passwords (#167).
 - **Browser extension and web player:** an alert that came in just after the name or the go2rtc address was changed
   could get lost, or show no picture: the player closed its connection to Home Assistant for a moment to sign on
   again. It now stays connected (#163).
@@ -78,6 +64,33 @@ actions and blueprint inputs stay backwards compatible.
   now says the port is used for live view in the RTSP format, as in Kodi (#133).
 - **Enigma2:** after an update from Home Assistant the TV stayed black (no picture, no sound) once the receiver was
   switched on, until a reboot. The receiver now goes back to standby only once its main screen is up (#141).
+
+## [1.4.2] - 2026-12-24
+
+This release only repairs faults.
+
+### Security
+
+- **Enigma2 (1.0.0 to 1.4.1):** if a request to CamAlert had the access token in its address (`?token=...`), that token
+  could end up in the debug log of Enigma2. It no longer does. If you shared such a log, choose a new access token. Home
+  Assistant and other callers that send the token in the `X-CamAlert-Token` header were not affected.
+- **Enigma2 and Kodi (1.3.0 to 1.4.1):** a settings export without passwords still held a login that was part of an
+  address, such as `http://user:password@...` for go2rtc or Frigate. Such an address is now left out. If you shared an
+  exported file with a login in an address, change that password.
+
+### Fixed
+
+- **Enigma2:** the picture in the camera window could stand still when nothing else happened on the receiver.
+- **Enigma2:** the first-start wizard disappeared after searching for go2rtc, and OK on "Is this the right camera?"
+  opened the live view.
+- **Enigma2:** "Only between certain times" starts with 07:00 to 23:00 in every time zone.
+- **Enigma2:** switching Frigate on works without a restart, and a port number can be typed with the number keys.
+- **Enigma2:** clear messages when a camera sends no picture or go2rtc has no cameras; titles fit with extra large text.
+- **Enigma2:** removing the package also removes the backups of the settings, because they hold passwords, and the key
+  and certificate CamAlert made for https. Your settings, the camera channel list and your own camera files stay.
+- **Enigma2 and Kodi:** an access token with a letter like é works.
+
+The Android TV app, the browser extension, the web player and the Home Assistant integration have no changes.
 
 ## [1.4.1] - 2026-11-29
 
@@ -507,7 +520,9 @@ device (Kodi 19 or newer), controlled by Home Assistant, MQTT, Frigate, UniFi Pr
 - Every player and the Home Assistant integration in English, Dutch, German, French, Italian and Polish, from one
   master catalogue with a shared glossary ([Translating](docs/dev/translating.md)).
 
-[Unreleased]: https://github.com/kevinrossnl/camalert/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/kevinrossnl/camalert/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/kevinrossnl/camalert/releases/tag/v1.5.0
+[1.4.2]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.2
 [1.4.1]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.1
 [1.4.0]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.0
 [1.3.1]: https://github.com/kevinrossnl/camalert/releases/tag/v1.3.1

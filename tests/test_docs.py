@@ -170,9 +170,11 @@ class TestDocs(unittest.TestCase):
         self.assertEqual([c for c in claims if c[1] != "19"], [])
 
     def test_release_download_links_match_the_version(self):
-        """#80: example downloads of a fixed release (outside CHANGELOG.md) name the current version, so an install
-        command copied from the docs installs the latest release."""
-        ver = re.search(r'__version__ = "([^"]+)"', open(os.path.join(_paths.ENIGMA2, "__init__.py")).read()).group(1)
+        """#80: example downloads of a fixed release (outside CHANGELOG.md) name the latest release, so an install
+        command copied from the docs works: the first section of the changelog with a date (a version that is still
+        being made has YYYY-MM-DD)."""
+        with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
+            ver = re.search(r"^## \[([\d.]+)\] - \d{4}-\d{2}-\d{2}$", f.read(), re.M).group(1)
         found, bad = 0, []
         for path in doc_files():
             if rel(path) == "CHANGELOG.md":

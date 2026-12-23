@@ -53,6 +53,7 @@ STILL = "/tmp/camalert-still.jpg"  # still picture of a live view that is openin
 # Opening a stream holds Enigma2 (and the Python threads) for about 2.5 s, so the live view first shows its still
 # picture and starts the stream after it, or after STILL_WAIT_SECONDS without a picture (#91).
 STILL_WAIT_SECONDS = 1.5
+NO_PICTURE = "the answer is not a picture"  # for the log: a web page, an empty or a cut off file
 STILL_DRAW_MS = 100  # time to draw the still before the stream takes the box
 # ◀ ▶ ▲ ▼ in key hints: skin fonts rarely have them, Enigma2 draws them with its fallback font (openATV, OpenPLi:
 # /usr/share/fonts/fallback.font). Without that font the hints use < > ^ v.
@@ -447,10 +448,7 @@ class Tile(object):
         self.busy = False
         if not getattr(self.screen, "active", False) or not self.url:
             return
-        if self.failures >= 2 or self.first:
-            set_error(self.screen, self.error_key, self.key, False)
-        self.first = False
-        self.failures = 0
+        drawn = False
         try:
             self.picload.setPara((self.size[0], self.size[1], 1, 1, False, 1, "#ff000000"))
             if self.picload.startDecode(self.path, 0, 0, False) == 0:
@@ -459,18 +457,28 @@ class Tile(object):
                     if self.masks:
                         self.masks.place(self.stream, self.box, jpeg_file_size(self.path))
                     self.screen[self.key].instance.setPixmap(ptr)
+                    drawn = True
         except Exception as e:
             log("mosaic tile failed:", e)
+        if not drawn:
+            return self.no_picture(NO_PICTURE)
+        if self.failures >= 2 or self.first:
+            set_error(self.screen, self.error_key, self.key, False)
+        self.first = False
+        self.failures = 0
         reactor.callLater(delay_for(self.stream, 0.3), self.fetch)
 
     def failed(self, err):
         self.busy = False
+        self.no_picture(err.getErrorMessage())
+
+    def no_picture(self, why):
         self.failures += 1
         if not getattr(self.screen, "active", False) or not self.url:
             return
         if self.failures == 2:  # a dimmed tile with text instead of a frozen or black picture (#49)
             STATS["unreachable"] += 1
-            log("tile %s: camera not reachable: %s" % (self.stream, err.getErrorMessage()), level="verbose")
+            log("tile %s: camera not reachable: %s" % (self.stream, why), level="verbose")
             set_error(self.screen, self.error_key, self.key, True)
         reactor.callLater(3, self.fetch)
 
@@ -679,12 +687,7 @@ class PhotoWindow(Screen):
         self.busy = False
         if not getattr(self, "active", False):  # window closed meanwhile (Enigma2 clears closed screens)
             return
-        if self.failures >= 2:
-            self["title"].setText(self.title_text)
-        if self.failures >= 2 or self.first:
-            set_error(self, "error", "photo", False)
-        self.first = False
-        self.failures = 0
+        drawn = False
         try:
             self.picload.setPara((self.size[0], self.size[1], 1, 1, False, 1, "#ff000000"))
             if self.picload.startDecode(PHOTO, 0, 0, False) == 0:
@@ -692,15 +695,27 @@ class PhotoWindow(Screen):
                 if ptr is not None:
                     self.masks.place(self.stream, self.box, jpeg_file_size(PHOTO))  # before the picture (#11)
                     self["photo"].instance.setPixmap(ptr)
+                    drawn = True
         except Exception as e:
             log("showing photo failed:", e)
+        if not drawn:
+            return self.no_picture(NO_PICTURE)
+        if self.failures >= 2:
+            self["title"].setText(self.title_text)
+        if self.failures >= 2 or self.first:
+            set_error(self, "error", "photo", False)
+        self.first = False
+        self.failures = 0
         reactor.callLater(delay_for(self.stream), self.fetch)
 
     def failed(self, err):
         self.busy = False
+        self.no_picture(err.getErrorMessage())
+
+    def no_picture(self, why):
         self.failures += 1
         if self.failures == 1:
-            log("snapshot failed:", err.getErrorMessage())
+            log("snapshot failed:", why)
         if not getattr(self, "active", False):
             return
         if self.failures == 2:  # show it instead of a black or frozen window
@@ -795,12 +810,12 @@ class NotifyWindow(Screen):
         f = size.width() / 1920.0
         self.skin = """<screen name="CamAlertNotify" position="%d,%d" size="%d,%d" flags="wfNoBorder" backgroundColor="#ff000000" zPosition="10">
             <eLabel position="0,0" size="%d,%d" backgroundColor="#202020" zPosition="0" />
-            <widget name="title" position="%d,0" size="%d,%d" font="Regular;%d" foregroundColor="#ffffff" backgroundColor="#202020" valign="center" zPosition="2" />
+            <widget name="title" position="%d,0" size="%d,%d" font="Regular;%d" foregroundColor="#ffffff" backgroundColor="#202020" valign="center" noWrap="1" zPosition="2" />
             <widget name="photo" position="0,%d" size="%d,%d" alphatest="off" zPosition="1" />
             %s
             %s
         </screen>""" % (x, y, w, h + t, w, h + t, int(10 * f), w - int(20 * f), t,
-                        title_font(c.title_size.value, size.width(), text_size()),
+                        fit_font(text, w - int(20 * f), title_font(c.title_size.value, size.width(), text_size())),
                         t, w, h, error_widget("error", 0, t, w, h, f), mask_skin("mask", 3))
         Screen.__init__(self, session)
         self.stream, self.url, self.size = stream, url, (w, h)
@@ -826,7 +841,7 @@ class NotifyWindow(Screen):
     def loaded(self, _path):
         if not getattr(self, "active", False):
             return
-        set_error(self, "error", "photo", False)
+        drawn = False
         try:
             self.picload.setPara((self.size[0], self.size[1], 1, 1, False, 1, "#ff000000"))
             if self.picload.startDecode(self.path, 0, 0, False) == 0:
@@ -834,8 +849,12 @@ class NotifyWindow(Screen):
                 if ptr is not None:
                     self.masks.place(self.stream, self.box, jpeg_file_size(self.path))  # #11
                     self["photo"].instance.setPixmap(ptr)
+                    drawn = True
         except Exception as e:
             log("notification photo failed:", e)
+        if not drawn:
+            log("notification snapshot failed:", NO_PICTURE, level="verbose")
+        set_error(self, "error", "photo", not drawn)
 
     def failed(self, err):
         if getattr(self, "active", False):
@@ -1017,19 +1036,20 @@ class TourScreen(Screen, HelpBase):
     GREEN or PLAY = live, EXIT = close."""
 
     def __init__(self, session, cams, interval):
+        self.cams, self.index, self.hold, self.interval = cams, 0, False, interval
         size = getDesktop(0).size()
         sw, sh = size.width(), size.height()
         f = sw / 1920.0
+        font = fit_font(self.longest_title(), sw - int(60 * f), int(30 * tf(f)))
         self.skin = """<screen name="CamAlertTour" position="0,0" size="%d,%d" flags="wfNoBorder" backgroundColor="#000000">
             <widget name="tile0" position="0,0" size="%d,%d" alphatest="off" />
             %s
             %s
-            <widget name="title" position="%d,%d" size="%d,%d" font="Regular;%d" foregroundColor="#ffffff" backgroundColor="#202020" zPosition="5" />
+            <widget name="title" position="%d,%d" size="%d,%d" font="Regular;%d" foregroundColor="#ffffff" backgroundColor="#202020" noWrap="1" zPosition="5" />
         </screen>""" % (sw, sh, sw, sh, error_widget("error0", 0, 0, sw, sh, f), mask_skin("mask", 3), int(30 * f), int(20 * f), sw - int(60 * f),
-                        int(46 * tf(f)), int(30 * tf(f)))
+                        int(46 * tf(f)), font)
         Screen.__init__(self, session)
         init_help(self)
-        self.cams, self.index, self.hold, self.interval = cams, 0, False, interval
         self["tile0"] = Pixmap()
         self["error0"] = Label("")
         self.masks = Masks(self)  # #11
@@ -1045,6 +1065,13 @@ class TourScreen(Screen, HelpBase):
         self.onShown.append(self.started)
         self.onClose.append(self.stopped)
 
+    def title_of(self, index, hold):
+        name, title, _url = self.cams[index]
+        return " %s " % with_hint(present.tour_status(title, index + 1, len(self.cams), hold, _), hint("tour", name))
+
+    def longest_title(self):
+        return max((self.title_of(i, hold) for i in range(len(self.cams)) for hold in (False, True)), key=len)
+
     def current_camera(self):
         return self.cams[self.index][0] if self.cams else None
 
@@ -1059,9 +1086,8 @@ class TourScreen(Screen, HelpBase):
         unregister_fullscreen(self)
 
     def load(self):
-        name, title, url = self.cams[self.index]
-        self["title"].setText(" %s " % with_hint(present.tour_status(title, self.index + 1, len(self.cams), self.hold, _),
-                                                  hint("tour", name)))
+        name, _title, url = self.cams[self.index]
+        self["title"].setText(self.title_of(self.index, self.hold))
         size = getDesktop(0).size()
         url = url.replace("width=640", "width=1280") if "/api/frame.jpeg" in url else url
         self.tile = Tile(self, "tile0", name, url, (size.width(), size.height()), None, self.masks)
@@ -1564,6 +1590,9 @@ class Controller(object):
     def warm_tick(self):
         """#111: ready cameras get a warm MJPEG feed while CamAlert is on and the receiver is not in standby."""
         from Screens.Standby import inStandby
+        # Enigma2 takes a delayed call that is due within a millisecond for "nothing to do" and then sleeps until
+        # something else happens; waking it here limits that to a second (else the picture can stand still).
+        reactor.wakeUp()
         c = config.plugins.camalert
         on = c.enabled.value and inStandby is None and c.source.value == "go2rtc"
         try:

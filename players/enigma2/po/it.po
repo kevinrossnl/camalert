@@ -414,6 +414,9 @@ msgstr "ruotato di 180 gradi"
 msgid "every %s seconds"
 msgstr "ogni %s secondi"
 
+msgid "go2rtc has no cameras configured."
+msgstr "Nessuna telecamera configurata in go2rtc."
+
 msgid "Choose camera"
 msgstr "Scegliere la telecamera"
 
@@ -422,9 +425,6 @@ msgstr "Installare python3-pillow per ruotare o specchiare le immagini:\nopkg in
 
 msgid "Could not reach go2rtc:\n%s"
 msgstr "Impossibile raggiungere go2rtc:\n%s"
-
-msgid "go2rtc has no cameras configured."
-msgstr "Nessuna telecamera configurata in go2rtc."
 
 msgid "Camera names"
 msgstr "Nomi delle telecamere"

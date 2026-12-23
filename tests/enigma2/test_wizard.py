@@ -24,7 +24,9 @@ class TestEnigma2Wizard(unittest.TestCase):
             return s
         self.session.openWithCallback = owc
         self.shown = []
-        self.ctl.show = lambda *a, **kw: self.shown.append((a, kw)) or "show"
+        self.open_at_show = []  # what was opened last when a camera was shown: that one has the remote control
+        self.ctl.show = lambda *a, **kw: (self.open_at_show.append(type(self.session.opened[-1]).__name__),
+                                          self.shown.append((a, kw))) and "show"
         self.ctl.hide = lambda *a, **kw: None
         self.c = self.env.config.plugins.camalert
         core = self.p.wizard.core
@@ -48,7 +50,12 @@ class TestEnigma2Wizard(unittest.TestCase):
         self.p.plugin.main(self.session)
         self.assertEqual(self.last()[1], "MessageBox")  # searching...
         search, = self.threads("search")  # the search runs in a thread
+        searching = self.last()[4]
+        ends, searching.opened_with = searching.opened_with, None  # Enigma2 closes a screen a moment later
         search.fire([("http://192.168.1.10:1984", ["front_door", "garden"])])
+        self.assertIn(searching, [s for s, _ret in self.session.closed])
+        self.assertIs(self.last()[4], searching)  # a list opened now would be closed in its place
+        ends()
         cb, kind, a, kw, box = self.last()
         self.assertEqual(kind, "ChoiceBox")
         labels = [x[0] for x in kw["list"]]
@@ -62,6 +69,7 @@ class TestEnigma2Wizard(unittest.TestCase):
         (args, kwargs), = self.shown  # preview, as a test (no chime, tagged test)
         self.assertEqual(args[:4], ("garden", 15, "photo", "high"))
         self.assertEqual(kwargs["source"], "test")
+        self.assertEqual(self.open_at_show, ["MessageBox"])  # else the preview takes OK, the answer to the question
         cb, kind, a, kw, box = self.last()
         self.assertEqual(kind, "MessageBox")
         cb(True)  # the right camera

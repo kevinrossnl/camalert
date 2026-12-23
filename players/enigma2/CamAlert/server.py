@@ -249,6 +249,14 @@ def announce():
     return ADVERTISER.update(info)
 
 
+def site_of(root):
+    """The web server, without Twisted's own log: that puts every address, also with ?token=..., in the debug log of
+    Enigma2, which people share. CamAlert logs its requests itself, without secrets."""
+    site = server.Site(root)
+    site.log = lambda _request: None
+    return site
+
+
 def start():
     global _port, _https
     stop()
@@ -260,11 +268,11 @@ def start():
         if c.api_https.value and ensure_certificate():
             from twisted.internet import ssl
             ctx = ssl.DefaultOpenSSLContextFactory(KEY, CERT)
-            _port = reactor.listenSSL(valid_port(c.http_port.value, 8099), server.Site(root), ctx)
+            _port = reactor.listenSSL(valid_port(c.http_port.value, 8099), site_of(root), ctx)
             _https = True
             log("listening on port", valid_port(c.http_port.value, 8099), "(https)")
         else:
-            _port = reactor.listenTCP(valid_port(c.http_port.value, 8099), server.Site(root))
+            _port = reactor.listenTCP(valid_port(c.http_port.value, 8099), site_of(root))
             log("listening on port", valid_port(c.http_port.value, 8099))
     except Exception as e:
         log("could not start HTTP API:", e)

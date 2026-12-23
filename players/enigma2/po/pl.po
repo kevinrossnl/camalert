@@ -414,6 +414,9 @@ msgstr "obrócony o 180 stopni"
 msgid "every %s seconds"
 msgstr "co %s s"
 
+msgid "go2rtc has no cameras configured."
+msgstr "W go2rtc nie skonfigurowano kamer."
+
 msgid "Choose camera"
 msgstr "Wybierz kamerę"
 
@@ -422,9 +425,6 @@ msgstr "Zainstaluj python3-pillow, aby obracać lub odbijać obrazy:\nopkg insta
 
 msgid "Could not reach go2rtc:\n%s"
 msgstr "Brak połączenia z go2rtc:\n%s"
-
-msgid "go2rtc has no cameras configured."
-msgstr "W go2rtc nie skonfigurowano kamer."
 
 msgid "Camera names"
 msgstr "Nazwy kamer"

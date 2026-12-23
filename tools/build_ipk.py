@@ -102,6 +102,10 @@ exit 0
 POSTRM = """#!/bin/sh
 rm -rf /usr/lib/enigma2/python/Plugins/Extensions/CamAlert
 rm -f /etc/avahi/services/camalert.service  # network announcement (#121); the plugin writes it again at start
+if [ "$1" != upgrade ]; then
+  rm -f /etc/enigma2/camalert.crt /etc/enigma2/camalert.key  # made by the plugin for https
+  rm -rf /etc/enigma2/camalert-backups  # copies of the settings, with passwords (#161)
+fi
 exit 0
 """
 

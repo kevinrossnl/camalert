@@ -382,7 +382,7 @@ msgstr "OK"
 
 #: e2
 msgid "Create channel list"
-msgstr "Créer la liste de chaînes"
+msgstr "Créer liste de chaînes"
 
 #: e2
 msgid "Close without saving"

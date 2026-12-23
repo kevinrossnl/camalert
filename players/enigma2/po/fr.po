@@ -286,7 +286,7 @@ msgid "OK"
 msgstr "OK"
 
 msgid "Create channel list"
-msgstr "Créer la liste de chaînes"
+msgstr "Créer liste de chaînes"
 
 msgid "Close without saving"
 msgstr "Fermer sans enregistrer"
@@ -414,6 +414,9 @@ msgstr "tourné de 180 degrés"
 msgid "every %s seconds"
 msgstr "toutes les %s secondes"
 
+msgid "go2rtc has no cameras configured."
+msgstr "Aucune caméra configurée dans go2rtc."
+
 msgid "Choose camera"
 msgstr "Choisir la caméra"
 
@@ -422,9 +425,6 @@ msgstr "Installez python3-pillow pour tourner ou inverser les images :\nopkg ins
 
 msgid "Could not reach go2rtc:\n%s"
 msgstr "Impossible de joindre go2rtc :\n%s"
-
-msgid "go2rtc has no cameras configured."
-msgstr "Aucune caméra configurée dans go2rtc."
 
 msgid "Camera names"
 msgstr "Noms des caméras"

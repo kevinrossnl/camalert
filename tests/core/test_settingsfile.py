@@ -34,6 +34,30 @@ class TestExport(unittest.TestCase):
         self.assertEqual((with_secrets["token"], with_secrets["mqtt_password"]), ("s3cret", "pw"))
         self.assertNotIn("wizard_done", with_secrets)  # internal: never in a file
 
+    def test_export_without_secrets_leaves_out_an_address_with_a_password(self):
+        """http://user:password@go2rtc: such an address is a secret too; the import keeps the one of the player."""
+        login = ":".join(("viewer", "s3cret"))
+        cur = values("enigma2", server="http://%s@192.168.1.10:1984" % login, frigate_url="http://192.168.1.10:5000",
+                     more_servers="http://192.168.1.11:1984, http://%s@192.168.1.12:1984" % login)
+        doc = sf.export(cur, "enigma2")
+        self.assertNotIn("s3cret", sf.dumps(doc))
+        self.assertEqual(doc["settings"]["frigate_url"], "http://192.168.1.10:5000")
+        new, report = sf.read(sf.dumps(doc), "enigma2", cur)
+        self.assertEqual((new["server"], new["more_servers"]), (cur["server"], cur["more_servers"]))
+        self.assertEqual(report["changed"], [])
+        self.assertEqual(sf.export(cur, "enigma2", secrets=True)["settings"]["server"], cur["server"])
+
+    def test_every_way_to_write_a_login_in_an_address(self):
+        for address in ("viewer:%s@192.168.1.10:1984", "http://viewer:a/%s@192.168.1.10:1984", "http://viewer:%s/b@192.168.1.10",
+                        "http://viewer:a %s@192.168.1.10", "HTTP://viewer:%s@192.168.1.10", "http://%s@192.168.1.10",
+                        "http://192.168.1.10:1984/?token=%s"):
+            for sid in sf.ADDRESS_IDS:
+                doc = sf.export(values("enigma2", **{sid: address % "s3cret"}), "enigma2")
+                self.assertNotIn("s3cret", sf.dumps(doc), (sid, address))
+        kept = {"server": "http://192.168.1.10:1984", "more_servers": "garden=http://192.168.1.11:1984", "titles": "garden=G@rden"}
+        out = sf.export(values("enigma2", **kept), "enigma2")["settings"]
+        self.assertEqual({k: out[k] for k in kept}, kept)
+
     def test_export_uses_types_and_platform_keys(self):
         cur = values("kodi", enabled="false", rtsp_port="8555")  # Kodi stores strings
         s = sf.export(cur, "kodi")["settings"]

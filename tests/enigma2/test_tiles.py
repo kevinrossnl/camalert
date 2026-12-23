@@ -1,5 +1,6 @@
 """#49 (v1.0 part): every tile type shows 'camera not reachable' instead of a frozen or black picture, and the
 notification mode shows a snapshot with the title and priority (like Kodi)."""
+import os
 import time
 import types
 import unittest
@@ -24,7 +25,15 @@ class TestTiles(unittest.TestCase):
         self.ctl = self.d.Controller.instance
         self.ctl._names, self.ctl._names_at = ["front_door", "garden"], time.time()
 
+        self.pictures = [self.d.PHOTO, "/tmp/camalert_notify.jpg"] + ["/tmp/camalert_tile%d.jpg" % i for i in range(9)]
+        for path in self.pictures:  # what _download() would have written; the fake ePicLoad only needs the file
+            open(path, "wb").close()
+
     def tearDown(self):
+        del e2fake.env_bad_pictures[:]
+        for path in self.pictures:
+            if os.path.exists(path):
+                os.remove(path)
         e2fake.uninstall()
 
     def check_tile(self, screen, tile, error, picture):
@@ -199,6 +208,36 @@ class TestTiles(unittest.TestCase):
         self.assertEqual(self.ctl.notice["title"].text, "Camera: Garden")
         self.ctl.notice.stop()
         self.assertIsNone(self.ctl.notice)
+
+    def test_picture_that_cannot_be_decoded(self):
+        """An answer that is no picture (empty, a web page, cut off): said like a camera that does not answer,
+        instead of an empty window."""
+        e2fake.env_bad_pictures.append(True)
+        w = self.session.instantiateDialog(self.d.PhotoWindow, "garden", SNAP % "garden", "Garden")
+        s = self.session.instantiateDialog(self.d.StripWindow, CAMS, False, None)
+        for screen, tile, error in ((w, w, "error"), (s, s.tiles[0], "error0")):
+            screen.active = True
+            tile.loaded(None)
+            self.assertEqual(screen[error].text, "Loading picture...")
+            tile.loaded(None)
+            self.assertTrue(screen[error].visible)
+            self.assertEqual(screen[error].text, "Camera not reachable")
+        self.ctl.show("front_door", 10, "notify")
+        n = self.ctl.notice
+        n.active = True
+        n.loaded(None)
+        self.assertTrue(n["error"].visible)
+        self.assertEqual(n["error"].text, "Camera not reachable")
+        del e2fake.env_bad_pictures[:]
+        w.loaded(None)  # a good one again
+        self.assertFalse(w["error"].visible)
+        self.assertEqual(w["title"].text, "Garden")
+
+    def test_the_main_loop_is_woken_every_second(self):
+        """Enigma2 can miss a delayed call of less than a millisecond and then sleeps until something else happens;
+        the picture in the window stood still."""
+        self.ctl.warm_tick()
+        self.assertIn("wakeUp", self.env.rec.names())
 
     def test_notification_without_snapshot_uses_a_popup(self):
         self.d.camera_urls = lambda name: ("rtsp://192.168.1.10/x", None, "Front door")

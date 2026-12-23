@@ -20,12 +20,14 @@ import time
 
 from . import schema
 from .i18n import N_
+from .obs.log import redact
 
 FORMAT = "camalert-settings"
 FORMAT_VERSION = 1
 NOT_A_FILE = N_("not a settings file")
 TOO_NEW = N_("made by a newer CamAlert")
 SECRET_IDS = tuple(s.id for s in schema.SETTINGS if s.type == "password") + ("token",)
+ADDRESS_IDS = ("server", "more_servers", "frigate_url")  # addresses: anything before an @ in them is a login
 
 
 class BadFile(ValueError):
@@ -34,6 +36,15 @@ class BadFile(ValueError):
 
 def _exported(platform):
     return [s for s in schema.for_platform(platform) if s.level != "internal"]
+
+
+def has_login(sid, value):
+    """Does this value hold a login (user:password@) or a token in an address? Any @ in an address counts: a password
+    may hold a / or a space, and the address may lack its http://, which redact() does not see."""
+    if not isinstance(value, str):
+        return False
+    address = "://" in value or sid in ADDRESS_IDS
+    return address and ("@" in value or redact(value) != value)
 
 
 def export(values, platform, secrets=False, player=None, created=None):
@@ -47,6 +58,9 @@ def export(values, platform, secrets=False, player=None, created=None):
             out[s.id] = schema.coerce(s, value)
         except (TypeError, ValueError):
             out[s.id] = s.default_for(platform)
+        # an address with user:password@ is a secret too; without it an import keeps the one of the player
+        if not secrets and has_login(s.id, out[s.id]):
+            del out[s.id]
     doc = {"format": FORMAT, "format_version": FORMAT_VERSION, "schema_version": schema.SCHEMA_VERSION,
            "platform": platform, "created": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(created)),
            "secrets": bool(secrets), "settings": out}

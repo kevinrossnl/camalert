@@ -120,7 +120,7 @@ of an older CamAlert is updated on import; a file of a newer CamAlert is refused
 
 Before every import CamAlert saves the current settings, and **Undo the last import** brings them back (also after
 an update of CamAlert that changed the settings). The last 5 copies stay on the player: Enigma2
-`/etc/enigma2/camalert-backups/`, Kodi `addon_data/service.camalert/backups/`.
+`/etc/enigma2/camalert-backups/` (gone when you remove CamAlert), Kodi `addon_data/service.camalert/backups/`.
 
 The Android TV app has no export or import yet.
 

@@ -93,7 +93,7 @@ class TestTextSize(Base):
     def test_other_screens_follow(self):
         self.c.text_size.value = "large"
         tour = self.d.TourScreen(self.session, [("garden", "Garden", "http://x/y")], 5)
-        self.assertEqual(font(widgets(tour)["title"]), int(30 * 1.25))
+        self.assertIn(font(widgets(tour)["title"]), range(34, int(30 * 1.25) + 1))  # as large as fits on one line
         ptz = self.d.PtzOverlay(self.session, "PTZ")
         self.assertEqual(font(widgets(ptz)["text"]), 35)
 
@@ -110,6 +110,34 @@ class TestLookAtDoor(Base):
         self.assertNotIn("frame0", widgets(self.ctl.window))
         self.assertEqual(rang, [])
         self.assertEqual(self.ctl.events[0]["source"], "menu")
+
+
+class TestTitlesFit(Base):
+    """With extra large text the title of a notification went on on a second line that was not visible, and the title
+    of the tour was wider than the screen in some languages."""
+
+    def font_and_width(self, screen, name):
+        w = widgets(screen)[name]
+        self.assertEqual(w.get("noWrap"), "1")
+        return font(w), int(w.get("size").split(",")[0])
+
+    def test_notification(self):
+        self.c.text_size.value = "xlarge"
+        d = self.d
+        text = "Camera: Person \u00b7 Garden  \u00b7  Alarm"
+        n = self.session.instantiateDialog(d.NotifyWindow, "garden", None, text)
+        size, width = self.font_and_width(n, "title")
+        self.assertEqual(size, d.fit_font(text, width, d.title_font("normal", 1920, "xlarge")))
+
+    def test_tour(self):
+        self.c.text_size.value = "xlarge"
+        d = self.d
+        t = self.session.open(d.TourScreen, [("garden", "A garden with a very long name behind the house " * 2, "http://x/")], 8)
+        size, width = self.font_and_width(t, "title")
+        self.assertLess(size, int(30 * d.tf(1)))
+        t.started()
+        self.assertEqual(size, d.fit_font(t.longest_title(), width, int(30 * d.tf(1))))
+        self.assertGreaterEqual(len(t.longest_title()), len(t["title"].text))
 
 
 class TestPreset(Base):

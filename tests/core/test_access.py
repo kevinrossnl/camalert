@@ -19,6 +19,10 @@ class TestAccess(unittest.TestCase):
         self.assertTrue(access.token_ok("s3cret", "s3cret"))
         self.assertFalse(access.token_ok("s3cret", "nope"))
         self.assertFalse(access.token_ok("s3cret", None))
+        # letters outside ASCII: compared as well, never an exception (it became HTTP 500)
+        self.assertFalse(access.token_ok("s3cret", "s\u00e9cret"))
+        self.assertFalse(access.token_ok("s\u00e9cret", "secret"))
+        self.assertTrue(access.token_ok("s\u00e9cret", "s\u00e9cret"))
 
     def test_lan_ranges(self):
         """#52: an explicit list of local ranges, CGNAT/Tailscale included, documentation ranges excluded."""

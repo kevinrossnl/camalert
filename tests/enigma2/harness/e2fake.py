@@ -18,6 +18,7 @@ import importlib.util
 import json
 import os
 import sys
+import time
 import tempfile
 import types
 
@@ -191,6 +192,9 @@ class DelayedCall(object):
         self.delay = delay
 
 
+env_bad_pictures = []  # not empty: ePicLoad cannot decode any picture (a broken download)
+
+
 def install_twisted():
     reactor = types.SimpleNamespace(
         calls=[], deferred=[],
@@ -201,6 +205,7 @@ def install_twisted():
         types.SimpleNamespace(stopListening=lambda: None, port=port),
         connectTCP=lambda host, port, factory, **kw: rec.add("connectTCP", host, port),
         callFromThread=lambda fn, *a, **kw: fn(*a, **kw),
+        wakeUp=lambda: rec.add("wakeUp"),
         running=False)
 
     def defer_to_thread(fn, *a, **kw):
@@ -315,6 +320,8 @@ def install_enigma(profile):
             for fn in list(getattr(self, "callback", [])) + list(self.timeout.slots):
                 fn()
 
+    del env_bad_pictures[:]
+
     class ePicLoad(object):
         def __init__(self):
             self.PictureData = Signal()
@@ -329,7 +336,7 @@ def install_enigma(profile):
 
         def startDecode(self, filename, x=0, y=0, async_=True):
             rec.add("ePicLoad.startDecode", filename)
-            return 0 if os.path.exists(filename) else 1
+            return 0 if os.path.exists(filename) and not env_bad_pictures else 1
 
         def getThumbnail(self, filename, x=0, y=0, async_=True):
             return 1
@@ -534,7 +541,8 @@ def install_config(snap, stored=None):
     def clock_init(self, default, *a, **kw):
         if not isinstance(default, (int, float)):
             raise TypeError("ConfigClock default must be seconds")
-        base_init(self, [int(default) // 3600 % 24, int(default) // 60 % 60])
+        t = time.localtime(default)  # local time, like Enigma2: the default depends on the time zone
+        base_init(self, [t.tm_hour, t.tm_min])
     impl["ConfigClock"] = clock_init
 
     def save(self):  # like Enigma2: a default value is not stored (unless save_forced)
@@ -656,6 +664,10 @@ def install_screens(snap, profile):
         for fn in list(self.onClose):
             fn()
         self.session.closed.append((self, ret))
+        opened_with = getattr(self, "opened_with", None)  # like Enigma2: the callback of openWithCallback
+        if opened_with is not None:
+            self.opened_with = None
+            opened_with(*ret)
 
     Screen = strict_class(snap, "Screen", dict, {"__init__": screen_init, "setTitle": set_title, "close": close,
                                                  "show": lambda self: None, "hide": lambda self: None})
@@ -665,7 +677,7 @@ def install_screens(snap, profile):
         return strict_class(snap, name, Screen, dict({"__init__": lambda self, session, *a, **kw:
                                                       screen_init(self, session)}, **impl))
 
-    MessageBox = cls_screen("MessageBox")
+    MessageBox = cls_screen("MessageBox", close=close)
     for i, t in enumerate(("TYPE_YESNO", "TYPE_INFO", "TYPE_WARNING", "TYPE_ERROR", "TYPE_MESSAGE")):
         setattr(MessageBox, t, i)
     module("Screens.MessageBox", MessageBox=MessageBox)
@@ -825,6 +837,7 @@ class Session(object):
     def openWithCallback(self, callback, screen, *a, **kw):
         self._owc_check(self, callback, screen, *a, **kw)
         s = screen(self, *a, **kw)
+        s.opened_with = callback
         self.opened.append(s)
         return s
 

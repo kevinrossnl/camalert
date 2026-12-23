@@ -27,3 +27,6 @@ tools/e2e/devices.local.json
 players/web/node_modules/
 players/web/test-results/
 players/web/playwright-report/
+
+# reports of tests/farm
+tests/farm/out/

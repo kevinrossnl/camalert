@@ -1,0 +1,66 @@
+# The Enigma2 plugin in enigma2 itself (tests/farm/README.md), at every push that changes the plugin or these tests.
+# Not part of `gate`: it takes most of an hour, and a push or the mirror does not wait for it.
+#
+# - Only `push`, never `pull_request`: the job may start containers on the workstation, so it runs no code of others.
+# - Two parts, one after the other: the runner stops every job after an hour, and the other CI jobs keep a free place.
+# - A new push stops the round of the same branch. The containers of a round live as long as the round holds their
+#   input, so they are gone when it ends, also when it is stopped. Each has at most 3 GB of memory and no network.
+# - The job image is made by hand on the workstation (tests/farm/ci/build.sh). It has the test farm and the image of a
+#   receiver in it, so this workflow needs no secrets. Is it missing, then the job fails before the first test.
+name: testfarm
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "players/enigma2/**"
+      - "core/**"
+      - "tests/farm/**"
+      - "tests/fakes/**"
+      - "tests/_paths.py"
+      - "tools/build_ipk.py"
+      - "tools/build_feed.py"
+      - ".forgejo/workflows/testfarm.yml"
+      - "!**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: testfarm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  settings:
+    runs-on: skills-werkstation
+    timeout-minutes: 55
+    container:
+      image: camalert-farm-ci:1
+      options: --memory=3g --memory-swap=3g -v /var/run/docker.sock:/var/run/docker.sock
+    steps:
+      - uses: actions/checkout@v4
+      - {name: settings in enigma2, run: sh tests/farm/ci/round.sh test_settings.py test_access.py test_lists.py test_mqtt.py}
+      - uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: testfarm-settings
+          path: |
+            tests/farm/out/report/
+            tests/farm/out/junit.xml
+
+  screens:
+    needs: settings  # one at a time (max-parallel of a matrix does not work here)
+    if: ${{ !cancelled() }}
+    runs-on: skills-werkstation
+    timeout-minutes: 55
+    container:
+      image: camalert-farm-ci:1
+      options: --memory=3g --memory-swap=3g -v /var/run/docker.sock:/var/run/docker.sock
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}  # with the tags: the released version to update from
+      - {name: screens and package in enigma2, run: sh tests/farm/ci/round.sh test_windows.py test_trouble.py test_languages.py test_package.py}
+      - uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: testfarm-screens
+          path: |
+            tests/farm/out/report/
+            tests/farm/out/junit.xml

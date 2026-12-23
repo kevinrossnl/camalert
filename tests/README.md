@@ -96,6 +96,8 @@ minimum, raise `requirements-min.txt` to the matching `pytest-homeassistant-cust
 (`lint`, `core`, `unit`, `build`, `privacy`, `ha`, `androidtv`, `pymatrix`), so `sh tools/ci.sh unit` locally runs exactly what CI runs.
 `pymatrix` (#21) runs the core, Enigma2, Kodi and contract tests on Python 3.8 .. 3.13, only on the workstation.
 `.forgejo/workflows/nightly.yml` runs the long property tests and the matrix every night; it never blocks a push.
+`.forgejo/workflows/testfarm.yml` runs the Enigma2 plugin in enigma2 itself when the plugin, the core or those tests change
+([farm/README.md](farm/README.md)); it is not part of `gate`.
 `ha` runs twice on the workstation (oldest and latest Home Assistant) and only with the latest one in the NAS fallback.
 `androidtv` (JDK 17+, Android SDK from dl.google.com, Gradle) runs only on the workstation; the NAS fallback skips it
 with a message (#64).

@@ -19,8 +19,8 @@ NAME = build_ipk.PKG
 EXPECTED = re.compile(r"/var/volatile/tmp(/.*)?|/tmp/.*|/home/root/logs(/.*)?|/etc/enigma2/settings|/var/local/profile"
                       r"|/var/lib/opkg/(lists|status).*|/var/volatile/cache/opkg/.*|/etc/enigma2/(timers|epg).*")
 # What the user made with CamAlert: like his settings, it is still there when he installs CamAlert again.
-OF_THE_USER = re.compile(r"/etc/enigma2/(userbouquet\.camalert\.tv|bouquets\.tv|camalert_cameras\.conf|camalert_devices\.conf"
-                         r")|/(home/root|media/hdd|media/usb)/camalert-settings\.json")
+OF_THE_USER = re.compile(r"/etc/enigma2/camalert_cameras\.conf|/(home/root|media/hdd|media/usb)/camalert-settings\.json")
+DEVICES = "/etc/enigma2/camalert_devices.conf"
 MENU = """
 from Components.PluginComponent import plugins
 from Plugins.Plugin import PluginDescriptor
@@ -135,14 +135,19 @@ def test_install_and_remove_without_using_it(image, tmp_path):
 def test_remove_after_using_it(image, fakes, tmp_path):
     dut = image
     before = dut.files()
+    lists = dut.run(["cat", "/etc/enigma2/bouquets.tv"]).stdout.splitlines()
     install(dut, package("9.0.1", tmp_path))
     restart(dut)
     use(dut, fakes)
+    dut.write(DEVICES, b"front_door|onvif|192.0.2.30:80|user|password\n")
+    assert b"userbouquet.camalert.tv" in dut.read("/etc/enigma2/bouquets.tv")
 
     opkg(dut, "remove", NAME)
     restart(dut)
+    assert dut.run(["cat", "/etc/enigma2/bouquets.tv"]).stdout.splitlines() == lists
     left = left_behind(before, dut.files())
-    assert [path for path in left if not OF_THE_USER.fullmatch(path)] == []
+    # bouquets.tv has the same lines (checked above); writing the channel list changed its line endings.
+    assert [path for path in left if not OF_THE_USER.fullmatch(path) and path != "/etc/enigma2/bouquets.tv"] == []
 
 
 def test_update_from_the_feed(image, fakes, tmp_path, tmp_path_factory):
@@ -152,7 +157,10 @@ def test_update_from_the_feed(image, fakes, tmp_path, tmp_path_factory):
     use(dut, fakes)
     settings = farm.stored(dut.read(farm.SETTINGS).decode())
     channels = dut.read("/etc/enigma2/userbouquet.camalert.tv")
+    bouquets = dut.read("/etc/enigma2/bouquets.tv")
     key = dut.read("/etc/enigma2/camalert.key")
+    devices = b"front_door|onvif|192.0.2.30:80|user|password\n"
+    dut.write(DEVICES, devices)
     assert settings["server"] == farm.GO2RTC
 
     feed = tmp_path / "feed"
@@ -178,6 +186,8 @@ def test_update_from_the_feed(image, fakes, tmp_path, tmp_path_factory):
     after = farm.stored(dut.read(farm.SETTINGS).decode())
     assert {k: v for k, v in after.items() if k in settings} == settings
     assert dut.read("/etc/enigma2/userbouquet.camalert.tv") == channels
+    assert dut.read("/etc/enigma2/bouquets.tv") == bouquets
+    assert dut.read(DEVICES) == devices, "an update must keep the logins of the cameras"
     assert dut.read("/etc/enigma2/camalert.key") == key, "an update must keep the key: Home Assistant may trust it"
 
 

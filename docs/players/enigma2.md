@@ -116,6 +116,10 @@ every model, so CamAlert itself skips the chime while the receiver is muted (`ch
 | `/home/root/logs/camalert.log` (or `/tmp`) | CamAlert's own log, 2 × 1 MB |
 | `/tmp/camalert_events` | snapshots of the event list (*Event snapshots folder*) |
 
+Removing the package (`opkg remove enigma2-plugin-extensions-camalert`) also removes `camalert_devices.conf`, the camera
+channel list, the certificate and the backups of the settings; keep a copy of `camalert_devices.conf` if you want to use
+it again. The settings and `camalert_cameras.conf` stay. An update keeps everything.
+
 ## What is different on Kodi
 
 See [Kodi › differences](kodi.md#differences-with-the-enigma2-plugin).

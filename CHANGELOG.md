@@ -66,7 +66,8 @@ actions and blueprint inputs stay backwards compatible.
   mosaic keeps its cameras (#159).
 - **Enigma2:** the titles of notifications and of the tour fit with extra large text (#160).
 - **Enigma2:** removing the package also removes the backups of the settings, because they hold passwords, and the key
-  and certificate it made for https (#161). The settings themselves and the channel list stay.
+  and certificate it made for https (#161), the camera channel list, and `camalert_devices.conf` with the logins of
+  cameras (#167). The settings themselves and `camalert_cameras.conf` stay; an update keeps everything.
 - **Enigma2:** the first-start wizard goes on after searching for go2rtc; it disappeared (#164). OK on "Is this the right
   camera?" answers the question instead of opening the live view (#165).
 - **Enigma2:** an access token in the address of a request is no longer in the debug log of Enigma2 (#162).

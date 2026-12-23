@@ -57,6 +57,15 @@ msgstr "Alleen lokaal netwerk"
 msgid "Any address"
 msgstr "Elk adres"
 
+msgid "Off"
+msgstr "Uit"
+
+msgid "All at once"
+msgstr "Allemaal tegelijk"
+
+msgid "One after the other"
+msgstr "Eén voor één"
+
 msgid "Where I put it"
 msgstr "Waar ik hem neerzet"
 
@@ -92,9 +101,6 @@ msgstr "Naast elkaar"
 
 msgid "2 x 2"
 msgstr "2 x 2"
-
-msgid "Off"
-msgstr "Uit"
 
 msgid "Errors only"
 msgstr "Alleen fouten"
@@ -836,6 +842,18 @@ msgstr "OK = live, LINKS/RECHTS = andere camera, EXIT = sluiten. Andere toetsen 
 
 msgid "Tour: seconds per camera"
 msgstr "Rondgang: seconden per camera"
+
+msgid "Cameras during radio"
+msgstr "Camera's tijdens radio"
+
+msgid "Shows your cameras instead of the radio picture while a radio station plays. One after the other: as long as the tour shows a camera."
+msgstr "Toont je camera's in plaats van het radioplaatje zolang er een radiozender speelt. Eén voor één: zo lang als de rondgang een camera toont."
+
+msgid "Cameras for the radio"
+msgstr "Camera's voor de radio"
+
+msgid "Press OK to choose up to 9 cameras for the radio. Empty = the default camera."
+msgstr "Druk op OK om tot 9 camera's voor de radio te kiezen. Leeg = de standaardcamera."
 
 msgid "Turn or mirror image"
 msgstr "Beeld draaien of spiegelen"

@@ -56,6 +56,15 @@ msgstr ""
 msgid "Any address"
 msgstr ""
 
+msgid "Off"
+msgstr ""
+
+msgid "All at once"
+msgstr ""
+
+msgid "One after the other"
+msgstr ""
+
 msgid "Where I put it"
 msgstr ""
 
@@ -90,9 +99,6 @@ msgid "Next to each other"
 msgstr ""
 
 msgid "2 x 2"
-msgstr ""
-
-msgid "Off"
 msgstr ""
 
 msgid "Errors only"
@@ -834,6 +840,18 @@ msgid "OK = live, LEFT/RIGHT = other camera, EXIT = close. Any other key closes 
 msgstr ""
 
 msgid "Tour: seconds per camera"
+msgstr ""
+
+msgid "Cameras during radio"
+msgstr ""
+
+msgid "Shows your cameras instead of the radio picture while a radio station plays. One after the other: as long as the tour shows a camera."
+msgstr ""
+
+msgid "Cameras for the radio"
+msgstr ""
+
+msgid "Press OK to choose up to 9 cameras for the radio. Empty = the default camera."
 msgstr ""
 
 msgid "Turn or mirror image"

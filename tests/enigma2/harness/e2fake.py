@@ -319,7 +319,8 @@ def install_enigma(profile):
         def __init__(self):
             self.PictureData = Signal()
             if profile["etimer"] == "callback":
-                self.PictureData = types.SimpleNamespace(get=lambda: [])
+                slots = []
+                self.PictureData = types.SimpleNamespace(get=lambda: slots)
 
         def setPara(self, para):
             if len(para) < 7 and profile["api"] != "dreamos":
@@ -329,6 +330,7 @@ def install_enigma(profile):
 
         def startDecode(self, filename, x=0, y=0, async_=True):
             rec.add("ePicLoad.startDecode", filename)
+            self.asynchronous = async_  # then the test calls the functions in PictureData
             return 0 if os.path.exists(filename) else 1
 
         def getThumbnail(self, filename, x=0, y=0, async_=True):
@@ -445,6 +447,7 @@ def install_enigma(profile):
            eServiceReference=eServiceReference, eActionMap=eActionMap, eDVBVolumecontrol=eDVBVolumecontrol,
            eDVBDB=eDVBDB, eConsoleAppContainer=eConsoleAppContainer, quitMainloop=lambda n: rec.add("quit", n),
            iPlayableService=types.SimpleNamespace(evStart=0, evEnd=1, evUpdatedInfo=2, evVideoSizeChanged=3),
+           iServiceInformation=types.SimpleNamespace(sVideoWidth=8),
            gFont=lambda *a: a, RT_HALIGN_LEFT=0, RT_HALIGN_CENTER=2, RT_VALIGN_CENTER=8, RT_WRAP=32,
            loadPNG=lambda p: p)
 

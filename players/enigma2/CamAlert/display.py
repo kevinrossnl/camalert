@@ -422,22 +422,45 @@ class Masks(object):
                 w.hide()
 
 
+DECODE_SECONDS = 10  # a decoder that has not answered by then is not waited for any longer
+
+
 class Tile(object):
     """One camera in the mosaic: keeps fetching snapshots into its own pixmap widget."""
 
-    def __init__(self, screen, key, stream, url, size, box=None, masks=None):
+    def __init__(self, screen, key, stream, url, size, box=None, masks=None, background=False, minimum=0.3,
+                 quiet=False, on_result=None, path=None):
+        """background: decode next to the GUI instead of holding it up (slow receivers, #149); minimum: seconds
+        between two pictures; quiet: no 'Loading picture...'; on_result(tile): a picture is shown, or the camera is
+        not reachable."""
         self.screen, self.key, self.stream, self.url, self.size = screen, key, stream, url, size
         self.box, self.masks = box or (0, 0, size[0], size[1]), masks  # #11: where the tile is, its mask boxes
-        self.path = "/tmp/camalert_%s.jpg" % key
+        self.background, self.minimum, self.on_result = background, minimum, on_result
+        self.path = path or "/tmp/camalert_%s.jpg" % key
         self.picload = ePicLoad()
+        self.decoding = 0  # number of the picture being decoded in the background, 0 = none
+        self.decodes = 0
+        if background:
+            try:
+                self.picload.PictureData.get().append(self.decoded)
+            except AttributeError:  # DreamOS: the connection must be kept
+                self.connection = self.picload.PictureData.connect(self.decoded)
         self.busy = False
         self.failures = 0
         self.error_key = key.replace("tile", "error")
         self.first = True  # until the first picture: 'Loading picture...' and a cached frame (#110)
-        set_error(screen, self.error_key, key, "loading")
+        if not quiet:
+            set_error(screen, self.error_key, key, "loading")
+
+    def usable(self):
+        return bool(getattr(self.screen, "active", False) and self.url)
+
+    def stop(self):
+        """This tile is done (another camera takes its place, or the screen closes): late answers are dropped."""
+        self.url, self.decoding = None, 0
 
     def fetch(self):
-        if not getattr(self.screen, "active", False) or self.busy or not self.url:
+        if not self.usable() or self.busy:
             return
         self.busy = True
         threads.deferToThread(_download, self.url, self.path, orientation_for(self.stream), self.first,
@@ -445,33 +468,80 @@ class Tile(object):
 
     def loaded(self, _path):
         self.busy = False
-        if not getattr(self.screen, "active", False) or not self.url:
+        if not self.usable():
             return
+        if self.background:
+            self.decode()
+            return
+        self.reachable()
+        try:
+            self.picload.setPara((self.size[0], self.size[1], 1, 1, False, 1, "#ff000000"))
+            if self.picload.startDecode(self.path, 0, 0, False) == 0:
+                self.draw()
+        except Exception as e:
+            log("mosaic tile failed:", e)
+        reactor.callLater(delay_for(self.stream, self.minimum), self.fetch)
+
+    def reachable(self):
         if self.failures >= 2 or self.first:
             set_error(self.screen, self.error_key, self.key, False)
         self.first = False
         self.failures = 0
+
+    def draw(self):
+        ptr = self.picload.getData()
+        if ptr is None:
+            return False
+        if self.masks:
+            self.masks.place(self.stream, self.box, jpeg_file_size(self.path))
+        self.screen[self.key].instance.setPixmap(ptr)
+        return True
+
+    def decode(self):
+        self.busy = True
+        self.decodes += 1
+        self.decoding = self.decodes
         try:
             self.picload.setPara((self.size[0], self.size[1], 1, 1, False, 1, "#ff000000"))
-            if self.picload.startDecode(self.path, 0, 0, False) == 0:
-                ptr = self.picload.getData()
-                if ptr is not None:
-                    if self.masks:
-                        self.masks.place(self.stream, self.box, jpeg_file_size(self.path))
-                    self.screen[self.key].instance.setPixmap(ptr)
+            started = self.picload.startDecode(self.path, 0, 0, True) == 0
         except Exception as e:
-            log("mosaic tile failed:", e)
-        reactor.callLater(delay_for(self.stream, 0.3), self.fetch)
+            log("decoding a picture failed:", e)
+            started = False
+        reactor.callLater(DECODE_SECONDS if started else 3, self.decode_timeout, self.decoding)
+
+    def decode_timeout(self, number):
+        if self.decoding == number:
+            self.decoding = 0
+            self.busy = False
+            self.fetch()
+
+    def decoded(self, _info=None):
+        if not self.decoding:
+            return
+        self.decoding = 0
+        self.busy = False
+        if not self.usable():
+            return
+        try:
+            if self.draw():
+                self.reachable()
+                if self.on_result:
+                    self.on_result(self)
+        except Exception as e:
+            log("showing a picture failed:", e)
+        reactor.callLater(delay_for(self.stream, self.minimum), self.fetch)
 
     def failed(self, err):
         self.busy = False
         self.failures += 1
-        if not getattr(self.screen, "active", False) or not self.url:
+        if not self.usable():
             return
         if self.failures == 2:  # a dimmed tile with text instead of a frozen or black picture (#49)
             STATS["unreachable"] += 1
             log("tile %s: camera not reachable: %s" % (self.stream, err.getErrorMessage()), level="verbose")
             set_error(self.screen, self.error_key, self.key, True)
+            if self.on_result:
+                self.on_result(self)
         reactor.callLater(3, self.fetch)
 
 
@@ -1134,6 +1204,8 @@ class Controller(object):
         self.play_timer = eTimer()
         self.play_timer.callback.append(self.play_pending)
         self.first_frame = first_frame_events()
+        from .radio import RadioBackground
+        self.radio = RadioBackground(self)  # #149: cameras instead of the radio picture
         events = getattr(session.nav, "event", None)
         if isinstance(events, list):
             events.append(self.service_event)
@@ -1570,6 +1642,7 @@ class Controller(object):
             WARM.update(c.server.value, c.ready_cameras.value, on, resolve_camera)
         except Exception as e:  # never let the timer die
             log("keep cameras ready: %s" % e, "error")
+        self.radio.tick()
 
     def poll_unifi(self):
         """UniFi Protect consoles (#70): one poll per console in a thread (never on the GUI thread); the first
@@ -2028,6 +2101,7 @@ class Controller(object):
         self.play_soon(token, STILL_DRAW_MS)
 
     def service_event(self, ev):
+        self.radio.service_event(ev)
         if self.pending_play is not None:
             return  # still the TV channel: the camera stream has not started yet
         if ev in self.first_frame and self.still.playing():

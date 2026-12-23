@@ -153,6 +153,9 @@ _add("mosaic", lambda: ConfigText(default="", fixed_size=False))
 _add("alarm_wake", lambda: ConfigYesNo(default=False))
 _add("window_keys", lambda: ConfigYesNo(default=True))
 _add("tour_interval", lambda: ConfigSelectionNumber(3, 60, 1, default=8))
+_add("radio_view", lambda: ConfigSelection(default="off", choices=[  # #149
+    ("off", _("Off")), ("grid", _("All at once")), ("single", _("One after the other"))]))
+_add("radio_cameras", lambda: ConfigText(default="", fixed_size=False))
 _add("max_windows", lambda: ConfigSelectionNumber(1, 3, 1, default=2))  # #87
 _add("mqtt_enabled", lambda: ConfigYesNo(default=False))
 _add("mqtt_host", lambda: ConfigText(default="", fixed_size=False))

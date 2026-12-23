@@ -76,6 +76,18 @@ msgstr "Solo rete locale"
 msgid "Any address"
 msgstr "Qualsiasi indirizzo"
 
+#: e2 kodi:30234 kodi:30305 atv:choice.chime.off atv:choice.log_level.off atv:choice.priority_border.off web desk
+msgid "Off"
+msgstr "Disattivato"
+
+#: e2
+msgid "All at once"
+msgstr "Tutte insieme"
+
+#: e2
+msgid "One after the other"
+msgstr "Una dopo l'altra"
+
 #: e2
 msgid "Where I put it"
 msgstr "Dove la metto io"
@@ -123,10 +135,6 @@ msgstr "Una accanto all'altra"
 #: e2 atv:choice.strip_layout.grid
 msgid "2 x 2"
 msgstr "2 x 2"
-
-#: e2 kodi:30234 kodi:30305 atv:choice.chime.off atv:choice.log_level.off atv:choice.priority_border.off web desk
-msgid "Off"
-msgstr "Disattivato"
 
 #: e2 kodi:30249 atv:choice.log_level.errors
 msgid "Errors only"
@@ -1115,6 +1123,22 @@ msgstr "OK = live, SINISTRA/DESTRA = altra telecamera, EXIT = chiudi. Anche gli 
 #: e2 kodi:30078
 msgid "Tour: seconds per camera"
 msgstr "Giro: secondi per telecamera"
+
+#: e2
+msgid "Cameras during radio"
+msgstr "Telecamere durante la radio"
+
+#: e2
+msgid "Shows your cameras instead of the radio picture while a radio station plays. One after the other: as long as the tour shows a camera."
+msgstr "Mostra le telecamere al posto dell'immagine della radio mentre è in riproduzione una stazione radio. Una dopo l'altra: per il tempo in cui il giro mostra una telecamera."
+
+#: e2
+msgid "Cameras for the radio"
+msgstr "Telecamere per la radio"
+
+#: e2
+msgid "Press OK to choose up to 9 cameras for the radio. Empty = the default camera."
+msgstr "Premere OK per scegliere fino a 9 telecamere per la radio. Vuoto = la telecamera predefinita."
 
 #: e2 kodi:30062
 msgid "Turn or mirror image"

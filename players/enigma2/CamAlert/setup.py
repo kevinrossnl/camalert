@@ -367,8 +367,10 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
             if self.server():
                 self.map_setting = "refresh"
                 threads.deferToThread(all_camera_names).addCallbacks(self.choose_map_camera, self.fetch_failed)
-        elif self["config"].getCurrent()[1] is config.plugins.camalert.mosaic:
+        elif any(self["config"].getCurrent()[1] is x for x in (config.plugins.camalert.mosaic,
+                                                               config.plugins.camalert.radio_cameras)):
             if self.server():
+                self.pick_setting = self["config"].getCurrent()[1]
                 threads.deferToThread(all_camera_names).addCallbacks(self.choose_mosaic, self.fetch_failed)
         elif self["config"].getCurrent()[1] is config.plugins.camalert.camera:
             if self.server():
@@ -467,7 +469,8 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         self.build()
 
     def choose_mosaic(self, streams):
-        self.mosaic_pick = [s for s in parse_cams(config.plugins.camalert.mosaic.value) if s in streams]
+        """Up to 9 cameras for self.pick_setting (the mosaic, or the radio #149)."""
+        self.mosaic_pick = [s for s in parse_cams(self.pick_setting.value) if s in streams]
         self.mosaic_all = streams
         self.pick_next()
 
@@ -491,7 +494,7 @@ class CamAlertSetup(ConfigListScreen, Screen, HelpBase):
         self.pick_next()
 
     def mosaic_done(self, _unused):
-        config.plugins.camalert.mosaic.value = ",".join(self.mosaic_pick)
+        self.pick_setting.value = ",".join(self.mosaic_pick)
         self["config"].invalidateCurrent()
 
     def make_bouquet(self):

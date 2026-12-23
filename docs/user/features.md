@@ -105,6 +105,22 @@ streams:
 every 0.2–0.3 s). Useful for slow cameras or a weak network; used by the photo window, the multi-camera window, the
 mosaic and the tour. A camera that does not answer twice in a row shows *Camera not reachable* in its tile.
 
+## Cameras during radio
+
+Enigma2 only. *Cameras during radio* (settings › Display) shows your cameras instead of the radio picture while a
+radio station plays, from satellite, cable or the internet:
+
+- **All at once**: up to 9 cameras next to each other; one camera fills the screen.
+- **One after the other**: full screen, each camera for the time of *Tour: seconds per camera*.
+
+*Cameras for the radio* (OK on the row) chooses the cameras; empty = the default camera. Channel info, volume and menus
+appear on top and every key does what it always does. The cameras go when you switch to a TV channel or to standby;
+doorbell and alarm windows come on top. You see pictures, not video: about every 2 seconds, or less often with the
+*Refresh interval* of a camera. The radio sound is never interrupted.
+
+Many internet radio stations are marked as TV in channel lists. CamAlert then recognises them after about 3 seconds
+without video, when you started them from the radio list.
+
 ## Colour keys to Home Assistant
 
 While a camera is on screen (photo window, multi-camera window, live view, mosaic, tour) the colour keys send an

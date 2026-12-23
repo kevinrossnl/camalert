@@ -59,6 +59,8 @@ How the settings look: [Enigma2 receiver](../players/enigma2.md#settings), [Kodi
 | Volume during live view (%) | `100`% (Android TV: `0`) | 0–100, step 10 | advanced | all | Percentage of the current volume while the camera is shown. 100 = unchanged. |
 | Remote control in photo window | Yes |  | advanced | all | OK = live, LEFT/RIGHT = other camera, EXIT = close. Any other key closes it too. |
 | Tour: seconds per camera | `8` s | 3–60 | advanced | all |  |
+| Cameras during radio | `off` | `off` / `grid` / `single` | advanced | Enigma2 | Shows your cameras instead of the radio picture while a radio station plays. One after the other: as long as the tour shows a camera. |
+| Cameras for the radio | – |  | advanced | Enigma2 | Press OK to choose up to 9 cameras for the radio. Empty = the default camera. |
 | Turn or mirror image | – |  | advanced | all | Press OK to turn a camera that hangs upside down (needs python3-pillow). |
 | Pictures from UniFi Protect | Yes |  | advanced | all | UniFi cameras get their pictures from the UniFi Protect console in the devices file: faster than go2rtc. |
 | Keep cameras ready | – |  | advanced | all | Only while this player is on: keeps the MJPEG stream of these cameras open so the photo window shows them at once, e.g. front_door=front_door_jpeg. Empty = off. |

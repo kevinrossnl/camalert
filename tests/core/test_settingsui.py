@@ -32,7 +32,7 @@ class TestSettingsUi(unittest.TestCase):
             for s in schema.for_platform(platform):  # parents on: every dependent shows
                 if s.type == "bool":
                     everything[s.id] = True
-            everything.update(source="go2rtc", mode="photo", server="https://192.168.1.10:1984")
+            everything.update(source="go2rtc", mode="photo", server="https://192.168.1.10:1984", radio_view="grid")
             shown = {s.id for s in ui.main_settings(platform, everything)}
             for sec in ui.sections(platform):
                 shown |= {s.id for s in ui.section_settings(sec, platform, everything, expert=True)}
@@ -62,6 +62,8 @@ class TestSettingsUi(unittest.TestCase):
         self.assertTrue(ui.applies("verify_ssl", {"server": "https://192.168.1.10:1984"}))
         self.assertTrue(ui.applies("verify_ssl", {"source": "direct"}))
         self.assertTrue(ui.applies("unknown_setting", v))
+        self.assertFalse(ui.applies("radio_cameras", v))  # #149
+        self.assertTrue(ui.applies("radio_cameras", {"radio_view": "single"}))
 
     def test_expert_only_with_more_settings(self):
         plain = {s.id for s in ui.section_settings("log", "enigma2", {})}

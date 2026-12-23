@@ -24,6 +24,8 @@ DEPENDS = {
     "position": ("mode", ("photo",)), "size": ("mode", ("photo",)), "window_keys": ("mode", ("photo",)),
     "title_size": ("mode", ("photo",)), "strip_layout": ("mode", ("photo",)),
     "pause_tv": ("mode", ("photo", "notify")), "live_return": ("mode", ("live",)), "live_volume": ("mode", ("live",)),
+    # cameras during radio (#149)
+    "radio_cameras": ("radio_view", ("grid", "single")),
     # active hours
     "from_time": ("limit_hours", (True,)), "until_time": ("limit_hours", (True,)),
     # MQTT, and Frigate over MQTT

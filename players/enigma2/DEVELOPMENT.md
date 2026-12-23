@@ -11,6 +11,7 @@ Read the root [DEVELOPMENT.md](../../DEVELOPMENT.md) first (privacy, how we work
 | `plugin.py` | entry points (plugin menu, extensions: CamAlert, mosaic, tour, events) |
 | `setup.py` | settings screen from the schema (sections, setup level, HELP, Test/Create channel list) |
 | `display.py` | photo window (`PhotoWindow`), multi-camera window (`StripWindow`), notification (`NotifyWindow`), mosaic, tour, PTZ overlay, key hooks (`GlobalKeys`, `KeyHook`), `Controller` |
+| `radio.py` | cameras instead of the radio picture (#149): when (`RadioBackground`) and the screen (`RadioScreen`) |
 | `diagnostics.py` | diagnostics and event list screens |
 | `helpable.py` | HELP key: `HelpableScreen`/`HelpableActionMap` when the image has them (#40) |
 | `server.py` | HTTP adapter + backend for `camalert_core.api` |

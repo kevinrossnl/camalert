@@ -86,6 +86,7 @@ class TestSchema(unittest.TestCase):
         platform_only = sorted(s.id for s in e2_kodi if not {"enigma2", "kodi"} <= set(s.platforms))
         self.assertEqual(platform_only, ["all_settings", "auto_bouquet", "bouquet_name", "bouquet_position", "camera_file",
                                          "event_folder", "live_format", "picons", "ptz_password", "ptz_user",
+                                         "radio_cameras", "radio_view",
                                          "skip_recording", "update_check", "update_checked", "update_seen",
                                          "video_window"])
 

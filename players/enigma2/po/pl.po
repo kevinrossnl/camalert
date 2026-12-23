@@ -57,6 +57,15 @@ msgstr "Tylko sieć lokalna"
 msgid "Any address"
 msgstr "Dowolny adres"
 
+msgid "Off"
+msgstr "Wyłączone"
+
+msgid "All at once"
+msgstr "Wszystkie naraz"
+
+msgid "One after the other"
+msgstr "Jedna po drugiej"
+
 msgid "Where I put it"
 msgstr "Tam, gdzie ją umieszczę"
 
@@ -92,9 +101,6 @@ msgstr "Obok siebie"
 
 msgid "2 x 2"
 msgstr "2 x 2"
-
-msgid "Off"
-msgstr "Wyłączone"
 
 msgid "Errors only"
 msgstr "Tylko błędy"
@@ -836,6 +842,18 @@ msgstr "OK = na żywo, LEWO/PRAWO = inna kamera, EXIT = zamknij. Inne klawisze t
 
 msgid "Tour: seconds per camera"
 msgstr "Obchód: sekundy na kamerę"
+
+msgid "Cameras during radio"
+msgstr "Kamery podczas radia"
+
+msgid "Shows your cameras instead of the radio picture while a radio station plays. One after the other: as long as the tour shows a camera."
+msgstr "Pokazuje kamery zamiast obrazu radia, gdy gra stacja radiowa. Jedna po drugiej: tak długo, jak obchód pokazuje kamerę."
+
+msgid "Cameras for the radio"
+msgstr "Kamery dla radia"
+
+msgid "Press OK to choose up to 9 cameras for the radio. Empty = the default camera."
+msgstr "Naciśnij OK, aby wybrać do 9 kamer dla radia. Puste = kamera domyślna."
 
 msgid "Turn or mirror image"
 msgstr "Obróć lub odbij obraz"

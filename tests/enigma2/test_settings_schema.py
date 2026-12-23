@@ -47,6 +47,7 @@ def enigma2_settings():
                 c.source.value, c.mode.value, c.server.value = source, mode, "https://192.168.1.10:1984"
                 c.mqtt_enabled.value = c.frigate_enabled.value = c.limit_hours.value = c.foscam_enabled.value = True
                 c.unifi_enabled.value = c.all_settings.value = True
+                c.radio_view.value = "grid"  # #149
                 env.camalert.plugin.main(session)
                 first = session.opened[-1]
                 lists = list(first["config"].list)

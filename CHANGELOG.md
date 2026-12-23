@@ -9,6 +9,10 @@ actions and blueprint inputs stay backwards compatible.
 
 ### Added
 
+- **Enigma2:** cameras during radio: while a radio station plays, the TV shows your cameras instead of the radio
+  picture, all at once or one after the other (settings › Display › *Cameras during radio*, off by default). Channel
+  info, volume and menus stay on top, and the pictures are decoded in the background so slow receivers keep
+  responding (#149).
 - **HTTP API (Enigma2, Kodi, Android TV):** settings export, import and undo through the API:
   `GET /camalert/settings_export` gives the same `camalert-settings.json` as **Export settings** in the menu
   (passwords and access token only with `secrets=1`, and only on a player with an access token),

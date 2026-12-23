@@ -70,6 +70,12 @@ def is_media_ref(ref):
     return ":".join(parts[10:]).startswith("/")
 
 
+def is_radio_ref(ref):
+    """True when the service type of a reference is radio (2, or 10 for radio with a newer sound format)."""
+    parts = (ref or "").split(":")
+    return len(parts) > 2 and parts[2].upper() in ("2", "A")
+
+
 def place_in_bouquets(bouquets_tv, filename=BOUQUET_FILE, position="bottom"):
     """bouquets.tv with our bouquet at the top (first bouquet) or bottom; every other line is kept as it is.
     position "keep": leave it where the user put it; only add it (at the bottom) when it is missing."""

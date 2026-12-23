@@ -1929,6 +1929,13 @@
     "photo"
    ]
   ],
+  "radio_cameras": [
+   "radio_view",
+   [
+    "grid",
+    "single"
+   ]
+  ],
   "refresh": [
    "source",
    [
@@ -2067,6 +2074,8 @@
    "live_volume",
    "window_keys",
    "tour_interval",
+   "radio_view",
+   "radio_cameras",
    "orientation",
    "protect_snapshots",
    "ready_cameras",

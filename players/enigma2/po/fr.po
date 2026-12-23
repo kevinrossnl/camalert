@@ -57,6 +57,15 @@ msgstr "Réseau local uniquement"
 msgid "Any address"
 msgstr "Toute adresse"
 
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "All at once"
+msgstr "Toutes à la fois"
+
+msgid "One after the other"
+msgstr "L'une après l'autre"
+
 msgid "Where I put it"
 msgstr "Là où je la place"
 
@@ -92,9 +101,6 @@ msgstr "Côte à côte"
 
 msgid "2 x 2"
 msgstr "2 x 2"
-
-msgid "Off"
-msgstr "Désactivé"
 
 msgid "Errors only"
 msgstr "Erreurs seulement"
@@ -836,6 +842,18 @@ msgstr "OK = direct, GAUCHE/DROITE = autre caméra, EXIT = fermer. Les autres to
 
 msgid "Tour: seconds per camera"
 msgstr "Ronde : secondes par caméra"
+
+msgid "Cameras during radio"
+msgstr "Caméras pendant la radio"
+
+msgid "Shows your cameras instead of the radio picture while a radio station plays. One after the other: as long as the tour shows a camera."
+msgstr "Affiche vos caméras à la place de l'image de la radio pendant qu'une station joue. L'une après l'autre : aussi longtemps que la ronde affiche une caméra."
+
+msgid "Cameras for the radio"
+msgstr "Caméras pour la radio"
+
+msgid "Press OK to choose up to 9 cameras for the radio. Empty = the default camera."
+msgstr "Appuyez sur OK pour choisir jusqu'à 9 caméras pour la radio. Vide = la caméra par défaut."
 
 msgid "Turn or mirror image"
 msgstr "Tourner ou inverser l'image"

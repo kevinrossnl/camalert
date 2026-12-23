@@ -22,7 +22,7 @@ export class HaSocket {
     this.ws = null;
     this.nextId = 1;
     this.pending = new Map();
-    this.subId = null;
+    this.subIds = new Set(); // subscriptions of this connection: a new hello adds one, requests may still use the old
     this.failures = 0;
     this.timer = null;
     this.stopped = true;
@@ -54,9 +54,16 @@ export class HaSocket {
     this._state("closed");
   }
 
-  /** New hello (name or go2rtc address changed): reconnect at once. */
+  /** New hello (name or go2rtc address changed). A working connection stays open and subscribes again on it: closing
+   *  it lost an alert that came in that moment, or showed it without a picture (#163). Otherwise connect at once. */
   restart() {
     if (this.stopped || this.refused) return;
+    if (this.state === "connected" && this.ws && this.ws.readyState === 1) {
+      this._subscribe(this.ws);
+      return;
+    }
+    if (this.timer !== null) this.o.clock.clearTimeout(this.timer); // or the planned retry opens a second connection
+    this.timer = null;
     if (this.ws) {
       const ws = this.ws;
       this.ws = null;
@@ -80,6 +87,16 @@ export class HaSocket {
     if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(msg));
   }
 
+  _subscribe(ws) {
+    this.subIds.add(this.nextId);
+    return this._call(Object.assign({ type: "camalert/browser/connect" }, this.hello())).then(
+      () => this._state("connected"),
+      (e) => {
+        this.o.log(`Home Assistant: ${e.message}`, "error");
+        ws.close();
+      });
+  }
+
   _call(msg) {
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
@@ -100,6 +117,7 @@ export class HaSocket {
     }
     this.ws = ws;
     this.nextId = 1;
+    this.subIds.clear();
     this.pending.clear();
     ws.onmessage = (ev) => this._message(ws, ev.data);
     ws.onclose = () => {
@@ -140,13 +158,7 @@ export class HaSocket {
       this._state("auth_failed");
     } else if (msg.type === "auth_ok") {
       this.failures = 0;
-      this.subId = this.nextId;
-      this._call(Object.assign({ type: "camalert/browser/connect" }, this.hello())).then(
-        () => this._state("connected"),
-        (e) => {
-          this.o.log(`Home Assistant: ${e.message}`, "error");
-          ws.close();
-        });
+      this._subscribe(ws);
     } else if (msg.type === "result") {
       const p = this.pending.get(msg.id);
       this.pending.delete(msg.id);
@@ -154,7 +166,7 @@ export class HaSocket {
         if (msg.success) p.resolve(msg.result);
         else p.reject(new Error((msg.error && msg.error.message) || "failed"));
       }
-    } else if (msg.type === "event" && msg.id === this.subId && msg.event && msg.event.type === "request") {
+    } else if (msg.type === "event" && this.subIds.has(msg.id) && msg.event && msg.event.type === "request") {
       const r = msg.event;
       const out = await this.onRequest(r.action, r.params || {});
       this._send({ id: this.nextId++, type: "camalert/browser/reply", request_id: r.id, code: out.code, body: out.body });

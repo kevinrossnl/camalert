@@ -52,6 +52,9 @@ actions and blueprint inputs stay backwards compatible.
 
 ### Fixed
 
+- **Browser extension and web player:** an alert that came in just after the name or the go2rtc address was changed
+  could get lost, or show no picture: the player closed its connection to Home Assistant for a moment to sign on
+  again. It now stays connected (#163).
 - **Android TV:** the help of the setting *go2rtc RTSP port* no longer mentions a camera list (the app has none); it
   now says the port is used for live view in the RTSP format, as in Kodi (#133).
 - **Enigma2:** after an update from Home Assistant the TV stayed black (no picture, no sound) once the receiver was

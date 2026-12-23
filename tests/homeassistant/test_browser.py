@@ -127,6 +127,30 @@ async def test_a_browser_without_a_name_is_named_after_the_browser(hass, hass_ws
     await b.close()
 
 
+async def test_a_new_hello_on_the_same_connection(hass, hass_ws_client):
+    """#163: a browser with a new name or go2rtc address subscribes again without closing its connection: requests go
+    to the new subscription, the go2rtc view knows the new address, and nothing is left when the browser goes."""
+    from custom_components.camalert.browser import hub
+    await _ha(hass)
+    ws = await hass_ws_client(hass)
+    b = await FakeBrowser(ws).connect()
+    await ws.send_json({"id": 50, "type": "camalert/browser/connect", "browser_id": BID, "name": "Desk",
+                        "version": "1.3.1", "server": "http://127.0.0.1:1985"})
+    for _ in range(100):
+        if hub(hass).hello(BID).get("name") == "Desk":
+            break
+        await asyncio.sleep(0.02)
+    assert hub(hass).hello(BID)["server"] == "http://127.0.0.1:1985"
+    code, body = await hub(hass).request(BID, "show", {"cam": "garden"})
+    assert code == 200 and body["cam"] == "garden"
+    await b.close()
+    for _ in range(100):
+        if not hub(hass).connected(BID):
+            break
+        await asyncio.sleep(0.02)
+    assert not hub(hass).connected(BID)
+
+
 async def test_setup_step_and_options_send_the_go2rtc_address_to_a_browser(hass, hass_ws_client):
     """#122 for a browser player: the setup step after the discovery flow sends the go2rtc address and the default
     camera to the browser (request "setup"), and so do the options later (a local address)."""

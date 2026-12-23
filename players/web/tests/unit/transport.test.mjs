@@ -49,6 +49,45 @@ test("connect, answer requests, reconnect with a new hello", { skip: !haveWs && 
   player.stop();
 });
 
+test("a new hello keeps the connection: no request gets lost", { skip: !haveWs && "needs Node 22 (WebSocket)" }, async (t) => {
+  // #163: the player closed its connection for a new name or go2rtc address; an alert in that moment was lost
+  const ha = await new FakeHA().start();
+  let name = "Old";
+  const got = [];
+  const link = new HaSocket({ url: ha.url.replace("http", "ws") + "/api/websocket", token: async () => TOKEN, WebSocket });
+  t.after(async () => { link.stop(); await ha.stop(); });
+  link.start(() => ({ browser_id: "web000000000003", name }), async (action) => { got.push(action); return { code: 200, body: {} }; });
+  await ha.connected();
+  for (let i = 0; i < 100 && link.state !== "connected"; i++) await new Promise((res) => setTimeout(res, 20));
+  const answers = [];
+  name = "New";
+  link.restart();
+  for (let i = 0; i < 20; i++) { // the first ones go out before Home Assistant has the new hello
+    answers.push(ha.request(`a${i}`));
+    await new Promise((res) => setTimeout(res, i < 5 ? 0 : 10));
+  }
+  await Promise.race([Promise.all(answers), new Promise((res) => setTimeout(res, 3000))]);
+  assert.equal(got.length, 20);
+  assert.equal(ha.hellos.at(-1).name, "New");
+  assert.equal(ha.sockets.size, 1);
+  assert.equal(link.state, "connected");
+});
+
+test("a new hello while waiting for a retry opens one connection, not two", async () => {
+  const timers = [];
+  const opened = [];
+  class Ws { constructor() { this.readyState = 0; opened.push(this); } close() { this.closed = true; } send() {} }
+  const link = new HaSocket({ url: "ws://x", token: async () => "t", WebSocket: Ws,
+                              clock: { setTimeout: (f) => { timers.push(f); return timers.length; },
+                                       clearTimeout: (n) => { timers[n - 1] = null; } } });
+  link.start(() => ({}), async () => ({}));
+  opened[0].onclose(); // Home Assistant restarts: a retry is planned
+  link.restart();
+  for (const f of timers) if (f) f();
+  assert.equal(opened.filter((w, i) => i > 0 && !w.closed).length, 1);
+  link.stop();
+});
+
 test("a refused token is auth_failed, not a reconnect loop", { skip: !haveWs && "needs Node 22 (WebSocket)" }, async () => {
   const states = [];
   const link = new HaSocket({ url: fake.url.replace("http", "ws") + "/api/websocket", token: async () => "wrong",

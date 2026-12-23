@@ -264,6 +264,31 @@ class Workflow(unittest.TestCase):
         links = wf["jobs"]["links"]  # #79: reports in one issue, never fails
         self.assertIn("tools/check_links.py --issue", json.dumps(links))
 
+    def test_testfarm_at_every_change_and_with_limits(self):
+        """#151: the plugin in enigma2 itself, on the workstation, apart from the gate."""
+        path = os.path.join(_paths.ROOT, ".forgejo", "workflows", "testfarm.yml")
+        with io.open(path, encoding="utf-8") as f:
+            text = f.read()
+        wf = yaml.safe_load(text)
+        on = wf.get("on", wf.get(True))
+        self.assertEqual(set(on), {"push", "workflow_dispatch"})  # a job with the Docker socket: no code of others
+        for wanted in ("players/enigma2/**", "core/**", "tests/farm/**", "!**/*.md"):
+            self.assertIn(wanted, on["push"]["paths"])
+        self.assertEqual(wf["concurrency"], {"group": "testfarm-${{ github.ref }}", "cancel-in-progress": True})
+        jobs = wf["jobs"]
+        self.assertEqual(set(jobs), {"settings", "screens"})
+        self.assertEqual(jobs["screens"]["needs"], "settings")  # one at a time: a place stays free for the other jobs
+        parts = []
+        for job in jobs.values():
+            self.assertEqual(job["runs-on"], "skills-werkstation")
+            self.assertLess(job["timeout-minutes"], 60)  # the runner stops a job after an hour
+            self.assertIn("--memory=", job["container"]["options"])
+            (run,) = [step["run"] for step in job["steps"] if "run" in step]
+            parts += [word for word in run.split() if word.startswith("test_")]
+        self.assertNotIn("{{ secrets", text)
+        farm = os.path.join(_paths.ROOT, "tests", "farm")
+        self.assertEqual(sorted(parts), sorted(n for n in os.listdir(farm) if n.startswith("test_") and n.endswith(".py")))
+
     def test_force_runner_input(self):
         on = self.wf.get("on", self.wf.get(True))
         opts = on["workflow_dispatch"]["inputs"]["force_runner"]

@@ -35,3 +35,6 @@ players/desktop/**/obj/
 /desktop-test-results/
 /desktop-shots/
 /appstream.txt
+
+# reports of tests/farm
+tests/farm/out/

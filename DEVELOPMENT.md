@@ -93,6 +93,9 @@ file table of that folder: read the root file **and** the one of the folder you 
   a new area needs a job, a step in `sequential`, a case in `tools/ci.sh` and an entry in the gate.
 - If the workstation goes offline after `pick-runner` chose it, its jobs wait in the queue until it is back
   (Forgejo has no queue timeout); cancel the run and start it again with `force_runner` = `truenas`.
+- `testfarm.yml` (#151) runs `tests/farm/` at every push that changes the Enigma2 plugin, the core or those tests: only on the
+  workstation (about 50 minutes, two parts), not part of `gate`; a new push stops the round of the same branch. Look at its
+  result before a merge into `main`. Its job image is made by hand: [tests/farm/README.md](tests/farm/README.md).
 - No `actions/cache`: the runner cache server is not reachable from the NAS job containers (timeouts).
 
 ## Release

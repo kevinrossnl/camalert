@@ -105,9 +105,22 @@ rm -f /etc/avahi/services/camalert.service  # network announcement (#121); the p
 if [ "$1" != upgrade ]; then
   rm -f /etc/enigma2/camalert.crt /etc/enigma2/camalert.key  # made by the plugin for https
   rm -rf /etc/enigma2/camalert-backups  # copies of the settings, with passwords (#161)
-  rm -f /etc/enigma2/camalert_devices.conf  # logins of cameras (#167)
-  rm -f /etc/enigma2/userbouquet.camalert.tv  # the camera channel list, and its line in the list of lists (#167)
-  [ -f /etc/enigma2/bouquets.tv ] && sed -i '/"userbouquet\.camalert\.tv"/d' /etc/enigma2/bouquets.tv
+  # The camera channel list and its line in the list of lists, only when it is still as CamAlert made it (#167)
+  list=/etc/enigma2/userbouquet.camalert.tv
+  made=/etc/enigma2/camalert_bouquet.md5
+  if [ -f $list ]; then
+    if [ -s $made ] && [ "$(md5sum < $list)" = "$(cat $made)" ]; then
+      rm -f $list
+      [ -f /etc/enigma2/bouquets.tv ] && sed -i '/"userbouquet[.]camalert[.]tv"/d' /etc/enigma2/bouquets.tv
+    else
+      echo "CamAlert: $list stays, because it may hold changes of your own."
+    fi
+  fi
+  rm -f $made
+  # Files the user wrote stay; say so, because they can hold passwords
+  for file in /etc/enigma2/camalert_devices.conf /etc/enigma2/camalert_cameras.conf; do
+    [ -f $file ] && echo "CamAlert: $file stays. It can hold passwords of your cameras: delete it if you no longer need it."
+  done
 fi
 exit 0
 """

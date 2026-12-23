@@ -55,6 +55,7 @@ jobs:
       options: --memory=3g --memory-swap=3g -v /var/run/docker.sock:/var/run/docker.sock
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}  # with the tags: the released version to update from
       - {name: screens and package in enigma2, run: sh tests/farm/ci/round.sh test_windows.py test_trouble.py test_languages.py test_package.py}
       - uses: actions/upload-artifact@v3
         if: always()

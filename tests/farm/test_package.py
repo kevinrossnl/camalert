@@ -2,6 +2,8 @@
 import io
 import json
 import re
+import subprocess
+import sys
 import tarfile
 
 import pytest
@@ -19,7 +21,7 @@ NAME = build_ipk.PKG
 EXPECTED = re.compile(r"/var/volatile/tmp(/.*)?|/tmp/.*|/home/root/logs(/.*)?|/etc/enigma2/settings|/var/local/profile"
                       r"|/var/lib/opkg/(lists|status).*|/var/volatile/cache/opkg/.*|/etc/enigma2/(timers|epg).*")
 # What the user made with CamAlert: like his settings, it is still there when he installs CamAlert again.
-OF_THE_USER = re.compile(r"/etc/enigma2/camalert_cameras\.conf|/(home/root|media/hdd|media/usb)/camalert-settings\.json")
+OF_THE_USER = re.compile(r"/etc/enigma2/camalert_(cameras|devices)\.conf|/(home/root|media/hdd|media/usb)/camalert-settings\.json")
 DEVICES = "/etc/enigma2/camalert_devices.conf"
 MENU = """
 from Components.PluginComponent import plugins
@@ -142,12 +144,29 @@ def test_remove_after_using_it(image, fakes, tmp_path):
     dut.write(DEVICES, b"front_door|onvif|192.0.2.30:80|user|password\n")
     assert b"userbouquet.camalert.tv" in dut.read("/etc/enigma2/bouquets.tv")
 
-    opkg(dut, "remove", NAME)
+    said = opkg(dut, "remove", NAME)
     restart(dut)
+    assert dut.read(DEVICES) == b"front_door|onvif|192.0.2.30:80|user|password\n", "the user wrote this file"
+    assert DEVICES + " stays. It can hold passwords" in said
     assert dut.run(["cat", "/etc/enigma2/bouquets.tv"]).stdout.splitlines() == lists
     left = left_behind(before, dut.files())
     # bouquets.tv has the same lines (checked above); writing the channel list changed its line endings.
     assert [path for path in left if not OF_THE_USER.fullmatch(path) and path != "/etc/enigma2/bouquets.tv"] == []
+
+
+def test_remove_keeps_a_channel_list_with_changes_of_the_user(image, fakes, tmp_path):
+    dut = image
+    install(dut, package("9.0.1", tmp_path))
+    restart(dut)
+    use(dut, fakes)
+    mine = dut.read("/etc/enigma2/userbouquet.camalert.tv") + b"#SERVICE 1:64:0:0:0:0:0:0:0:0::My own line\n"
+    dut.write("/etc/enigma2/userbouquet.camalert.tv", mine)
+
+    said = opkg(dut, "remove", NAME)
+    assert dut.read("/etc/enigma2/userbouquet.camalert.tv") == mine
+    assert b"userbouquet.camalert.tv" in dut.read("/etc/enigma2/bouquets.tv")
+    assert "userbouquet.camalert.tv stays" in said
+    assert dut.run(["test", "-e", "/etc/enigma2/camalert_bouquet.md5"]).code == 1
 
 
 def test_update_from_the_feed(image, fakes, tmp_path, tmp_path_factory):
@@ -189,6 +208,65 @@ def test_update_from_the_feed(image, fakes, tmp_path, tmp_path_factory):
     assert dut.read("/etc/enigma2/bouquets.tv") == bouquets
     assert dut.read(DEVICES) == devices, "an update must keep the logins of the cameras"
     assert dut.read("/etc/enigma2/camalert.key") == key, "an update must keep the key: Home Assistant may trust it"
+
+
+def test_update_from_the_released_version(image, fakes, tmp_path):
+    """From the package of 1.4.1, as it was released, to this one through a feed: everything of the user stays, and what
+    1.4.1 told by mistake is told no more."""
+    dut = image
+    old = tmp_path / "old"
+    old.mkdir()
+    done = subprocess.run("git -c safe.directory='*' -C '%s' archive v1.4.1 | tar -x -C '%s'" % (farm.REPO, old), shell=True,
+                          capture_output=True, text=True)
+    assert (old / "tools/build_ipk.py").exists(), "the tag v1.4.1 is needed: git fetch --tags; " + done.stderr
+    subprocess.run([sys.executable, str(old / "tools/build_ipk.py"), str(old)], check=True, capture_output=True)
+    install(dut, old / ("%s_1.4.1_all.ipk" % NAME))
+    assert installed(dut)["Version"] == "1.4.1"
+    restart(dut)
+    use(dut, fakes)
+    dut.python("""
+from Components.config import config, configfile
+c = config.plugins.camalert
+c.frigate_url.value = "http://viewer:password-in-an-address@127.0.0.1:5000"
+c.from_time.value, c.limit_hours.value = [6, 30], True
+c.token.value = "token-of-this-test"
+c.save()
+configfile.save()
+""")
+    dut.write("/etc/enigma2/camalert_devices.conf", b"front_door|onvif|192.0.2.30:80|user|password\n")
+    restart(dut)
+    export = "from Plugins.Extensions.CamAlert import settingsio\nresult = settingsio.export()"
+    assert b"password-in-an-address" in dut.read(dut.python(export)), "the fault of 1.4.1"
+    settings = farm.stored(dut.read(farm.SETTINGS).decode())
+    names = ("userbouquet.camalert.tv", "bouquets.tv", "camalert.key", "camalert.crt", "camalert_devices.conf")
+    of_the_user = {name: dut.read("/etc/enigma2/" + name) for name in names}
+    backups = dut.run(["ls", "/etc/enigma2/camalert-backups"]).stdout
+    assert backups
+
+    feed = tmp_path / "feed"
+    feed.mkdir()
+    build_ipk.build(str(feed))
+    build_feed.build(str(feed))
+    dut.run(["mkdir", "-p", "/tmp/feed"])
+    for file in feed.iterdir():
+        dut.write("/tmp/feed/%s" % file.name, file.read_bytes())
+    conf = dut.run(["sh", "-c", "cat /etc/opkg/arch.conf /etc/opkg/opkg.conf"]).stdout
+    dut.write("/tmp/opkg.conf", (conf + "\nsrc/gz camalert file:///tmp/feed\noption lists_dir /tmp/lists\n").encode())
+    opkg(dut, "-f", "/tmp/opkg.conf", "update")
+    opkg(dut, "-f", "/tmp/opkg.conf", "upgrade", NAME)
+
+    assert installed(dut)["Version"] == build_ipk.version() != "1.4.1"
+    restart(dut)
+    wait_until(lambda: ask(fakes, "status", token="token-of-this-test").get("result") is not None, 30, "the API")
+    after = farm.stored(dut.read(farm.SETTINGS).decode())
+    assert {k: v for k, v in after.items() if k in settings} == settings
+    assert dut.python("from Components.config import config\nresult = list(config.plugins.camalert.from_time.value)") == [6, 30]
+    assert {name: dut.read("/etc/enigma2/" + name) for name in names} == of_the_user
+    assert dut.run(["ls", "/etc/enigma2/camalert-backups"]).stdout == backups
+    exported = dut.read(dut.python(export))
+    assert b"password-in-an-address" not in exported and b"token-of-this-test" not in exported
+    assert ask(fakes, "show", method="POST", token="token-of-this-test",
+               body={"cam": "garden", "sec": 60, "test": "1"})["result"] is True
 
 
 def test_install_again_after_removing(image, fakes, tmp_path):

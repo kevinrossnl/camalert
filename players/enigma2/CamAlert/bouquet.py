@@ -5,6 +5,7 @@
 
 The file and bouquets.tv are only written when something changed. Other bouquets are never removed.
 If the camera source cannot be reached, the existing list is kept."""
+import hashlib
 import os
 
 from enigma import eDVBDB, eTimer
@@ -17,6 +18,7 @@ from .camalert_core.urls import normalize_server, valid_port
 from .services import BOUQUET_FILE, bouquet_text, place_in_bouquets
 
 E2 = "/etc/enigma2/"
+MADE = "camalert_bouquet.md5"  # what CamAlert wrote last: removing the package only removes a list that is still so
 INTERVAL = 30 * 60 * 1000
 _timer = None
 
@@ -33,6 +35,14 @@ def _write(path, text):
     with open(path + ".tmp", "w", encoding="utf-8") as f:
         f.write(text)
     os.replace(path + ".tmp", path)
+
+
+def remember(text):
+    """Notes the checksum of the list as CamAlert made it (as `md5sum < file` prints it, for postrm in build_ipk.py).
+    A list that the user changed has another one and stays when the package is removed (#167)."""
+    line = "%s  -\n" % hashlib.md5(text.encode("utf-8")).hexdigest()
+    if _read(E2 + MADE) != line:
+        _write(E2 + MADE, line)
 
 
 def build(names):
@@ -54,6 +64,7 @@ def apply(names, force=False):
     if force or _read(E2 + BOUQUET_FILE) != text:
         _write(E2 + BOUQUET_FILE, text)
         changed = True
+    remember(text)
     tv = _read(E2 + "bouquets.tv")
     if tv is not None:
         new_tv = place_in_bouquets(tv, BOUQUET_FILE, config.plugins.camalert.bouquet_position.value)

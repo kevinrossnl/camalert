@@ -25,7 +25,7 @@ CamAlert and keeps your settings. Without the feed the software update never upd
 
 ```sh
 cd /tmp
-wget -O camalert.ipk https://github.com/kevinrossnl/camalert/releases/download/v1.4.1/enigma2-plugin-extensions-camalert_1.4.1_all.ipk
+wget -O camalert.ipk https://github.com/kevinrossnl/camalert/releases/download/v1.4.2/enigma2-plugin-extensions-camalert_1.4.2_all.ipk
 opkg install /tmp/camalert.ipk
 ```
 
@@ -113,12 +113,14 @@ every model, so CamAlert itself skips the chime while the receiver is muted (`ch
 | `/etc/enigma2/camalert_cameras.conf` | cameras without go2rtc ([without go2rtc](../user/without-go2rtc.md)) |
 | `/etc/enigma2/camalert.crt` / `.key` | self-signed certificate when the API uses HTTPS |
 | `/etc/enigma2/userbouquet.camalert.tv` | the camera channel list |
+| `/etc/enigma2/camalert_bouquet.md5` | checksum of that list as CamAlert made it |
 | `/home/root/logs/camalert.log` (or `/tmp`) | CamAlert's own log, 2 × 1 MB |
 | `/tmp/camalert_events` | snapshots of the event list (*Event snapshots folder*) |
 
-Removing the package (`opkg remove enigma2-plugin-extensions-camalert`) also removes `camalert_devices.conf`, the camera
-channel list, the certificate and the backups of the settings; keep a copy of `camalert_devices.conf` if you want to use
-it again. The settings and `camalert_cameras.conf` stay. An update keeps everything.
+Removing the package (`opkg remove enigma2-plugin-extensions-camalert`) also removes the certificate, the backups of the
+settings, and the camera channel list as CamAlert made it. A channel list that you changed yourself stays, and so does one
+that was last written by CamAlert 1.4 or older. The settings, `camalert_devices.conf` and `camalert_cameras.conf` stay too:
+**they can hold passwords of your cameras**, so delete them by hand if you no longer need them. An update keeps everything.
 
 ## What is different on Kodi
 

@@ -194,9 +194,36 @@ class TestRadio(unittest.TestCase):
     def test_below_channel_info_and_without_keys(self):
         self.c.radio_view.value = "grid"
         self.play(RADIO)
-        self.assertIn('zPosition="-15"', self.radio.screen.skin.split(">")[0])
+        self.assertIn('zPosition="-1"', self.radio.screen.skin.split(">")[0])
         self.assertNotIn("actions", self.radio.screen)
         self.assertEqual(self.session.opened, [])  # a dialog next to the others, never the active screen
+
+    def test_makes_room_for_radio_text_once_there_is_any(self):
+        """The image's radio text (artist, title) has a panel at the bottom: covered while it is empty."""
+        enigma = sys.modules["enigma"]
+        sh = enigma.getDesktop(0).size().height()
+        text = types.SimpleNamespace(visible=False, text="")
+        rds = type("Rds", (dict,), {})(RadioText=text)
+        rds.instance = types.SimpleNamespace(position=lambda: enigma.ePoint(0, sh - 112))
+        self.env.InfoBar.instance.rds_display = rds
+        self.c.radio_view.value = "grid"
+
+        def height():
+            return int(self.radio.screen.skin.split('size="')[1].split('"')[0].split(",")[1])
+        self.play(RADIO)
+        self.assertEqual(height(), sh)
+        text.visible, text.text = True, "Artist - Title"
+        self.ctl.warm_tick()
+        self.assertEqual(height(), sh - 112)
+        text.visible = False  # between two songs: no jumping up and down
+        self.ctl.warm_tick()
+        self.assertEqual(height(), sh - 112)
+        self.play(RADIO_AAC)
+        self.assertEqual(height(), sh)
+        text.visible = True
+        rds.instance = types.SimpleNamespace(position=lambda: enigma.ePoint(0, 0))  # a skin with its own place for it
+        self.ctl.warm_tick()
+        self.assertEqual(height(), sh)
 
     def finish(self, tile, path="/dev/null"):
         tile.path = path

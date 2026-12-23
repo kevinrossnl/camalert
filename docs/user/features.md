@@ -115,7 +115,8 @@ radio station plays, from satellite, cable or the internet:
 
 *Cameras for the radio* (OK on the row) chooses the cameras; empty = the default camera. Channel info, volume and menus
 appear on top and every key does what it always does. The cameras go when you switch to a TV channel or to standby;
-doorbell and alarm windows come on top. You see pictures, not video: about every 2 seconds, or less often with the
+doorbell and alarm windows come on top. When a station sends radio text (artist, title), it stays readable below the
+cameras. You see pictures, not video: about every 2 seconds, or less often with the
 *Refresh interval* of a camera. The radio sound is never interrupted.
 
 Many internet radio stations are marked as TV in channel lists. CamAlert then recognises them after about 3 seconds

@@ -4,8 +4,9 @@
 """Cameras instead of the radio picture while the receiver plays a radio station (#149).
 
 RadioBackground decides (once a second from the controller, and at once when the channel changes) whether the
-cameras belong on screen; RadioScreen shows them. The screen lies above the radio picture of the image (openATV:
-zPosition -20) and below channel info, volume and menus (0), and takes no keys. Pictures only, never a stream: a
+cameras belong on screen; RadioScreen shows them. The screen lies above the radio picture (openATV: zPosition -20) and
+the radio text panel (-2) of the image and below channel info, volume and menus (0), and takes no keys. When a station
+sends radio text (artist, title), the cameras stay above its panel. Pictures only, never a stream: a
 stream would take over the player that plays the radio."""
 from urllib.parse import quote
 
@@ -25,16 +26,16 @@ MINIMUM_DELAY = 2  # seconds between two pictures of a camera: the radio may pla
 # A TV stream has no video size yet when it starts: wait this many checks (seconds) before a stream that the channel
 # list does not mark as radio counts as radio.
 CHECKS_WITHOUT_VIDEO = 3
-Z_POSITION = -15
+Z_POSITION = -1
 
 
 class RadioScreen(Screen):
     """The cameras: all in a grid, or full screen one after the other (every `interval` seconds)."""
 
-    def __init__(self, session, cams, single=False, interval=8):
-        """cams: list of (name, title, snapshot url)."""
+    def __init__(self, session, cams, single=False, interval=8, height=None):
+        """cams: list of (name, title, snapshot url); height: lines from the top to use (None = the whole screen)."""
         size = getDesktop(0).size()
-        sw, sh = size.width(), size.height()
+        sw, sh = size.width(), height or size.height()
         f = sw / 1920.0
         self.cams, self.single, self.interval, self.index = cams, single and len(cams) > 1, interval, 0
         self.boxes = grid(1 if self.single else len(cams), sw, sh)
@@ -110,6 +111,7 @@ class RadioBackground(object):
         self.screen = None
         self.shown = None  # what the open screen shows, see wanted()
         self.no_video = 0  # checks in a row without video (streams)
+        self.text_top = None  # top of the radio text panel, once this station sent text
         try:
             from enigma import iPlayableService
             self.events = [getattr(iPlayableService, n) for n in ("evStart", "evVideoSizeChanged")
@@ -121,6 +123,7 @@ class RadioBackground(object):
         if ev in self.events:
             if ev == self.events[0]:
                 self.no_video = 0
+                self.text_top = None
             self.update()
 
     def tick(self):
@@ -153,8 +156,21 @@ class RadioBackground(object):
         lastmode = getattr(getattr(config, "servicelist", None), "lastmode", None)
         return getattr(lastmode, "value", "") == "radio" and self.no_video >= CHECKS_WITHOUT_VIDEO
 
+    def height(self):
+        """Lines the cameras may use: down to the image's radio text panel once the station sent text, else all."""
+        if self.text_top is None:
+            try:
+                from Screens.InfoBar import InfoBar
+                rds = getattr(InfoBar.instance, "rds_display", None)
+                if rds is not None and any(n in rds and rds[n].visible and rds[n].text for n in ("RadioText", "RtpText")):
+                    top, screen = rds.instance.position().y(), getDesktop(0).size().height()
+                    self.text_top = top if screen // 2 < top < screen else screen
+            except Exception as e:  # noqa: BLE001 - another image: the cameras fill the screen
+                log("radio text panel:", e, level="verbose")
+        return self.text_top
+
     def wanted(self):
-        """(single, cameras, interval, privacy masks, text size) to show now, or None."""
+        """(single, cameras, interval, height, privacy masks, text size) to show now, or None."""
         from Screens.Standby import inStandby
         c = config.plugins.camalert
         view = c.radio_view.value
@@ -165,7 +181,7 @@ class RadioBackground(object):
         cams = tuple((n, u[2], u[1]) for n, u in ((n, camera_urls(n)) for n in names) if u and u[1])[:MAX_CAMERAS]
         if not cams:
             return None
-        return (view == "single", cams, int(c.tour_interval.value), c.privacy_masks.value, c.text_size.value)
+        return (view == "single", cams, int(c.tour_interval.value), self.height(), c.privacy_masks.value, c.text_size.value)
 
     def update(self):
         try:
@@ -175,7 +191,8 @@ class RadioBackground(object):
             self.close()
             if want is not None:
                 self.shown = want  # first: a screen that fails is not tried again every second
-                self.screen = self.session.instantiateDialog(RadioScreen, list(want[1]), want[0], want[2])
+                self.screen = self.session.instantiateDialog(RadioScreen, list(want[1]), want[0], want[2],
+                                                              want[3])
                 self.screen.start()
                 log("radio: showing", ",".join(n for n, _t, _u in want[1]), level="verbose")
         except Exception as e:  # noqa: BLE001 - never let the timer or the channel change die

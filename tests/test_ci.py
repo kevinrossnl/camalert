@@ -226,6 +226,12 @@ class Workflow(unittest.TestCase):
                              stdout=subprocess.PIPE, cwd=_paths.ROOT, check=True).stdout.decode()
         self.assertIn("pymatrix SKIPPED: test", out)
 
+    def test_playwright_image_matches_the_package(self):
+        """#150: the image has the browser of one Playwright version; the package must be the same version."""
+        with open(os.path.join(_paths.ROOT, "players", "web", "package.json"), encoding="utf-8") as f:
+            version = json.load(f)["devDependencies"]["@playwright/test"]
+        self.assertEqual(self.jobs["web"]["container"]["image"], "mcr.microsoft.com/playwright:v%s-noble" % version)
+
     def test_web_end_to_end_only_on_the_workstation(self):
         """#92/#127: Playwright (a Chromium download) never runs on the NAS: there only the Node unit tests run."""
         self.assertEqual(self.jobs["web"]["if"], "needs.pick-runner.outputs.mode == 'parallel'")

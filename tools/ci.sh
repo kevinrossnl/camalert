@@ -104,7 +104,8 @@ print("commit history: %d problems" % len(bad)); sys.exit(1 if bad else 0)'
     fi
     cd players/web
     npm ci --no-audit --no-fund
-    npx playwright install --with-deps chromium > /dev/null
+    # the Playwright image (CI) has its browsers in PLAYWRIGHT_BROWSERS_PATH; elsewhere they are downloaded (#150)
+    if [ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" ]; then npx playwright install --with-deps chromium > /dev/null; fi
     npx playwright test
     ;;
   desktop)

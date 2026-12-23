@@ -152,11 +152,12 @@ jobs:
 
   web:
     # web player and browser extension (#92, #127): Node unit tests of the shared core and Playwright (Chromium) against
-    # the fake Home Assistant; only in mode parallel (Chromium download); the NAS fallback runs the unit tests only.
+    # the fake Home Assistant; only in mode parallel (large image); the NAS fallback runs the unit tests only. The image
+    # has Chromium inside, so nothing is downloaded (#150); same version as @playwright/test in players/web/package.json.
     needs: pick-runner
     if: needs.pick-runner.outputs.mode == 'parallel'
     runs-on: ${{ needs.pick-runner.outputs.runner }}
-    container: {image: "node:22-bookworm"}
+    container: {image: "mcr.microsoft.com/playwright:v1.57.0-noble"}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4

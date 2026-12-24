@@ -23,6 +23,7 @@ This release only repairs faults.
 ### Fixed
 
 - **Enigma2:** the picture in the camera window could stand still when nothing else happened on the receiver.
+- **Enigma2:** no picture and no sound after an update from Home Assistant, until a reboot.
 - **Enigma2:** the first-start wizard disappeared after searching for go2rtc, and OK on "Is this the right camera?"
   opened the live view.
 - **Enigma2:** "Only between certain times" starts with 07:00 to 23:00 in every time zone.

@@ -128,9 +128,46 @@ class TestUpdater(unittest.TestCase):
         self.standby = False
         opened = []
         self.session.open = lambda screen, *a, **kw: opened.append(screen.__name__)
+        self.env.reactor.calls[:] = []
         self.assertTrue(self.up.after_restart(self.session))
-        self.assertEqual(opened, ["Standby"])
         self.assertFalse(os.path.exists(self.up.BACK_TO_STANDBY))
+        self.assertEqual(opened, [], "not at plugin start: the main screen is not there yet")
+        self.assertEqual([c.fn.__name__ for c in self.env.reactor.calls], ["_standby_when_ready"])
+        self.later()
+        self.assertEqual(opened, ["Standby"])
+
+    def test_standby_after_the_restart_waits_for_the_main_screen(self):
+        """#141: a Standby opened before the InfoBar stays under it: black picture after switching on."""
+        import sys
+        infobar = sys.modules["Screens.InfoBar"].InfoBar
+        main, infobar.instance = infobar.instance, None
+        with open(self.up.BACK_TO_STANDBY, "w") as f:
+            f.write("9.0.0")
+        self.standby = False
+        opened = []
+        self.session.open = lambda screen, *a, **kw: opened.append(screen.__name__)
+        self.env.reactor.calls[:] = []
+        self.up.after_restart(self.session)
+        for _ in range(3):
+            self.later()
+        self.assertEqual(opened, [])
+        infobar.instance = main
+        self.later()
+        self.assertEqual(opened, ["Standby"])
+        self.assertEqual(self.env.reactor.calls, [])
+        # already in standby (the user pressed power): nothing to do
+        with open(self.up.BACK_TO_STANDBY, "w") as f:
+            f.write("9.0.0")
+        self.standby = True
+        self.up.after_restart(self.session)
+        self.later()
+        self.assertEqual(opened, ["Standby"])
+
+    def later(self):
+        """Runs the delayed calls that are due now (one round)."""
+        calls, self.env.reactor.calls[:] = list(self.env.reactor.calls), []
+        for c in calls:
+            c.fn(*c.a, **c.kw)
 
     def test_recording_and_standby_checks(self):
         import importlib

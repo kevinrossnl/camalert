@@ -62,8 +62,6 @@ actions and blueprint inputs stay backwards compatible.
   again. It now stays connected (#163).
 - **Android TV:** the help of the setting *go2rtc RTSP port* no longer mentions a camera list (the app has none); it
   now says the port is used for live view in the RTSP format, as in Kodi (#133).
-- **Enigma2:** after an update from Home Assistant the TV stayed black (no picture, no sound) once the receiver was
-  switched on, until a reboot. The receiver now goes back to standby only once its main screen is up (#141).
 
 ## [1.4.2] - 2026-12-24
 
@@ -81,6 +79,7 @@ This release only repairs faults.
 ### Fixed
 
 - **Enigma2:** the picture in the camera window could stand still when nothing else happened on the receiver.
+- **Enigma2:** no picture and no sound after an update from Home Assistant, until a reboot.
 - **Enigma2:** the first-start wizard disappeared after searching for go2rtc, and OK on "Is this the right camera?"
   opened the live view.
 - **Enigma2:** "Only between certain times" starts with 07:00 to 23:00 in every time zone.

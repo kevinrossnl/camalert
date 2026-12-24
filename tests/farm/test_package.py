@@ -201,7 +201,7 @@ def test_update_from_the_released_version(image, fakes, tmp_path):
 from Components.config import config, configfile
 c = config.plugins.camalert
 c.frigate_url.value = "http://viewer:password-in-an-address@127.0.0.1:5000"
-c.from_time.value, c.limit_hours.value = [6, 30], True
+c.from_time.value = [6, 30]  # not limit_hours: the test must also pass at night
 c.token.value = "token-of-this-test"
 c.save()
 configfile.save()

@@ -29,7 +29,8 @@ the app. An installer or zip that is not signed makes Windows SmartScreen ask on
    a long-lived access token (*Access token instead (advanced)*), created in your Home Assistant profile (Security).
 3. Enter the **go2rtc address** (`http://192.168.1.10:1984`) and, when your go2rtc does not use port 8554 for RTSP,
    the **go2rtc RTSP port**. Leave the address empty to let Home Assistant send it when you add the player (#122).
-4. Press **Save**. In Home Assistant, go to **Settings › Devices & services**: the player is listed as discovered.
+4. **Name** is what Home Assistant calls this player; empty = `CamAlert` and the name of the computer. Press **Save**.
+   In Home Assistant, go to **Settings › Devices & services**: the player is listed as discovered.
    Add it. From then on it has the same buttons, selects, actions and blueprints as the other players (platform
    `browser`, like the browser extension).
 5. Press **Test go2rtc** and **Test alert** to check the picture.
@@ -41,8 +42,8 @@ Home Assistant MQTT discovery ([MQTT](../integrations/mqtt.md)).
 
 ## What you see
 
-- **Notification area.** The icon's menu shows the connection, and has **Test alert**, **Do not disturb**,
-  **Settings** and **Quit**. A click on the icon opens the settings.
+- **Notification area.** The icon's menu shows the connection, and has **Hide camera**,
+  **Test alert**, **Do not disturb**, **Settings** and **Quit**. A click on the icon opens the settings.
 - **Alert window.** A photo window in the corner of the screen of the setting *Window position* and *Window size*,
   on the screen you are looking at (the one with the active window), always on top: also over a full-screen video in
   a browser or a media player and over games in borderless or windowed mode. It has no taskbar button and does not
@@ -50,7 +51,8 @@ Home Assistant MQTT discovery ([MQTT](../integrations/mqtt.md)).
   the priority colour, blinking with *Priority border: flash*); drag it to move the window. **i** (or the D key)
   shows the diagnostics: how the picture comes, resolution, frame rate, fallbacks, last error. **✕** closes it and
   tells Home Assistant (the player's screen is `none` again).
-- **Several cameras** share one window; the **mosaic** fills the screen the user looks at; a **notification** is a
+- **Several cameras** share one window; the **mosaic** fills the screen the user looks at (close it with **✕** in its
+  title bar, or **Hide camera** in the menu of the icon); a **notification** is a
   small window with one picture of the camera that closes by itself.
 - **Live view** (mode `live`) is the same window with the camera's sound.
 - **Doorbell chime**: played by the app for high and alarm requests (setting *Doorbell chime*).
@@ -62,7 +64,8 @@ not come either: single frames, about one a second. A camera whose MJPEG brought
 the rest of the session.
 
 **Start with Windows.** On after the first start. Installer and zip: the switch in the settings (it writes the
-`Run` entry of your user; the uninstaller removes it). Microsoft Store: Windows manages it (**Settings › Apps ›
+`Run` entry of your user; the uninstaller removes it). A CamAlert you start from another folder takes that entry over,
+and another version than the running one replaces it (#170). Microsoft Store: Windows manages it (**Settings › Apps ›
 Startup**, or the Task Manager).
 
 ## Settings and files

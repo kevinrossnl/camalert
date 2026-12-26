@@ -111,6 +111,23 @@ async def test_a_new_browser_is_discovered_and_added(hass, hass_ws_client):
     await b2.close()
 
 
+async def test_the_desktop_app_is_not_called_a_web_browser(hass, hass_ws_client):
+    """#172: the Windows or Linux app connects like the browser player, but the device is a desktop app."""
+    await _ha(hass)
+    b = FakeBrowser(await hass_ws_client(hass), name="CamAlert DESK")
+    b.answer = lambda action, params: (200, dict(b._default(action, params)[1], browser="Desktop app (Windows)")) \
+        if action == "status" else None
+    await b.connect()
+    await hass.async_block_till_done()
+    flow = [f for f in hass.config_entries.flow.async_progress() if f["handler"] == DOMAIN][0]
+    assert flow["context"]["title_placeholders"] == {"name": "CamAlert DESK"}
+    result = await hass.config_entries.flow.async_configure(flow["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY and result["title"] == "CamAlert DESK"
+    await hass.async_block_till_done()
+    assert hass.config_entries.async_entries(DOMAIN)[0].runtime_data.api.model == "Desktop app"
+    await b.close()
+
+
 async def test_a_browser_without_a_name_is_named_after_the_browser(hass, hass_ws_client):
     """#137: no name of its own: "CamAlert <browser> (<system>)" from its status, not "CamAlert browser <id>"."""
     await _ha(hass)

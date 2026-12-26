@@ -62,7 +62,7 @@
       },
       "browser_confirm": {
         "title": "Dodaj {name}",
-        "description": "{name} połączył się z Home Assistant jako odtwarzacz CamAlert: strona internetowa lub rozszerzenie w przeglądarce. Dodać ten odtwarzacz do Home Assistant?"
+        "description": "{name} połączył się z Home Assistant jako odtwarzacz CamAlert: strona internetowa, rozszerzenie przeglądarki lub aplikacja na komputer. Dodać ten odtwarzacz do Home Assistant?"
       },
       "reconfigure": {
         "title": "Zmień odtwarzacz CamAlert",

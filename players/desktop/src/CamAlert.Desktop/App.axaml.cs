@@ -19,6 +19,7 @@ public partial class App : Application
     private TrayIcon? _tray;
     private NativeMenuItem? _stateItem;
     private NativeMenuItem? _dndItem;
+    private NativeMenuItem? _hideItem;
     private AlertWindow? _alert;
     private SettingsWindow? _settings;
     private Texts _texts = new(new Dictionary<string, Dictionary<string, string>>());
@@ -63,6 +64,11 @@ public partial class App : Application
             LoadTexts();
             BuildTray();
             SingleInstance.Activated += () => Dispatcher.UIThread.Post(OpenSettings);
+            SingleInstance.Replaced += () => Dispatcher.UIThread.Post(() =>
+            {
+                Log("another version of CamAlert was started: this one ends");
+                Quit();
+            });
             var app = Files.LoadApp();
             if (!Json.Bool(app, "started"))
             {
@@ -70,6 +76,7 @@ public partial class App : Application
                 app["started"] = true;
                 Files.SaveApp(app);
             }
+            else if (!args.Autostart) Autostart.Refresh();
             if (args.Settings || (!args.Autostart && !Files.LoadConnection().IsSet)) OpenSettings();
             Log($"CamAlert {Version} started ({RuntimeInformationText()})");
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -100,12 +107,15 @@ public partial class App : Application
         test.Click += (_, _) => TestAlert(null, "normal");
         _dndItem = new NativeMenuItem(T("Do not disturb")) { ToggleType = NativeMenuItemToggleType.CheckBox };
         _dndItem.Click += (_, _) => Player?.Store.Set(new JsonObject { ["dnd"] = !(Player?.Store.Bool("dnd") ?? false) });
+        _hideItem = new NativeMenuItem(T("Hide camera")) { IsEnabled = false }; // also for the mosaic (#174)
+        _hideItem.Click += (_, _) => Player?.Controller.Hide();
         var settings = new NativeMenuItem(T("Settings"));
         settings.Click += (_, _) => OpenSettings();
         var quit = new NativeMenuItem(T("Quit"));
         quit.Click += (_, _) => Quit();
         menu.Items.Add(_stateItem);
         menu.Items.Add(new NativeMenuItemSeparator());
+        menu.Items.Add(_hideItem);
         menu.Items.Add(test);
         menu.Items.Add(_dndItem);
         menu.Items.Add(settings);
@@ -126,6 +136,7 @@ public partial class App : Application
         if (_stateItem is not null) _stateItem.Header = text;
         if (_tray is not null) _tray.ToolTipText = "CamAlert - " + text;
         if (_dndItem is not null) _dndItem.IsChecked = Player?.Store.Bool("dnd") ?? false;
+        if (_hideItem is not null) _hideItem.IsEnabled = _alert is not null;
         if (state != _lastState) Log("connection: " + state);
         _lastState = state;
     }
@@ -184,8 +195,27 @@ public partial class App : Application
             if (Player is { } pl && pl.Controller.Screen != "none") pl.Controller.Hide();
         };
         _alert = w;
-        w.Opened += (_, _) => Native.MakeOverlay(w.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero);
+        var (width, height, position) = (w.Width, w.Height, w.Position);
+        w.Opened += (_, _) =>
+        {
+            Native.MakeOverlay(w.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero);
+            w.Position = position;
+            Fit(w, width, height);
+            Dispatcher.UIThread.Post(() => Fit(w, width, height), DispatcherPriority.Background);
+        };
+        w.ScalingChanged += (_, _) => Dispatcher.UIThread.Post(() => Fit(w, width, height), DispatcherPriority.Background);
         w.Show();
+    }
+
+    /// <summary>Windows: the window gets its size in the pixels of the monitor it is on. It is made at the scale of
+    /// another monitor when the scales differ and kept that size, so the buttons (right) and the diagnostics (below)
+    /// fell off (#173).</summary>
+    private void Fit(AlertWindow w, double width, double height)
+    {
+        if (!ReferenceEquals(w, _alert)) return;
+        var size = Layout.PixelSize(width, height, w.RenderScaling);
+        if (Native.FitClient(w.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero, size.W, size.H) is { } old)
+            Log($"alert window: {old.W}x{old.H} -> {size.W}x{size.H} pixels (scale {w.RenderScaling})");
     }
 
     internal void HideAlert()

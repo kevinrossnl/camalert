@@ -62,7 +62,7 @@
       },
       "browser_confirm": {
         "title": "{name} toevoegen",
-        "description": "{name} heeft verbinding gemaakt met Home Assistant als CamAlert-speler: een webpagina of de browserextensie in een browser. Deze speler toevoegen aan Home Assistant?"
+        "description": "{name} heeft verbinding gemaakt met Home Assistant als CamAlert-speler: een webpagina, de browserextensie of de desktop-app. Deze speler toevoegen aan Home Assistant?"
       },
       "reconfigure": {
         "title": "CamAlert-speler wijzigen",

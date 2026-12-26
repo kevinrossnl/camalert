@@ -23,6 +23,10 @@ public static class Layout
         return (x, y, w, h, title);
     }
 
+    /// <summary>The size in pixels of a window of w x h device independent pixels at a scale (1.5 = 150 %).</summary>
+    public static (int W, int H) PixelSize(double w, double h, double scale)
+        => ((int)Math.Round(w * scale), (int)Math.Round(h * scale));
+
     /// <summary>Tiles for n cameras in a 1x1, 2x2 or 3x3 grid of 16:9 tiles, centred.</summary>
     public static List<(int X, int Y, int W, int H)> Grid(int n, int screenW, int screenH, int gap = 8)
     {

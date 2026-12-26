@@ -111,6 +111,7 @@ class CamAlertApi:
         self.capabilities: list[str] | None = None  # None until /status was read (or an older player)
         self.platform: str | None = None
         self.min_ha_version: str | None = None
+        self.desktop_app = False  # a browser type player that is the Windows or Linux app (#172)
 
     def supports(self, capability: str) -> bool:
         """True if the player has this capability (unknown/older players: assume yes, they tell with an error)."""
@@ -123,7 +124,7 @@ class CamAlertApi:
 
     @property
     def model(self) -> str:
-        return model(self.platform)
+        return "Desktop app" if self.desktop_app else model(self.platform)
 
     def integration_too_old(self) -> bool:
         return bool(self.min_ha_version) and version_tuple(self.min_ha_version) > version_tuple(INTEGRATION_VERSION)
@@ -157,6 +158,7 @@ class CamAlertApi:
             self.capabilities = list(data.get("capabilities") or [])
             self.platform = data.get("platform")
             self.min_ha_version = data.get("min_ha_version")
+            self.desktop_app = str(data.get("browser") or "").startswith("Desktop app")
         return data
 
     async def cameras(self) -> list[dict[str, Any]]:

@@ -62,7 +62,7 @@
       },
       "browser_confirm": {
         "title": "{name} hinzufügen",
-        "description": "{name} hat sich als CamAlert-Wiedergabegerät mit Home Assistant verbunden: eine Webseite oder die Browsererweiterung in einem Browser. Dieses Wiedergabegerät zu Home Assistant hinzufügen?"
+        "description": "{name} hat sich als CamAlert-Wiedergabegerät mit Home Assistant verbunden: eine Webseite, die Browsererweiterung oder die Desktop-App. Dieses Wiedergabegerät zu Home Assistant hinzufügen?"
       },
       "reconfigure": {
         "title": "CamAlert-Wiedergabegerät ändern",

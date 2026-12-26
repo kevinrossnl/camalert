@@ -48,6 +48,9 @@ public partial class SettingsWindow : Window
         Closed += (_, _) => _timer.Stop();
     }
 
+    /// <summary>For the snapshots: the last texts must be readable (#175).</summary>
+    internal void ScrollToEnd() => Scroll.ScrollToEnd();
+
     private void Translate()
     {
         var t = _t;
@@ -203,6 +206,7 @@ public partial class SettingsWindow : Window
             return;
         }
         SignInButton.IsEnabled = false;
+        SaveState.Text = ""; // the message of an earlier attempt (#171)
         SignInState.Text = _t("Signing in...");
         try
         {

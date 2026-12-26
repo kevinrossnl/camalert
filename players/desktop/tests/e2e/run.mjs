@@ -60,6 +60,22 @@ try {
   }
   assert.equal((await fake.request("hide")).body.action, "hide");
   assert.equal((await fake.request("status")).body.screen, "none");
+  // the full-screen mosaic has its title bar with the close button (#174): the top right corner is not black
+  assert.equal((await fake.request("mosaic", { sec: 20 })).body.action, "show");
+  await sleep(4000);
+  if (shots) {
+    try {
+      execFileSync("import", ["-window", "root", path.join(shots, "desktop-mosaic.png")]);
+    } catch (e) {
+      console.log(`no screenshot: ${e.message}`);
+    }
+  }
+  assert.equal((await fake.request("hide")).body.action, "hide");
+  // a second start of the same version opens the settings and ends; the running app stays (#170)
+  execFileSync(path.join(app, "CamAlert"), [], { timeout: 20000, env: Object.assign({}, process.env, { HOME: home,
+    XDG_CONFIG_HOME: path.join(home, ".config") }) });
+  assert.equal((await fake.request("status")).code, 200);
+  assert.equal(proc.exitCode, null);
   const set = await fake.request("settings", { position: "bottom_left" });
   assert.equal(set.body.position, "bottom_left");
   const stored = JSON.parse(fs.readFileSync(path.join(conf, "player.json"), "utf8"));

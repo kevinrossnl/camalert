@@ -81,6 +81,18 @@ class TestDesktop(unittest.TestCase):
         player = open(os.path.join(DESKTOP, "src", "CamAlert.Desktop.Core", "DesktopPlayer.cs"), encoding="utf-8").read()
         self.assertIn("Report.Redact(message)", player)
 
+    def test_windows_keep_their_buttons(self):
+        """#173: the size in pixels follows the monitor; #174: the mosaic keeps its title bar; #175: no Padding on the
+        ScrollViewer of the settings (it is not counted in the size of the content)."""
+        src = os.path.join(DESKTOP, "src", "CamAlert.Desktop")
+        app = open(os.path.join(src, "App.axaml.cs"), encoding="utf-8").read()
+        self.assertIn("w.ScalingChanged +=", app)
+        self.assertIn("Native.FitClient(", app)
+        self.assertNotIn("RowDefinitions[0].Height", open(os.path.join(src, "AlertWindow.axaml.cs"), encoding="utf-8").read())
+        settings = open(os.path.join(src, "SettingsWindow.axaml"), encoding="utf-8").read()
+        for tag in re.findall(r"<ScrollViewer[^>]*>", settings):
+            self.assertNotIn("Padding", tag)
+
     def test_versions_and_packages(self):
         props = open(os.path.join(DESKTOP, "Directory.Build.props"), encoding="utf-8").read()
         self.assertIn("<Version Condition=\"'$(Version)' == ''\">0.0.0</Version>", props)

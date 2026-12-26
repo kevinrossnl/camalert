@@ -111,6 +111,15 @@ internal static class Autostart
         return File.Exists(DesktopFile);
     }
 
+    /// <summary>On, but for a CamAlert in another folder: this one takes its place (#170). Off stays off.</summary>
+    public static void Refresh()
+    {
+        if (!OperatingSystem.IsWindows() || ManagedByWindows || Environment.ProcessPath is not { } exe) return;
+        string? stored;
+        using (var key = Registry.CurrentUser.OpenSubKey(RunKey)) stored = key?.GetValue(ValueName) as string;
+        if (AppArgs.RunsAnother(stored, exe)) Set(true);
+    }
+
     public static bool Set(bool on)
     {
         if (OperatingSystem.IsWindows())
@@ -157,6 +166,10 @@ internal static partial class Native
     [LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static partial IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
 
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
     [LibraryImport("dwmapi.dll")]
     private static partial int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
@@ -183,6 +196,17 @@ internal static partial class Native
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(ex | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW));
         var round = 2; // DWMWCP_ROUND
         _ = DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
+    }
+
+    /// <summary>Windows: gives a window without borders this size in pixels when it has another one (more than a
+    /// rounding difference); the old size, null when nothing was changed.</summary>
+    public static (int W, int H)? FitClient(IntPtr hwnd, int width, int height)
+    {
+        if (!OperatingSystem.IsWindows() || hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var r)) return null;
+        var (w, h) = (r.Right - r.Left, r.Bottom - r.Top);
+        if (Math.Abs(w - width) <= 1 && Math.Abs(h - height) <= 1) return null;
+        const uint SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
+        return SetWindowPos(hwnd, IntPtr.Zero, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE) ? (w, h) : null;
     }
 
     /// <summary>True when the app runs from its MSIX package (Microsoft Store).</summary>

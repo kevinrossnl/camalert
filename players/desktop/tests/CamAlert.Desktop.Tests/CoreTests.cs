@@ -184,4 +184,37 @@ public class ArgsTests
         Assert.Equal("\"C:\\Program Files\\CamAlert\\CamAlert.exe\" --autostart",
                      AppArgs.RunCommand("C:\\Program Files\\CamAlert\\CamAlert.exe"));
     }
+
+    [Fact]
+    public void StartWithWindowsFollowsTheFolder()
+    {
+        const string Exe = @"C:\New\CamAlert\CamAlert.exe";
+        Assert.False(AppArgs.RunsAnother(null, Exe)); // off stays off
+        Assert.False(AppArgs.RunsAnother("", Exe));
+        Assert.False(AppArgs.RunsAnother(AppArgs.RunCommand(Exe.ToLowerInvariant()), Exe));
+        Assert.True(AppArgs.RunsAnother(AppArgs.RunCommand(@"C:\Old\CamAlert\CamAlert.exe"), Exe));
+    }
+
+    [Fact]
+    public void ASecondStartOfAnotherVersionTakesOver()
+    {
+        Assert.Null(SecondStart.TakesOver([], "1.5.0"));
+        Assert.Null(SecondStart.TakesOver([7], "1.5.0"));
+        Assert.False(SecondStart.TakesOver([1], "1.5.0")); // 1.4: only the settings
+        Assert.False(SecondStart.TakesOver(SecondStart.Message("1.5.0", false), "1.5.0"));
+        Assert.True(SecondStart.TakesOver(SecondStart.Message("1.6.0", false), "1.5.0"));
+        Assert.False(SecondStart.TakesOver(SecondStart.Message("1.6.0", true), "1.5.0")); // started by Windows
+    }
+}
+
+public class WindowSizeTests
+{
+    /// <summary>#173: made at 125 %, shown at 150 %: the window kept 1074 pixels and the buttons fell off.</summary>
+    [Theory]
+    [InlineData(859, 518, 1.25, 1074, 648)]
+    [InlineData(859, 518, 1.5, 1288, 777)]
+    [InlineData(2560, 1440, 1.5, 3840, 2160)]
+    [InlineData(646, 398, 1, 646, 398)]
+    public void PixelsFollowTheScale(double w, double h, double scale, int pw, int ph)
+        => Assert.Equal((pw, ph), Layout.PixelSize(w, h, scale));
 }

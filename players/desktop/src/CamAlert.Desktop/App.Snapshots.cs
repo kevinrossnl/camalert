@@ -20,6 +20,12 @@ public partial class App
         OpenSettings();
         await Task.Delay(2500);
         if (_settings is { } s) Save(s, Path.Combine(dir, "settings.png"));
+        if (_settings is { } end)
+        {
+            end.ScrollToEnd();
+            await Task.Delay(500);
+            Save(end, Path.Combine(dir, "settings-end.png"));
+        }
         TestAlert(null, "high");
         await Task.Delay(Environment.GetEnvironmentVariable("CAMALERT_SNAPSHOT_WAIT") is { } w && int.TryParse(w, out var ms) ? ms : 9000);
         if (_alert is { } a) Save(a, Path.Combine(dir, "alert.png"));

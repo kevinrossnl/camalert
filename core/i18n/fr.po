@@ -560,6 +560,10 @@ msgstr "tourné de 180 degrés"
 msgid "every %s seconds"
 msgstr "toutes les %s secondes"
 
+#: e2
+msgid "go2rtc has no cameras configured."
+msgstr "Aucune caméra configurée dans go2rtc."
+
 #: e2 kodi:30026
 msgid "Choose camera"
 msgstr "Choisir la caméra"
@@ -571,10 +575,6 @@ msgstr "Installez python3-pillow pour tourner ou inverser les images :\nopkg ins
 #: e2
 msgid "Could not reach go2rtc:\n%s"
 msgstr "Impossible de joindre go2rtc :\n%s"
-
-#: e2
-msgid "go2rtc has no cameras configured."
-msgstr "Aucune caméra configurée dans go2rtc."
 
 #: e2 kodi:30027
 msgid "Camera names"
@@ -2101,8 +2101,8 @@ msgid "The player has an access token: enter the token set in CamAlert on the pl
 msgstr "Le lecteur a un jeton d'accès : saisissez le jeton réglé dans CamAlert sur le lecteur. Il est envoyé dans un en-tête, jamais dans l'adresse."
 
 #: ha:config.step.browser_confirm.description
-msgid "{name} connected to Home Assistant as a CamAlert player: a web page or the browser extension in a browser. Add this player to Home Assistant?"
-msgstr "{name} s'est connecté à Home Assistant comme lecteur CamAlert : une page web ou l'extension dans un navigateur. Ajouter ce lecteur à Home Assistant ?"
+msgid "{name} connected to Home Assistant as a CamAlert player: a web page, the browser extension or the desktop app. Add this player to Home Assistant?"
+msgstr "{name} s'est connecté à Home Assistant comme lecteur CamAlert : une page web, l'extension de navigateur ou l'application de bureau. Ajouter ce lecteur à Home Assistant ?"
 
 #: ha:config.step.reconfigure.title
 msgid "Change the CamAlert player"
@@ -2312,7 +2312,7 @@ msgstr "Afficher {camera}"
 msgid "Mosaic"
 msgstr "Mosaïque"
 
-#: ha:entity.button.hide.name ha:services.hide.name
+#: ha:entity.button.hide.name ha:services.hide.name desk
 msgid "Hide camera"
 msgstr "Masquer la caméra"
 

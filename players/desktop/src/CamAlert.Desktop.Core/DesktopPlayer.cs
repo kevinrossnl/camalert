@@ -52,12 +52,13 @@ public sealed class DesktopPlayer : IApiPlayer
         Controller.Hide();
     }
 
-    /// <summary>The hello of camalert/browser/connect: id, name, version, go2rtc address.</summary>
+    /// <summary>The hello of camalert/browser/connect: id, name (without one: the computer's, #172), version,
+    /// go2rtc address.</summary>
     public JsonObject Hello()
     {
         var o = new JsonObject
         {
-            ["browser_id"] = Store.Id, ["name"] = Store.Name, ["version"] = CoreData.Instance.Version,
+            ["browser_id"] = Store.Id, ["name"] = Node().Name, ["version"] = CoreData.Instance.Version,
             ["server"] = Store.Str("server"),
         };
         var more = Store.Str("more_servers");

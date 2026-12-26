@@ -54,7 +54,7 @@ public partial class AlertWindow : Window
         var many = spec.Cameras.Count > 1;
         if (spec.Kind == "mosaic")
         {
-            Root.RowDefinitions[0].Height = new GridLength(0);
+            // the title bar stays: without its close button nobody could leave the full-screen mosaic (#174)
             Frame.BorderThickness = new Thickness(0);
         }
         var n = spec.Cameras.Count;

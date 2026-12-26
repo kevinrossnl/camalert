@@ -62,7 +62,7 @@
       },
       "browser_confirm": {
         "title": "Aggiungere {name}",
-        "description": "{name} si è collegato a Home Assistant come lettore CamAlert: una pagina web o l'estensione in un browser. Aggiungere questo lettore a Home Assistant?"
+        "description": "{name} si è collegato a Home Assistant come lettore CamAlert: una pagina web, l'estensione del browser o l'app desktop. Aggiungere questo lettore a Home Assistant?"
       },
       "reconfigure": {
         "title": "Modificare il lettore CamAlert",

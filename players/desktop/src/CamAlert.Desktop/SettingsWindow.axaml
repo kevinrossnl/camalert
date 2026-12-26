@@ -32,8 +32,10 @@
         <TextBlock x:Name="SaveState" VerticalAlignment="Center" TextWrapping="Wrap" />
       </DockPanel>
     </Border>
-    <ScrollViewer Padding="24,12,24,12" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel>
+    <!-- the room around the content is a Margin: a Padding on the ScrollViewer is not counted in the size of the
+         content, so texts ran out of the window and the last one stayed behind the buttons (#175) -->
+    <ScrollViewer x:Name="Scroll" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="Form" Margin="24,12,24,12">
         <Border x:Name="StateBox" CornerRadius="6" Padding="12,8" Margin="0,4,0,0">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <Ellipse x:Name="StateDot" Width="10" Height="10" VerticalAlignment="Center" />

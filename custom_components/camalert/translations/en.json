@@ -62,7 +62,7 @@
       },
       "browser_confirm": {
         "title": "Add {name}",
-        "description": "{name} connected to Home Assistant as a CamAlert player: a web page or the browser extension in a browser. Add this player to Home Assistant?"
+        "description": "{name} connected to Home Assistant as a CamAlert player: a web page, the browser extension or the desktop app. Add this player to Home Assistant?"
       },
       "reconfigure": {
         "title": "Change the CamAlert player",

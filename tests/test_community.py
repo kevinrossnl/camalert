@@ -197,8 +197,11 @@ class Changelog(unittest.TestCase):
             self.assertRegex(h, r"^\[\d+\.\d+\.\d+\] - (\d{4}-\d{2}-\d{2}|YYYY-MM-DD)$")
         version = json_version()
         self.assertIn("## [%s] - " % version, text)
-        self.assertIn("[%s]: %s/releases/tag/v%s" % (version, GH, version), text)
-        self.assertIn("[Unreleased]: %s/compare/v%s...HEAD" % (GH, version), text)
+        latest = re.search(r"^## \[([\d.]+)\] - \d{4}-", text, re.M).group(1)  # a version without a date has no tag yet
+        self.assertIn("[%s]: %s/releases/tag/v%s\n" % (latest, GH, latest), text)
+        self.assertIn("[Unreleased]: %s/compare/v%s...HEAD\n" % (GH, latest), text)
+        if version != latest:
+            self.assertIn("[%s]: %s/compare/v%s...HEAD\n" % (version, GH, latest), text)
 
 
 def json_version():

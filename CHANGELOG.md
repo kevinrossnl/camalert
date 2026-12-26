@@ -519,8 +519,8 @@ device (Kodi 19 or newer), controlled by Home Assistant, MQTT, Frigate, UniFi Pr
 - Every player and the Home Assistant integration in English, Dutch, German, French, Italian and Polish, from one
   master catalogue with a shared glossary ([Translating](docs/dev/translating.md)).
 
-[Unreleased]: https://github.com/kevinrossnl/camalert/compare/v1.5.0...HEAD
-[1.5.0]: https://github.com/kevinrossnl/camalert/releases/tag/v1.5.0
+[Unreleased]: https://github.com/kevinrossnl/camalert/compare/v1.4.2...HEAD
+[1.5.0]: https://github.com/kevinrossnl/camalert/compare/v1.4.2...HEAD
 [1.4.2]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.2
 [1.4.1]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.1
 [1.4.0]: https://github.com/kevinrossnl/camalert/releases/tag/v1.4.0

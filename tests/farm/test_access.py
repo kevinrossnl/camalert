@@ -44,6 +44,8 @@ def test_secrets_stay_out_of_answers_and_logs(camalert):
     camalert.wait_for_window(lambda w: w["error"] is not None)
     texts = {route: camalert.api(route, token=TOKEN)["text"]
              for route in ("status", "events", "log", "metrics", "report", "settings_export", "cameras")}
+    texts["exported settings"] = camalert.dut.read(camalert.python(
+        "from Plugins.Extensions.CamAlert import settingsio\nresult = settingsio.export()")).decode()
     texts["log of CamAlert"] = "\n".join(camalert.log())
     texts["log of enigma2"] = camalert.dut.read("/tmp/enigma2.log").decode("utf-8", "replace")
     found = [(where, secret) for where, text in texts.items()
